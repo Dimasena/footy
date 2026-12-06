@@ -15,6 +15,7 @@
    LAYOUT laptop: green top band with title, date strip, filters; venue rows below (pitch left, slots right). Phone: stacked, pitch on top of slots */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1511);--ink:light-dark(#0e1a14,#eef5f0);--mute:light-dark(#5b6b62,#9fb2a7);--line:light-dark(#e3ebe6,#21322a);--card:light-dark(#f5f9f6,#132019);--grass:#14532d;--grass2:#1b6b3a;--lime:#c6f24e;--limeInk:#17330c;--busy:light-dark(#eef2ef,#1a2820)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -27,8 +28,8 @@ nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 0}
 .brand{font-size:24px;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
 .brand svg{width:30px;height:30px}
 nav .links{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-nav .links button{background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:9px 16px;min-height:44px}
-nav .links button.on{background:#fff;color:var(--grass)}
+nav .links>button{background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:9px 16px;min-height:44px}
+nav .links>button.on{background:#fff;color:var(--grass)}
 .count{display:inline-block;background:var(--lime);color:var(--limeInk);border-radius:999px;font-size:13px;font-weight:700;padding:0 7px;margin-left:6px}
 .hero{padding:18px 0 22px}
 .hero h1{font-size:clamp(30px,4.4vw,48px);max-width:16ch;text-wrap:balance}
@@ -126,16 +127,57 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
 .lang button{background:none;border:0;color:#fff;border-radius:999px;padding:0 12px;min-height:36px;font-weight:600;font-size:14px}
 .lang button.on{background:var(--lime);color:var(--limeInk)}
 .brand .dom{color:var(--lime)}
+.demo{background:var(--lime);color:var(--limeInk);font-size:14px;text-align:center;padding:8px 16px}
+.demo a{color:inherit;font-weight:700}
+.pname{font-size:14px;font-weight:600;color:var(--mute);margin-left:6px;font-family:Inter,sans-serif;letter-spacing:0}
+.find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:20px}
+.find label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.find input{width:100%;font-size:16px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:0 12px}
+.find .btn{min-height:44px;padding:0 18px}
+.find h3{grid-column:1/-1;font-size:17px}
+.find .err{grid-column:1/-1}
+.st{font-size:13px;font-weight:600;border-radius:999px;padding:1px 9px;background:var(--busy);color:var(--mute);white-space:nowrap}
+.st.confirmed{background:var(--lime);color:var(--limeInk)}
+.loading{padding:40px 0;color:var(--mute);text-align:center}
+.tabbar{display:none}
+.ownlink{color:var(--grass);font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ownlink{color:var(--lime)}}
+:root[data-theme=dark] .ownlink{color:var(--lime)}
+@media(max-width:600px){
+ nav .links>button{display:none}
+ nav .links{margin-left:auto}
+ .hero{padding:4px 0 18px}
+ .hero p{margin:8px 0 14px}
+ .filters{gap:8px}
+ .filters select{flex:1 1 140px}
+ body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+ .tabbar{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+ .tabbar button{background:none;border:0;color:var(--mute);min-height:64px;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+ .tabbar button svg{width:24px;height:24px}
+ .tabbar button.on{color:var(--grass)}
+ .sheet{align-items:flex-end;padding:0}
+ .panel{border-radius:20px 20px 0 0;width:100%;max-height:94vh;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+ .find{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px) and (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabbar button.on{color:var(--lime)}}
+:root[data-theme=dark] .tabbar button.on{color:var(--lime)}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14532d">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script src="js/config.js"></script>
+<script>if(window.POLE_CONFIG&&POLE_CONFIG.supabaseUrl)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 </head>
 <body>
+<div class="demo" id="demo" hidden><span data-t="demo"></span> <a href="admin.html" data-t="demoAdmin"></a></div>
 <header class="top">
   <div class="wrap">
     <nav>
       <a class="brand" href="#find"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="28" height="20" rx="3" fill="#c6f24e"/><path d="M16 6v20M2 12h4v8H2M30 12h-4v8h4" stroke="#14532d" stroke-width="2" fill="none"/><circle cx="16" cy="16" r="4" stroke="#14532d" stroke-width="2" fill="none"/></svg><span>pole<span class="dom">.kz</span></span></a>
       <div class="links">
-        <button id="tabFind" class="on" data-t="tabFind"></button>
-        <button id="tabMine"><span data-t="tabMine"></span><span class="count" id="mineCount">0</span></button>
+        <button class="tabFind on" data-tab="find" data-t="tabFind"></button>
+        <button class="tabMine" data-tab="mine"><span data-t="tabMine"></span><span class="count mineCount">0</span></button>
         <div class="lang" id="lang" role="group" aria-label="Language">
           <button data-l="kz" lang="kk">Қаз</button><button data-l="ru" lang="ru">Рус</button><button data-l="en" lang="en">Eng</button>
         </div>
@@ -169,10 +211,18 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
     <div class="bar"><h2 id="resTitle"></h2>
       <div class="legend"><span><i style="background:var(--lime)"></i><span data-t="lFree"></span></span><span><i style="background:#e4ff8a"></i><span data-t="lPrime"></span></span><span><i style="background:var(--grass)"></i><span data-t="lMine"></span></span><span><i style="background:var(--busy);border:1px solid var(--line)"></i><span data-t="lBusy"></span></span></div>
     </div>
-    <div id="venues"></div>
-    <p class="note" data-t="note"></p>
+    <div id="venues"><div class="loading" data-t="loading"></div></div>
   </section>
-  <section id="mine" hidden><div class="list" id="mineList"></div></section>
+  <section id="mine" hidden>
+    <div class="list" id="mineList"></div>
+    <form class="find" id="findForm">
+      <h3 data-t="findH"></h3>
+      <div><label for="fCode" data-t="code"></label><input id="fCode" type="text" placeholder="PL-123456" autocomplete="off"></div>
+      <div><label for="fPhone" data-t="phone"></label><input id="fPhone" type="tel" placeholder="+7 700 000 00 00" autocomplete="tel"></div>
+      <button class="btn go" type="submit" data-t="findBtn"></button>
+      <div class="err" id="findErr"></div>
+    </form>
+  </section>
 </main>
 
 <section class="owners">
@@ -180,208 +230,259 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
     <h2 data-t="oH"></h2>
     <div><h4 data-t="o1"></h4><p data-t="o1p"></p></div>
     <div><h4 data-t="o2"></h4><p data-t="o2p"></p></div>
-    <div><h4 data-t="o3"></h4><p data-t="o3p"></p></div>
+    <div><h4 data-t="o3"></h4><p data-t="o3p"></p><p style="margin-top:10px"><a class="ownlink" href="admin.html" data-t="oLink"></a></p></div>
   </div>
 </section>
-<footer><div class="wrap"><span data-t="foot"></span><span data-t="proto"></span></div></footer>
+<footer><div class="wrap"><span data-t="foot"></span><a href="admin.html" style="color:#cfe8d8" data-t="oLink"></a></div></footer>
+
+<nav class="tabbar" aria-label="Tabs">
+  <button class="tabFind on" data-tab="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="3"/></svg><span data-t="tabFind"></span></button>
+  <button class="tabMine" data-tab="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/></svg><span><span data-t="tabMine"></span> <span class="count mineCount">0</span></span></button>
+</nav>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="panel" id="panel"></div></div>
 
+<script src="js/common.js"></script>
+<script src="js/store.js"></script>
 <script>
 {
+const P=POLE,api=P.api;
 const T={
-en:{tabFind:"Find a pitch",tabMine:"My bookings",h1:"Every football pitch in Almaty, one booking",sub:"Pick a day, see free hours across the city, pay and split the cost with your team.",all:"All",any:"Any",indoor:"Indoor",outdoor:"Outdoor",allDist:"All districts",wAll:"Any time",wAm:"Morning 07–12",wPm:"Day 12–18",wEve:"Evening 18–24",search:"Search by name or street",mineSub:"Show the code at the front desk. You can cancel free of charge up to 6 hours before kickoff.",lFree:"Free",lPrime:"Prime time",lMine:"Yours",lBusy:"Taken",note:"Prototype: venues, prices and availability are sample data.",oH:"Own a pitch? List it on pole.kz",o1:"Fill empty hours",o1p:"Your schedule is visible to every team in the city, and weekday mornings stop sitting empty.",o2:"No more WhatsApp ledgers",o2p:"Bookings, payments and cancellations land in one calendar your admin can see.",o3:"Paid before kickoff",o3p:"Teams pay in the app, so no-shows stop costing you the hour.",foot:"pole.kz, football pitch booking for Almaty",proto:"Prototype",
-today:"Today",tomorrow:"Tomorrow",todayL:"today",tomorrowL:"tomorrow",dow:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
-res:(n,f,d)=>`${n} pitch${n===1?"":"es"}, ${f} free hours ${d}`,from:p=>`from ${p}`,hour:" / hour",booked:"Booked",taken:"Taken",
-empty:"No pitches match these filters. Try another district or format.",noBk:"No bookings yet. Find a pitch and grab an hour.",
-bkLine:(c,t,e,n)=>`code ${c} · ${t}, ${e} each for ${n}`,cancel:"Cancel",sure:"Tap to confirm",
-date:"Date",time:"Time",dur:"Duration",h:"h",players:"Players splitting the cost",name:"Name for the booking",phone:"Phone",pay:"Payment",kaspi:"Kaspi QR",card:"Bank card",venue:"Pay at venue",total:"Total",per:e=>`${e} per player`,back:"Back",book:"Book and pay",
-errName:"Add a name so the venue knows who is coming.",errPhone:"Enter a phone number with at least 10 digits.",
-done:"You're on the pitch",paid:"Payment confirmed.",payDesk:"Pay at the front desk on arrival.",shareTeam:"Share the code with your team.",tLine:(t,e,n)=>`${t} · ${e} each for ${n} players`,copy:"Copy for team chat",copied:"Copied",ok:"Done",
+en:{tabFind:"Find a pitch",tabMine:"My bookings",h1:"Every football pitch in Almaty, one booking",sub:"Pick a day, see free hours across the city, book and split the cost with your team.",all:"All",any:"Any",indoor:"Indoor",outdoor:"Outdoor",allDist:"All districts",wAll:"Any time",wAm:"Morning 07–12",wPm:"Day 12–18",wEve:"Evening 18–24",search:"Search by name or street",mineSub:"Show the code at the front desk. You can cancel free of charge up to 6 hours before kickoff.",lFree:"Free",lPrime:"Prime time",lMine:"Yours",lBusy:"Taken",oH:"Own a pitch? List it on pole.kz",o1:"Fill empty hours",o1p:"Your schedule is visible to every team in the city, and weekday mornings stop sitting empty.",o2:"No more WhatsApp ledgers",o2p:"Bookings, phone bookings and cancellations land in one calendar your admin can see.",o3:"Fewer no-shows",o3p:"Every booking has a name, a phone and a code, and players get reminded.",oLink:"Owner login →",foot:"pole.kz, football pitch booking for Almaty",
+demo:"Demo mode: sample venues, bookings stay in this browser.",demoAdmin:"Open the owner admin →",loading:"Loading pitches…",loadErr:"Could not load pitches. Check your connection and refresh.",
+today:"Today",tomorrow:"Tomorrow",todayL:"today",tomorrowL:"tomorrow",
+res:(n,f,d)=>`${n} pitch${n===1?"":"es"}, ${f} free hours ${d}`,from:p=>`from ${p}`,hour:" / hour",booked:"Yours",taken:"Taken",
+empty:"No pitches match these filters. Try another district or format.",noBk:"No bookings on this device yet. Find a pitch and grab an hour.",
+bkLine:(t,e,n)=>`${t}, ${e} each for ${n}`,cancel:"Cancel",sure:"Tap to confirm",cantCancel:"Less than 6 hours to kickoff: call the venue to cancel.",
+st:{confirmed:"Confirmed",completed:"Played",no_show:"No-show",cancelled:"Cancelled"},
+date:"Date",time:"Time",dur:"Duration",h:"h",players:"Players splitting the cost",name:"Name for the booking",phone:"Phone",code:"Booking code",pay:"Payment",kaspi:"Kaspi QR",card:"Bank card",venue:"Pay at venue",demoPay:"In demo mode no money is taken.",total:"Total",per:e=>`${e} per player`,back:"Back",book:"Book",booking:"Booking…",
+err:{bad_contact:"Add a name and a phone number with at least 10 digits.",slot_taken:"Someone just booked this time. Pick another hour.",in_past:"This time has already passed.",closed:"The venue is closed at that time.",error:"Something went wrong. Try again."},
+done:"You're on the pitch",paid:"Booking confirmed.",payDesk:"Pay at the front desk on arrival.",shareTeam:"Share the code with your team.",tLine:(t,e,n)=>`${t} · ${e} each for ${n} players`,copy:"Copy for team chat",copied:"Copied",ok:"Done",
 share:(d,tm,v,a,c,e)=>`Football ${d}, ${tm} at ${v}, ${a}. Code ${c}. ${e} each.`,
-inL:"indoor",outL:"outdoor",dist:x=>x+" district"},
-ru:{tabFind:"Найти поле",tabMine:"Мои брони",h1:"Все футбольные поля Алматы в одном месте",sub:"Выберите день, смотрите свободные часы по всему городу, оплачивайте и делите сумму с командой.",all:"Все",any:"Любое",indoor:"Крытое",outdoor:"Открытое",allDist:"Все районы",wAll:"Любое время",wAm:"Утро 07–12",wPm:"День 12–18",wEve:"Вечер 18–24",search:"Поиск по названию или улице",mineSub:"Покажите код на ресепшене. Отменить бесплатно можно не позднее чем за 6 часов до начала.",lFree:"Свободно",lPrime:"Прайм-тайм",lMine:"Ваше",lBusy:"Занято",note:"Прототип: площадки, цены и расписание — примерные данные.",oH:"Есть поле? Разместите его на pole.kz",o1:"Заполните пустые часы",o1p:"Ваше расписание видят все команды города, и утренние часы в будни больше не простаивают.",o2:"Хватит вести брони в WhatsApp",o2p:"Брони, оплаты и отмены попадают в один календарь, который видит ваш администратор.",o3:"Оплата до начала игры",o3p:"Команды платят в приложении, и неявки больше не стоят вам денег.",foot:"pole.kz — бронирование футбольных полей в Алматы",proto:"Прототип",
-today:"Сегодня",tomorrow:"Завтра",todayL:"сегодня",tomorrowL:"завтра",dow:["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],mon:["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"],
+findH:"Booked on another phone? Find it by code",findBtn:"Find",notFound:"No booking with this code and phone.",
+inL:"indoor",outL:"outdoor"},
+ru:{tabFind:"Найти поле",tabMine:"Мои брони",h1:"Все футбольные поля Алматы в одном месте",sub:"Выберите день, смотрите свободные часы по всему городу, бронируйте и делите сумму с командой.",all:"Все",any:"Любое",indoor:"Крытое",outdoor:"Открытое",allDist:"Все районы",wAll:"Любое время",wAm:"Утро 07–12",wPm:"День 12–18",wEve:"Вечер 18–24",search:"Поиск по названию или улице",mineSub:"Покажите код на ресепшене. Отменить бесплатно можно не позднее чем за 6 часов до начала.",lFree:"Свободно",lPrime:"Прайм-тайм",lMine:"Ваше",lBusy:"Занято",oH:"Есть поле? Разместите его на pole.kz",o1:"Заполните пустые часы",o1p:"Ваше расписание видят все команды города, и утренние часы в будни больше не простаивают.",o2:"Хватит вести брони в WhatsApp",o2p:"Брони из приложения, по телефону и отмены — в одном календаре, который видит ваш администратор.",o3:"Меньше неявок",o3p:"У каждой брони есть имя, телефон и код, а игроки получают напоминание.",oLink:"Вход для владельцев →",foot:"pole.kz — бронирование футбольных полей в Алматы",
+demo:"Демо-режим: примерные площадки, брони хранятся только в этом браузере.",demoAdmin:"Открыть кабинет владельца →",loading:"Загружаем поля…",loadErr:"Не удалось загрузить поля. Проверьте интернет и обновите страницу.",
+today:"Сегодня",tomorrow:"Завтра",todayL:"сегодня",tomorrowL:"завтра",
 res:(n,f,d)=>`Полей: ${n} · свободных часов: ${f} · ${d}`,from:p=>`от ${p}`,hour:" / час",booked:"Ваше",taken:"Занято",
-empty:"Нет полей по этим фильтрам. Попробуйте другой район или формат.",noBk:"Пока нет броней. Найдите поле и забронируйте час.",
-bkLine:(c,t,e,n)=>`код ${c} · ${t}, по ${e} на ${n} игроков`,cancel:"Отменить",sure:"Нажмите ещё раз",
-date:"Дата",time:"Время",dur:"Длительность",h:"ч",players:"Сколько игроков делят сумму",name:"Имя для брони",phone:"Телефон",pay:"Оплата",kaspi:"Kaspi QR",card:"Банковская карта",venue:"Оплата на месте",total:"Итого",per:e=>`${e} с игрока`,back:"Назад",book:"Забронировать и оплатить",
-errName:"Укажите имя, чтобы площадка знала, кто придёт.",errPhone:"Введите номер телефона, минимум 10 цифр.",
-done:"Поле ваше!",paid:"Оплата прошла.",payDesk:"Оплатите на ресепшене по приезде.",shareTeam:"Отправьте код команде.",tLine:(t,e,n)=>`${t} · по ${e} на ${n} игроков`,copy:"Скопировать для чата",copied:"Скопировано",ok:"Готово",
+empty:"Нет полей по этим фильтрам. Попробуйте другой район или формат.",noBk:"На этом устройстве пока нет броней. Найдите поле и забронируйте час.",
+bkLine:(t,e,n)=>`${t}, по ${e} на ${n} игроков`,cancel:"Отменить",sure:"Нажмите ещё раз",cantCancel:"До начала меньше 6 часов: для отмены позвоните на площадку.",
+st:{confirmed:"Подтверждена",completed:"Сыграно",no_show:"Неявка",cancelled:"Отменена"},
+date:"Дата",time:"Время",dur:"Длительность",h:"ч",players:"Сколько игроков делят сумму",name:"Имя для брони",phone:"Телефон",code:"Код брони",pay:"Оплата",kaspi:"Kaspi QR",card:"Банковская карта",venue:"Оплата на месте",demoPay:"В демо-режиме деньги не списываются.",total:"Итого",per:e=>`${e} с игрока`,back:"Назад",book:"Забронировать",booking:"Бронируем…",
+err:{bad_contact:"Укажите имя и номер телефона, минимум 10 цифр.",slot_taken:"Это время только что заняли. Выберите другой час.",in_past:"Это время уже прошло.",closed:"В это время площадка закрыта.",error:"Что-то пошло не так. Попробуйте ещё раз."},
+done:"Поле ваше!",paid:"Бронь подтверждена.",payDesk:"Оплатите на ресепшене по приезде.",shareTeam:"Отправьте код команде.",tLine:(t,e,n)=>`${t} · по ${e} на ${n} игроков`,copy:"Скопировать для чата",copied:"Скопировано",ok:"Готово",
 share:(d,tm,v,a,c,e)=>`Футбол ${d}, ${tm}, ${v}, ${a}. Код ${c}. С каждого ${e}.`,
-inL:"крытое",outL:"открытое",dist:x=>x+" район"},
-kz:{tabFind:"Алаң табу",tabMine:"Менің броньдарым",h1:"Алматының барлық футбол алаңдары бір жерде",sub:"Күнді таңдаңыз, қала бойынша бос сағаттарды көріңіз, төлеңіз және соманы командамен бөлісіңіз.",all:"Барлығы",any:"Кез келген",indoor:"Жабық",outdoor:"Ашық",allDist:"Барлық аудандар",wAll:"Кез келген уақыт",wAm:"Таңертең 07–12",wPm:"Күндіз 12–18",wEve:"Кешке 18–24",search:"Атауы немесе көшесі бойынша іздеу",mineSub:"Кодты ресепшнде көрсетіңіз. Ойын басталуына 6 сағат қалғанға дейін тегін бас тартуға болады.",lFree:"Бос",lPrime:"Қызу уақыт",lMine:"Сіздікі",lBusy:"Бос емес",note:"Прототип: алаңдар, бағалар мен кесте — үлгі деректер.",oH:"Алаңыңыз бар ма? Оны pole.kz-ке қосыңыз",o1:"Бос сағаттарды толтырыңыз",o1p:"Кестеңізді қаладағы барлық командалар көреді, енді жұмыс күндерінің таңғы сағаттары бос тұрмайды.",o2:"WhatsApp-тағы жазбалар енді қажет емес",o2p:"Брондар, төлемдер мен бас тартулар әкімшіңіз көретін бір күнтізбеге түседі.",o3:"Ойынға дейін төленеді",o3p:"Командалар қосымшада төлейді, сондықтан келмей қалу сізге шығын әкелмейді.",foot:"pole.kz — Алматыдағы футбол алаңдарын брондау",proto:"Прототип",
-today:"Бүгін",tomorrow:"Ертең",todayL:"бүгін",tomorrowL:"ертең",dow:["Жс","Дс","Сс","Ср","Бс","Жм","Сб"],mon:["қаң","ақп","нау","сәу","мам","мау","шіл","там","қыр","қаз","қар","жел"],
+findH:"Бронировали с другого телефона? Найдите по коду",findBtn:"Найти",notFound:"Брони с таким кодом и телефоном нет.",
+inL:"крытое",outL:"открытое"},
+kz:{tabFind:"Алаң табу",tabMine:"Менің броньдарым",h1:"Алматының барлық футбол алаңдары бір жерде",sub:"Күнді таңдаңыз, қала бойынша бос сағаттарды көріңіз, брондаңыз және соманы командамен бөлісіңіз.",all:"Барлығы",any:"Кез келген",indoor:"Жабық",outdoor:"Ашық",allDist:"Барлық аудандар",wAll:"Кез келген уақыт",wAm:"Таңертең 07–12",wPm:"Күндіз 12–18",wEve:"Кешке 18–24",search:"Атауы немесе көшесі бойынша іздеу",mineSub:"Кодты ресепшнде көрсетіңіз. Ойын басталуына 6 сағат қалғанға дейін тегін бас тартуға болады.",lFree:"Бос",lPrime:"Қызу уақыт",lMine:"Сіздікі",lBusy:"Бос емес",oH:"Алаңыңыз бар ма? Оны pole.kz-ке қосыңыз",o1:"Бос сағаттарды толтырыңыз",o1p:"Кестеңізді қаладағы барлық командалар көреді, енді жұмыс күндерінің таңғы сағаттары бос тұрмайды.",o2:"WhatsApp-тағы жазбалар енді қажет емес",o2p:"Қосымшадағы, телефон арқылы түскен брондар мен бас тартулар әкімшіңіз көретін бір күнтізбеде.",o3:"Келмей қалу азаяды",o3p:"Әр броньда аты, телефоны және коды бар, ал ойыншылар еске салғыш алады.",oLink:"Иелерге кіру →",foot:"pole.kz — Алматыдағы футбол алаңдарын брондау",
+demo:"Демо режим: үлгі алаңдар, брондар тек осы браузерде сақталады.",demoAdmin:"Иесінің кабинетін ашу →",loading:"Алаңдар жүктелуде…",loadErr:"Алаңдарды жүктеу мүмкін болмады. Интернетті тексеріп, бетті жаңартыңыз.",
+today:"Бүгін",tomorrow:"Ертең",todayL:"бүгін",tomorrowL:"ертең",
 res:(n,f,d)=>`${n} алаң · ${f} бос сағат · ${d}`,from:p=>`${p} бастап`,hour:" / сағат",booked:"Сіздікі",taken:"Бос емес",
-empty:"Бұл сүзгілерге сай алаң жоқ. Басқа аудан немесе форматты таңдаңыз.",noBk:"Әзірге бронь жоқ. Алаң тауып, бір сағатты брондаңыз.",
-bkLine:(c,t,e,n)=>`код ${c} · ${t}, ${n} ойыншыға әрқайсысы ${e}`,cancel:"Бас тарту",sure:"Растау үшін басыңыз",
-date:"Күні",time:"Уақыты",dur:"Ұзақтығы",h:"сағ",players:"Соманы бөлетін ойыншылар саны",name:"Бронь кімнің атына",phone:"Телефон",pay:"Төлем",kaspi:"Kaspi QR",card:"Банк картасы",venue:"Орнында төлеу",total:"Барлығы",per:e=>`бір ойыншыға ${e}`,back:"Артқа",book:"Брондау және төлеу",
-errName:"Алаң кім келетінін білуі үшін атыңызды жазыңыз.",errPhone:"Кемінде 10 саннан тұратын телефон нөмірін енгізіңіз.",
-done:"Алаң сіздікі!",paid:"Төлем расталды.",payDesk:"Келген соң ресепшнде төлеңіз.",shareTeam:"Кодты командаңызбен бөлісіңіз.",tLine:(t,e,n)=>`${t} · ${n} ойыншыға әрқайсысы ${e}`,copy:"Чатқа көшіру",copied:"Көшірілді",ok:"Дайын",
+empty:"Бұл сүзгілерге сай алаң жоқ. Басқа аудан немесе форматты таңдаңыз.",noBk:"Бұл құрылғыда әзірге бронь жоқ. Алаң тауып, бір сағатты брондаңыз.",
+bkLine:(t,e,n)=>`${t}, ${n} ойыншыға әрқайсысы ${e}`,cancel:"Бас тарту",sure:"Растау үшін басыңыз",cantCancel:"Ойынға 6 сағаттан аз қалды: бас тарту үшін алаңға қоңырау шалыңыз.",
+st:{confirmed:"Расталды",completed:"Ойналды",no_show:"Келмеді",cancelled:"Бас тартылды"},
+date:"Күні",time:"Уақыты",dur:"Ұзақтығы",h:"сағ",players:"Соманы бөлетін ойыншылар саны",name:"Бронь кімнің атына",phone:"Телефон",code:"Бронь коды",pay:"Төлем",kaspi:"Kaspi QR",card:"Банк картасы",venue:"Орнында төлеу",demoPay:"Демо режимде ақша алынбайды.",total:"Барлығы",per:e=>`бір ойыншыға ${e}`,back:"Артқа",book:"Брондау",booking:"Брондалуда…",
+err:{bad_contact:"Атыңызды және кемінде 10 саннан тұратын телефон нөмірін жазыңыз.",slot_taken:"Бұл уақытты жаңа ғана біреу алды. Басқа сағатты таңдаңыз.",in_past:"Бұл уақыт өтіп кетті.",closed:"Бұл уақытта алаң жабық.",error:"Бірдеңе дұрыс болмады. Қайталап көріңіз."},
+done:"Алаң сіздікі!",paid:"Бронь расталды.",payDesk:"Келген соң ресепшнде төлеңіз.",shareTeam:"Кодты командаңызбен бөлісіңіз.",tLine:(t,e,n)=>`${t} · ${n} ойыншыға әрқайсысы ${e}`,copy:"Чатқа көшіру",copied:"Көшірілді",ok:"Дайын",
 share:(d,tm,v,a,c,e)=>`Футбол ${d}, ${tm}, ${v}, ${a}. Код ${c}. Әр адамнан ${e}.`,
-inL:"жабық",outL:"ашық",dist:x=>x+" ауданы"}
+findH:"Басқа телефоннан брондадыңыз ба? Код арқылы табыңыз",findBtn:"Табу",notFound:"Мұндай коды мен телефоны бар бронь жоқ.",
+inL:"жабық",outL:"ашық"}
 };
-const DN={Bostandyk:{en:"Bostandyk",ru:"Бостандыкский",kz:"Бостандық"},Medeu:{en:"Medeu",ru:"Медеуский",kz:"Медеу"},Auezov:{en:"Auezov",ru:"Ауэзовский",kz:"Әуезов"},Almaly:{en:"Almaly",ru:"Алмалинский",kz:"Алмалы"},Alatau:{en:"Alatau",ru:"Алатауский",kz:"Алатау"},Turksib:{en:"Turksib",ru:"Турксибский",kz:"Түрксіб"},Nauryzbay:{en:"Nauryzbay",ru:"Наурызбайский",kz:"Наурызбай"}};
-const AM={ch:{en:"Changing rooms",ru:"Раздевалки",kz:"Киім ауыстыратын бөлме"},sh:{en:"Showers",ru:"Душ",kz:"Душ"},bi:{en:"Bibs",ru:"Манишки",kz:"Манишкалар"},pk:{en:"Parking",ru:"Парковка",kz:"Тұрақ"},fl:{en:"Floodlights",ru:"Освещение",kz:"Прожекторлар"},cf:{en:"Café",ru:"Кафе",kz:"Кафе"},gr:{en:"Natural grass",ru:"Натуральный газон",kz:"Табиғи шөп"},st:{en:"Stands",ru:"Трибуны",kz:"Трибуналар"},ht:{en:"Heated",ru:"Отопление",kz:"Жылытылған"},bh:{en:"Ball hire",ru:"Аренда мячей",kz:"Доп жалға беру"}};
-const V=[
- {id:1,name:"Arena Koktem",dist:"Bostandyk",addr:{en:"Timiryazev St 42",ru:"ул. Тимирязева, 42",kz:"Тимирязев к-сі, 42"},fmt:5,in:true,base:12000,amen:["ch","sh","bi","pk"],rate:4.8},
- {id:2,name:"Medeu Park",dist:"Medeu",addr:{en:"Dostyk Ave 210",ru:"пр. Достык, 210",kz:"Достық даңғ., 210"},fmt:7,in:false,base:18000,amen:["fl","sh","cf"],rate:4.7},
- {id:3,name:"Sairan FC",dist:"Auezov",addr:{en:"Tole Bi St 285",ru:"ул. Толе би, 285",kz:"Төле би к-сі, 285"},fmt:11,in:false,base:45000,amen:["gr","st","ch","fl"],rate:4.9},
- {id:4,name:"Almaly Indoor",dist:"Almaly",addr:{en:"Zheltoksan St 118",ru:"ул. Желтоксан, 118",kz:"Желтоқсан к-сі, 118"},fmt:5,in:true,base:14000,amen:["ht","sh","bh"],rate:4.6},
- {id:5,name:"Orbita",dist:"Bostandyk",addr:{en:"Mustafin St 19",ru:"ул. Мустафина, 19",kz:"Мұстафин к-сі, 19"},fmt:7,in:false,base:16000,amen:["fl","pk"],rate:4.5},
- {id:6,name:"Alatau Sport Hall",dist:"Alatau",addr:{en:"Raiymbek Ave 512",ru:"пр. Райымбека, 512",kz:"Райымбек даңғ., 512"},fmt:5,in:true,base:10000,amen:["ch","bi"],rate:4.4},
- {id:7,name:"Turksib Stadium",dist:"Turksib",addr:{en:"Sukhe-Bator St 8",ru:"ул. Сухэ-Батора, 8",kz:"Сүхэ-Батор к-сі, 8"},fmt:11,in:false,base:38000,amen:["st","fl","pk"],rate:4.6},
- {id:8,name:"Nauryzbay Dome",dist:"Nauryzbay",addr:{en:"Kalkaman St 3",ru:"ул. Калкаман, 3",kz:"Қалқаман к-сі, 3"},fmt:7,in:true,base:20000,amen:["ht","sh","cf","bh"],rate:4.8}
-];
-const DISTS=[...new Set(V.map(v=>v.dist))].sort();
-const HOURS=[...Array(17)].map((_,i)=>7+i);
-const today=new Date();today.setHours(0,0,0,0);
-const dayKey=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
-const DAYS=[...Array(14)].map((_,i)=>{const d=new Date(today);d.setDate(d.getDate()+i);return d});
-const tg=n=>Math.round(n).toLocaleString("ru-RU").replace(/ /g," ")+" ₸";
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const hh=h=>String(Math.floor(h)%24).padStart(2,"0")+(h%1?":30":":00");
-const span=(h,dur)=>hh(h)+"–"+hh(h+dur);
-let L="ru";
-try{const s=localStorage.getItem("pole-lang");if(T[s])L=s}catch(e){}
+let L=P.lang();
 const t=k=>T[L][k];
-const dLong=d=>t("dow")[d.getDay()]+" "+d.getDate()+" "+t("mon")[d.getMonth()];
-const fmtLabel=v=>v.fmt+"×"+v.fmt+" · "+(v.in?t("inL"):t("outL"));
-let S={day:0,fmt:"all",kind:"all",dist:"all",when:"all",q:"",tab:"find"};
-let mine=[];
-try{mine=JSON.parse(localStorage.getItem("pole-bk")||"[]")}catch(e){}
-const save=()=>{try{localStorage.setItem("pole-bk",JSON.stringify(mine))}catch(e){}};
-if(!mine.length){const d=DAYS[2];mine=[{code:"PL-4827",vid:2,day:dayKey(d),date:d.getTime(),h:20,dur:1.5,players:14,total:40500}]}
+const esc=P.esc,tg=P.tg,$=id=>document.getElementById(id);
+const DAYS=P.days(P.today(),14);
+let S={day:0,fmt:"all",kind:"all",dist:"all",when:"all",q:""};
+let VEN=[],PITCH=[],BUSY=[],loaded=false,loadFailed=false;
+let my=[];
+try{my=JSON.parse(localStorage.getItem("pole-my")||"[]")}catch(e){}
+const saveMy=()=>{try{localStorage.setItem("pole-my",JSON.stringify(my))}catch(e){}};
+const ms=s=>Date.parse(s);
 
-function seeded(n){let s=n%2147483647||1;return()=>(s=s*16807%2147483647)/2147483647}
-function price(v,d,h){const wk=d.getDay()===0||d.getDay()===6;const prime=h>=18||wk;return{p:v.base*(prime?1.3:h<10?.8:1),prime}}
-function status(v,di,h){
-  const d=DAYS[di],k=dayKey(d);
-  if(mine.some(b=>b.vid===v.id&&b.day===k&&h+1>b.h&&h<b.h+b.dur))return"mine";
-  if(di===0&&h<=new Date().getHours())return"busy";
-  const r=seeded(v.id*7919+d.getDate()*131+h*17+d.getMonth()*3)();
-  return r<(h>=18?.62:h<10?.25:.4)?"busy":"free";
-}
-function pitchSVG(v){
-  const W=300,H=200,m=14,stripes=v.fmt===11?10:v.fmt===7?8:6;
-  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="${v.in?"#1f7a45":"#1b6b3a"}"/>`;
+function rnd(seed){let s=seed%2147483647||1;return()=>(s=s*16807%2147483647)/2147483647}
+function pitchSVG(p){
+  const W=300,H=200,m=14,f=p.format,stripes=f===11?10:f===7?8:6;
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="${p.indoor?"#1f7a45":"#1b6b3a"}"/>`;
   for(let i=0;i<stripes;i+=2)s+=`<rect x="${i*W/stripes}" width="${W/stripes}" height="${H}" fill="#fff" opacity=".06"/>`;
   const Ln="stroke='#f4fff7' stroke-width='2.4' fill='none' opacity='.9'";
-  const bw=v.fmt===11?44:v.fmt===7?36:28,bh=v.fmt===11?96:v.fmt===7?80:66,gh=v.fmt===5?40:46;
-  s+=`<rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" ${Ln}/><line x1="${W/2}" y1="${m}" x2="${W/2}" y2="${H-m}" ${Ln}/><circle cx="${W/2}" cy="${H/2}" r="${v.fmt===5?20:26}" ${Ln}/><circle cx="${W/2}" cy="${H/2}" r="2.5" fill="#f4fff7"/>`;
+  const bw=f===11?44:f===7?36:28,bh=f===11?96:f===7?80:66,gh=f===5?40:46;
+  s+=`<rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" ${Ln}/><line x1="${W/2}" y1="${m}" x2="${W/2}" y2="${H-m}" ${Ln}/><circle cx="${W/2}" cy="${H/2}" r="${f===5?20:26}" ${Ln}/><circle cx="${W/2}" cy="${H/2}" r="2.5" fill="#f4fff7"/>`;
   s+=`<rect x="${m}" y="${(H-bh)/2}" width="${bw}" height="${bh}" ${Ln}/><rect x="${W-m-bw}" y="${(H-bh)/2}" width="${bw}" height="${bh}" ${Ln}/>`;
   s+=`<rect x="${m-8}" y="${(H-gh)/2}" width="8" height="${gh}" fill="#f4fff7" opacity=".9"/><rect x="${W-m}" y="${(H-gh)/2}" width="8" height="${gh}" fill="#f4fff7" opacity=".9"/>`;
-  const r=seeded(v.id*99);
-  for(let i=0;i<v.fmt*2&&i<14;i++){const side=i%2,x=side?W/2+20+r()*(W/2-50):30+r()*(W/2-50),y=26+r()*(H-52);s+=`<circle cx="${x}" cy="${y+2}" r="5.5" fill="#000" opacity=".18"/><circle cx="${x}" cy="${y}" r="5.5" fill="${side?"#c6f24e":"#ffffff"}"/>`}
-  if(v.in)s+=`<rect width="${W}" height="10" fill="#0e3b20" opacity=".6"/>`;
+  const r=rnd(p.id*99+7);
+  for(let i=0;i<f*2&&i<14;i++){const side=i%2,x=side?W/2+20+r()*(W/2-50):30+r()*(W/2-50),y=26+r()*(H-52);s+=`<circle cx="${x}" cy="${y+2}" r="5.5" fill="#000" opacity=".18"/><circle cx="${x}" cy="${y}" r="5.5" fill="${side?"#c6f24e":"#ffffff"}"/>`}
+  if(p.indoor)s+=`<rect width="${W}" height="10" fill="#0e3b20" opacity=".6"/>`;
   return s+`</svg>`;
 }
+const fmtLabel=p=>p.format+"×"+p.format+" · "+(p.indoor?t("inL"):t("outL"));
+const addr=v=>(v.address&&(v.address[L]||v.address.ru||v.address.en))||"";
+const distName=d=>(P.DN[d]&&P.DN[d][L])||d;
+const amen=a=>(P.AM[a]&&P.AM[a][L])||a;
+const venueOf=p=>VEN.find(v=>v.id===p.venue_id);
+
+// slot state for [h, h+len) on day index di
+function taken(pid,s,e){return BUSY.some(b=>b.pitch_id===pid&&b.s<e&&b.e>s)}
+function isMine(pid,s,e){return my.some(b=>b.pitch_id===pid&&b.status==="confirmed"&&ms(b.starts_at)<e&&ms(b.ends_at)>s)}
+function status(p,di,h,len=1){
+  const d=DAYS[di],s=ms(P.iso(d,h)),e=ms(P.iso(d,h+len));
+  if(isMine(p.id,s,e))return"mine";
+  if(di===0&&h<P.nowHour())return"busy";
+  return taken(p.id,s,e)?"busy":"free";
+}
+
 function applyLang(){
   document.documentElement.lang=L==="kz"?"kk":L;
   for(const el of document.querySelectorAll("[data-t]"))el.textContent=t(el.dataset.t);
   for(const el of document.querySelectorAll("[data-tp]"))el.placeholder=t(el.dataset.tp);
   for(const b of document.querySelectorAll("#lang button"))b.classList.toggle("on",b.dataset.l===L);
-  const ds=document.getElementById("district");
-  ds.innerHTML=`<option value="all">${esc(t("allDist"))}</option>`+DISTS.map(d=>`<option value="${d}">${esc(DN[d][L])}</option>`).join("");
-  ds.value=S.dist;
+  const dists=[...new Set(VEN.map(v=>v.district))].sort();
+  const ds=$("district");
+  ds.innerHTML=`<option value="all">${esc(t("allDist"))}</option>`+dists.map(d=>`<option value="${esc(d)}">${esc(distName(d))}</option>`).join("");
+  ds.value=dists.includes(S.dist)?S.dist:"all";
 }
 function renderDays(){
-  document.getElementById("days").innerHTML=DAYS.map((d,i)=>`<button data-i="${i}" class="${i===S.day?"on":""}"><span>${i===0?t("today"):i===1?t("tomorrow"):t("dow")[d.getDay()]}</span><b>${d.getDate()}</b><span>${t("mon")[d.getMonth()]}</span></button>`).join("");
+  $("days").innerHTML=DAYS.map((d,i)=>`<button data-i="${i}" class="${i===S.day?"on":""}"><span>${i===0?t("today"):i===1?t("tomorrow"):P.dow[L][d.getUTCDay()]}</span><b>${d.getUTCDate()}</b><span>${P.mon[L][d.getUTCMonth()]}</span></button>`).join("");
 }
 function hourOk(h){return S.when==="all"||(S.when==="am"&&h<12)||(S.when==="pm"&&h>=12&&h<18)||(S.when==="eve"&&h>=18)}
 function renderVenues(){
+  if(!loaded){$("venues").innerHTML=`<div class="loading">${esc(loadFailed?t("loadErr"):t("loading"))}</div>`;$("resTitle").textContent="";return}
   const q=S.q.trim().toLowerCase(),d=DAYS[S.day];
-  const list=V.filter(v=>(S.fmt==="all"||v.fmt==+S.fmt)&&(S.kind==="all"||(S.kind==="in")===v.in)&&(S.dist==="all"||v.dist===S.dist)&&(!q||[v.name,...Object.values(v.addr),...Object.values(DN[v.dist])].join(" ").toLowerCase().includes(q)));
+  const list=PITCH.filter(p=>{const v=venueOf(p);return(S.fmt==="all"||p.format==+S.fmt)&&(S.kind==="all"||(S.kind==="in")===p.indoor)&&(S.dist==="all"||v.district===S.dist)&&(!q||[v.name,...Object.values(v.address||{}),...Object.values(P.DN[v.district]||{})].join(" ").toLowerCase().includes(q))});
   let free=0;
-  const html=list.map(v=>{
-    const chips=HOURS.filter(hourOk).map(h=>{const st=status(v,S.day,h),pr=price(v,d,h);if(st==="free")free++;
-      return `<button class="slot ${st} ${pr.prime?"prime":""}" ${st==="free"?`data-v="${v.id}" data-h="${h}"`:"disabled"}><b>${hh(h)}</b><small>${st==="mine"?t("booked"):st==="busy"?t("taken"):tg(pr.p)}</small></button>`}).join("");
-    return `<article class="venue"><div class="pitch">${pitchSVG(v)}<span class="tag">${fmtLabel(v)}</span></div><div>
-      <div class="vhead"><h3>${esc(v.name)}</h3><span class="price">${t("from")(tg(v.base*.8))}<small>${t("hour")}</small></span></div>
-      <div class="meta"><span>${esc(t("dist")(DN[v.dist][L]))}</span><span>${esc(v.addr[L])}</span><span>★ ${v.rate}</span></div>
-      <div class="amen">${v.amen.map(a=>`<span>${esc(AM[a][L])}</span>`).join("")}</div>
+  const html=list.map(p=>{
+    const v=venueOf(p),multi=v.pitches.length>1;
+    const nh=S.day===0?P.nowHour():-1,hours=[];for(let h=p.open_hour;h<p.close_hour;h++)if(hourOk(h)&&h>=nh)hours.push(h);
+    const chips=hours.map(h=>{const st=status(p,S.day,h),prime=P.isPrime(d,h);if(st==="free")free++;
+      return `<button class="slot ${st} ${prime?"prime":""}" ${st==="free"?`data-p="${p.id}" data-h="${h}"`:"disabled"}><b>${P.hh(h)}</b><small>${st==="mine"?esc(t("booked")):st==="busy"?esc(t("taken")):tg(P.rate(p,d,h))}</small></button>`}).join("");
+    return `<article class="venue"><div class="pitch">${pitchSVG(p)}<span class="tag">${fmtLabel(p)}</span></div><div>
+      <div class="vhead"><h3>${esc(v.name)}${multi?`<span class="pname">${esc(p.name)}</span>`:""}</h3><span class="price">${esc(t("from")(tg(Math.min(p.price_morning,p.price_day,p.price_prime))))}<small>${esc(t("hour"))}</small></span></div>
+      <div class="meta"><span>${esc(P.distWord[L](distName(v.district)))}</span><span>${esc(addr(v))}</span>${v.rating?`<span>★ ${esc(v.rating)}</span>`:""}</div>
+      <div class="amen">${(v.amenities||[]).map(a=>`<span>${esc(amen(a))}</span>`).join("")}</div>
       <div class="slots">${chips}</div></div></article>`}).join("");
-  document.getElementById("venues").innerHTML=list.length?html:`<div class="empty">${esc(t("empty"))}</div>`;
-  const dl=S.day===0?t("todayL"):S.day===1?t("tomorrowL"):dLong(d);
-  document.getElementById("resTitle").textContent=t("res")(list.length,free,dl);
+  $("venues").innerHTML=list.length?html:`<div class="empty">${esc(t("empty"))}</div>`;
+  const dl=S.day===0?t("todayL"):S.day===1?t("tomorrowL"):P.dLong(d,L);
+  $("resTitle").textContent=t("res")(list.length,free,dl);
 }
 function renderMine(){
-  document.getElementById("mineCount").textContent=mine.length;
-  const Lst=[...mine].sort((a,b)=>a.date-b.date||a.h-b.h);
-  document.getElementById("mineList").innerHTML=Lst.length?Lst.map(b=>{const v=V.find(x=>x.id===b.vid),d=new Date(b.date);
-    return `<div class="bk"><div class="when">${dLong(d)}<br>${span(b.h,b.dur)}</div>
-    <div><b>${esc(v.name)}</b><br><span style="color:var(--mute);font-size:14px">${fmtLabel(v)} · ${esc(v.addr[L])} · ${esc(t("bkLine")(b.code,tg(b.total),tg(b.total/b.players),b.players))}</span></div>
-    <button class="x" data-c="${esc(b.code)}">${esc(t("cancel"))}</button></div>`}).join(""):`<div class="empty">${esc(t("noBk"))}</div>`;
+  const live=my.filter(b=>b.status==="confirmed"&&ms(b.ends_at)>Date.now()).length;
+  for(const el of document.querySelectorAll(".mineCount"))el.textContent=live;
+  const list=[...my].sort((a,b)=>ms(b.starts_at)-ms(a.starts_at));
+  $("mineList").innerHTML=list.length?list.map(b=>{
+    const p=PITCH.find(x=>x.id===b.pitch_id),v=p&&venueOf(p),lc=P.local(b.starts_at),dur=(ms(b.ends_at)-ms(b.starts_at))/36e5;
+    const canCancel=b.status==="confirmed"&&ms(b.starts_at)>Date.now();
+    return `<div class="bk"><div class="when">${P.dLong(new Date(lc.day),L)}<br>${P.span(lc.h,dur)}</div>
+    <div><b>${esc(v?v.name:"")}</b>${v&&v.pitches.length>1?` · ${esc(p.name)}`:""} <span class="st ${esc(b.status)}">${esc(t("st")[b.status]||b.status)}</span><br><span style="color:var(--mute);font-size:14px">${p?fmtLabel(p)+" · ":""}${esc(v?addr(v):"")} · ${esc(b.code)} · ${esc(t("bkLine")(tg(b.total),tg(b.total/b.players),b.players))}</span></div>
+    ${canCancel?`<button class="x" data-c="${esc(b.code)}">${esc(t("cancel"))}</button>`:"<span></span>"}</div>`}).join(""):`<div class="empty">${esc(t("noBk"))}</div>`;
 }
 function render(){renderDays();renderVenues();renderMine()}
 
-const sheet=document.getElementById("sheet"),panel=document.getElementById("panel");
+async function loadBusy(){
+  const rows=await api.busy(P.iso(DAYS[0],0),P.iso(DAYS[DAYS.length-1],24));
+  BUSY=rows.map(b=>({pitch_id:b.pitch_id,s:ms(b.starts_at),e:ms(b.ends_at)}));
+}
+async function refreshMy(){
+  for(const b of my){if(b.status!=="confirmed")continue;try{const x=await api.lookup(b.code,b.phone);if(x)Object.assign(b,{status:x.status,starts_at:x.starts_at,ends_at:x.ends_at,total:x.total,players:x.players})}catch(e){}}
+  saveMy();
+}
+async function load(){
+  try{VEN=await api.venues();PITCH=VEN.flatMap(v=>v.pitches);await loadBusy();loaded=true}catch(e){loadFailed=true}
+  applyLang();render();
+  await refreshMy();renderMine();renderVenues();
+}
+
+// ---------- booking sheet ----------
+const sheet=$("sheet"),panel=$("panel");
 let B=null;
-function openBook(vid,h){const v=V.find(x=>x.id===vid);B={v,h,dur:1,players:v.fmt*2,name:"",phone:"",pay:"kaspi",err:"",done:null};drawBook();sheet.classList.add("open")}
-function bookTotal(){const d=DAYS[S.day];let s=0;for(let x=0;x<B.dur;x+=.5)s+=price(B.v,d,Math.floor(B.h+x)).p/2;return s}
-function durOk(dur){for(let x=0;x<dur;x+=.5){const h=Math.floor(B.h+x);if(h>23||status(B.v,S.day,h)!=="free")return false}return true}
+let lastName="",lastPhone="";
+try{const c=JSON.parse(localStorage.getItem("pole-contact")||"{}");lastName=c.name||"";lastPhone=c.phone||""}catch(e){}
+function openBook(pid,h){const p=PITCH.find(x=>x.id===pid);B={p,v:venueOf(p),day:DAYS[S.day],di:S.day,h,dur:1,players:p.format*2,name:lastName,phone:lastPhone,pay:P.payments[0],err:"",busy:false,done:null};drawBook();sheet.classList.add("open")}
+function durOk(dur){if(B.h+dur>B.p.close_hour)return false;for(let x=0;x<dur;x+=.5)if(status(B.p,B.di,B.h+x,.5)!=="free")return false;return true}
+function keep(){const n=$("bName"),ph=$("bPhone");if(n)B.name=n.value;if(ph)B.phone=ph.value}
 function drawBook(){
   if(B.done)return drawDone();
-  const d=DAYS[S.day],tot=bookTotal();
-  panel.innerHTML=`<h3 id="sheetTitle">${esc(B.v.name)}</h3><div style="color:var(--mute);font-size:14px">${fmtLabel(B.v)} · ${esc(B.v.addr[L])}</div>
-  <div class="row" style="margin-top:12px"><span>${t("date")}</span><span>${dLong(d)}</span></div>
-  <div class="row"><span>${t("time")}</span><span>${span(B.h,B.dur)}</span></div>
-  <div class="field"><label>${t("dur")}</label><div class="chips">${[1,1.5,2].map(x=>`<button data-dur="${x}" class="${B.dur===x?"on":""}" ${durOk(x)?"":"disabled"}>${String(x).replace(".",L==="en"?".":",")} ${t("h")}</button>`).join("")}</div></div>
-  <div class="field"><label>${t("players")}</label><div class="step"><button data-p="-1" aria-label="−">−</button><output>${B.players}</output><button data-p="1" aria-label="+">+</button></div></div>
-  <div class="field"><label for="bName">${t("name")}</label><input id="bName" type="text" value="${esc(B.name)}" autocomplete="name"></div>
-  <div class="field"><label for="bPhone">${t("phone")}</label><input id="bPhone" type="tel" value="${esc(B.phone)}" placeholder="+7 700 000 00 00" autocomplete="tel"></div>
-  <div class="field"><label>${t("pay")}</label><div class="chips">${["kaspi","card","venue"].map(k=>`<button data-pay="${k}" class="${B.pay===k?"on":""}">${t(k)}</button>`).join("")}</div></div>
-  <div class="total"><span>${t("total")}</span><b>${tg(tot)}</b></div><div class="each">${t("per")(tg(tot/B.players))}</div>
-  <div class="err" id="err">${B.err?esc(t(B.err)):""}</div>
-  <div class="actions"><button class="btn ghost" data-close>${t("back")}</button><button class="btn go" data-confirm>${t("book")}</button></div>`;
+  const tot=P.total(B.p,B.day,B.h,B.dur),pays=P.payments;
+  panel.innerHTML=`<h3 id="sheetTitle">${esc(B.v.name)}</h3><div style="color:var(--mute);font-size:14px">${B.v.pitches.length>1?esc(B.p.name)+" · ":""}${fmtLabel(B.p)} · ${esc(addr(B.v))}</div>
+  <div class="row" style="margin-top:12px"><span>${esc(t("date"))}</span><span>${P.dLong(B.day,L)}</span></div>
+  <div class="row"><span>${esc(t("time"))}</span><span>${P.span(B.h,B.dur)}</span></div>
+  <div class="field"><label>${esc(t("dur"))}</label><div class="chips">${[1,1.5,2].map(x=>`<button type="button" data-dur="${x}" class="${B.dur===x?"on":""}" ${durOk(x)?"":"disabled"}>${String(x).replace(".",L==="en"?".":",")} ${esc(t("h"))}</button>`).join("")}</div></div>
+  <div class="field"><label>${esc(t("players"))}</label><div class="step"><button type="button" data-pl="-1" aria-label="−">−</button><output>${B.players}</output><button type="button" data-pl="1" aria-label="+">+</button></div></div>
+  <div class="field"><label for="bName">${esc(t("name"))}</label><input id="bName" type="text" value="${esc(B.name)}" autocomplete="name"></div>
+  <div class="field"><label for="bPhone">${esc(t("phone"))}</label><input id="bPhone" type="tel" value="${esc(B.phone)}" placeholder="+7 700 000 00 00" autocomplete="tel"></div>
+  ${pays.length>1?`<div class="field"><label>${esc(t("pay"))}</label><div class="chips">${pays.map(k=>`<button type="button" data-pay="${k}" class="${B.pay===k?"on":""}">${esc(t(k))}</button>`).join("")}</div>${P.live?"":`<div class="note" style="margin-top:6px">${esc(t("demoPay"))}</div>`}</div>`:`<div class="row"><span>${esc(t("pay"))}</span><span>${esc(t(pays[0]))}</span></div>`}
+  <div class="total"><span>${esc(t("total"))}</span><b>${tg(tot)}</b></div><div class="each">${esc(t("per")(tg(tot/B.players)))}</div>
+  <div class="err" id="err">${B.err?esc(t("err")[B.err]||t("err").error):""}</div>
+  <div class="actions"><button type="button" class="btn ghost" data-close>${esc(t("back"))}</button><button type="button" class="btn go" data-confirm ${B.busy?"disabled":""}>${esc(B.busy?t("booking"):t("book"))}</button></div>`;
 }
-function confirmBook(){
-  keep();B.name=B.name.trim();
-  if(!B.name){B.err="errName";drawBook();return}
-  if(B.phone.replace(/\D/g,"").length<10){B.err="errPhone";drawBook();return}
-  const d=DAYS[S.day];
-  B.done={code:"PL-"+(1000+Math.floor(Math.random()*9000)),vid:B.v.id,day:dayKey(d),date:d.getTime(),h:B.h,dur:B.dur,players:B.players,total:bookTotal()};
-  mine.push(B.done);save();render();drawDone();
+async function confirmBook(){
+  keep();
+  if(!B.name.trim()||P.digits(B.phone).length<10){B.err="bad_contact";drawBook();return}
+  B.busy=true;B.err="";drawBook();
+  const cur=B;
+  try{
+    const r=await api.book({pitch_id:cur.p.id,starts_at:P.iso(cur.day,cur.h),minutes:cur.dur*60,name:cur.name.trim(),phone:cur.phone.trim(),players:cur.players,payment:cur.pay});
+    lastName=cur.name.trim();lastPhone=cur.phone.trim();try{localStorage.setItem("pole-contact",JSON.stringify({name:lastName,phone:lastPhone}))}catch(e){}
+    cur.done={code:r.booking_code,total:r.amount,pitch_id:cur.p.id,starts_at:P.iso(cur.day,cur.h),ends_at:P.iso(cur.day,cur.h+cur.dur),players:cur.players,phone:lastPhone,status:"confirmed",payment:cur.pay};
+    my.push(cur.done);saveMy();
+    try{await loadBusy()}catch(e){}
+    render();
+  }catch(e){cur.err=e.code||"error";if(e.code==="slot_taken"){try{await loadBusy();render()}catch(x){}}}
+  cur.busy=false;if(B===cur)drawBook();
 }
-function shareText(){const b=B.done;return t("share")(dLong(new Date(b.date)),span(b.h,b.dur),B.v.name,B.v.addr[L],b.code,tg(b.total/b.players))}
+function shareText(){const b=B.done,lc=P.local(b.starts_at);return t("share")(P.dLong(new Date(lc.day),L),P.span(lc.h,B.dur),B.v.name,addr(B.v),b.code,tg(b.total/b.players))}
 function drawDone(){
-  const b=B.done,d=new Date(b.date);
-  panel.innerHTML=`<h3 id="sheetTitle">${t("done")}</h3><div style="color:var(--mute);font-size:14px">${B.pay==="venue"?t("payDesk"):t("paid")} ${t("shareTeam")}</div>
-  <div class="ticket"><h3>${esc(B.v.name)}</h3><div>${dLong(d)}, ${span(b.h,b.dur)}</div><small>${fmtLabel(B.v)} · ${esc(B.v.addr[L])}</small>
+  const b=B.done;
+  panel.innerHTML=`<h3 id="sheetTitle">${esc(t("done"))}</h3><div style="color:var(--mute);font-size:14px">${esc(B.pay==="venue"?t("payDesk"):t("paid"))} ${esc(t("shareTeam"))}</div>
+  <div class="ticket"><h3>${esc(B.v.name)}</h3><div>${P.dLong(B.day,L)}, ${P.span(B.h,B.dur)}</div><small>${B.v.pitches.length>1?esc(B.p.name)+" · ":""}${fmtLabel(B.p)} · ${esc(addr(B.v))}</small>
   <div class="code">${esc(b.code)}</div><small>${esc(t("tLine")(tg(b.total),tg(b.total/b.players),b.players))}</small></div>
-  <div class="actions"><button class="btn ghost" data-copy>${t("copy")}</button><button class="btn go" data-close>${t("ok")}</button></div><div class="err" id="err"></div>`;
+  <div class="actions"><button type="button" class="btn ghost" data-copy>${esc(t("copy"))}</button><button type="button" class="btn go" data-close>${esc(t("ok"))}</button></div><div class="err" id="err"></div>`;
 }
 const close=()=>{sheet.classList.remove("open");B=null};
-function keep(){const n=document.getElementById("bName"),p=document.getElementById("bPhone");if(n)B.name=n.value;if(p)B.phone=p.value}
 panel.addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b)return;
+  const b=e.target.closest("button");if(!b||!B)return;
   if(b.dataset.dur){keep();B.dur=+b.dataset.dur;drawBook()}
-  else if(b.dataset.p){keep();B.players=Math.max(1,Math.min(30,B.players+ +b.dataset.p));drawBook()}
+  else if(b.dataset.pl){keep();B.players=Math.max(1,Math.min(40,B.players+ +b.dataset.pl));drawBook()}
   else if(b.dataset.pay){keep();B.pay=b.dataset.pay;drawBook()}
   else if("confirm" in b.dataset)confirmBook();
   else if("close" in b.dataset)close();
-  else if("copy" in b.dataset){const s=shareText();navigator.clipboard.writeText(s).then(()=>{b.textContent=t("copied")},()=>{document.getElementById("err").textContent=s})}
+  else if("copy" in b.dataset){const s=shareText();navigator.clipboard.writeText(s).then(()=>{b.textContent=t("copied")},()=>{$("err").textContent=s})}
 });
 sheet.addEventListener("click",e=>{if(e.target===sheet)close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet.classList.contains("open"))close()});
 
-document.getElementById("venues").addEventListener("click",e=>{const b=e.target.closest(".slot.free");if(b)openBook(+b.dataset.v,+b.dataset.h)});
-document.getElementById("days").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.day=+b.dataset.i;render()}});
-for(const id of["fmt","kind"])document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[id]=b.dataset.v;for(const c of e.currentTarget.children)c.classList.toggle("on",c===b);renderVenues()});
-document.getElementById("district").addEventListener("change",e=>{S.dist=e.target.value;renderVenues()});
-document.getElementById("when").addEventListener("change",e=>{S.when=e.target.value;renderVenues()});
-document.getElementById("q").addEventListener("input",e=>{S.q=e.target.value;renderVenues()});
-document.getElementById("mineList").addEventListener("click",e=>{const b=e.target.closest(".x");if(!b)return;
-  if(b.dataset.sure){mine=mine.filter(x=>x.code!==b.dataset.c);save();render()}else{b.dataset.sure="1";b.textContent=t("sure")}});
-document.getElementById("lang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;L=b.dataset.l;try{localStorage.setItem("pole-lang",L)}catch(x){}applyLang();render();if(B){keep();drawBook()}});
-function tab(n){const f=n==="find";
-  document.getElementById("find").hidden=!f;document.getElementById("mine").hidden=f;
-  document.getElementById("heroFind").hidden=!f;document.getElementById("heroMine").hidden=f;
-  document.getElementById("tabFind").classList.toggle("on",f);document.getElementById("tabMine").classList.toggle("on",!f)}
-document.getElementById("tabFind").addEventListener("click",()=>{tab("find");history.replaceState(null,"","#find")});
-document.getElementById("tabMine").addEventListener("click",()=>{tab("mine");history.replaceState(null,"","#mine")});
+// ---------- events ----------
+$("venues").addEventListener("click",e=>{const b=e.target.closest(".slot.free");if(b)openBook(+b.dataset.p,+b.dataset.h)});
+$("days").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.day=+b.dataset.i;renderDays();renderVenues()}});
+for(const id of["fmt","kind"])$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[id]=b.dataset.v;for(const c of e.currentTarget.children)c.classList.toggle("on",c===b);renderVenues()});
+$("district").addEventListener("change",e=>{S.dist=e.target.value;renderVenues()});
+$("when").addEventListener("change",e=>{S.when=e.target.value;renderVenues()});
+$("q").addEventListener("input",e=>{S.q=e.target.value;renderVenues()});
+$("mineList").addEventListener("click",async e=>{const b=e.target.closest(".x");if(!b)return;
+  if(!b.dataset.sure){b.dataset.sure="1";b.textContent=t("sure");return}
+  const bk=my.find(x=>x.code===b.dataset.c);b.disabled=true;
+  let ok=false;try{ok=await api.cancel(bk.code,bk.phone)}catch(x){}
+  if(ok){bk.status="cancelled";saveMy();try{await loadBusy()}catch(x){}render()}
+  else{b.replaceWith(Object.assign(document.createElement("span"),{className:"err",textContent:t("cantCancel")}))}
+});
+$("findForm").addEventListener("submit",async e=>{e.preventDefault();
+  const code=$("fCode").value.trim().toUpperCase(),phone=$("fPhone").value.trim();$("findErr").textContent="";
+  let x=null;try{x=await api.lookup(code,phone)}catch(err){}
+  if(!x){$("findErr").textContent=t("notFound");return}
+  if(!my.some(b=>b.code===x.code))my.push({code:x.code,phone,pitch_id:x.pitch_id,starts_at:x.starts_at,ends_at:x.ends_at,players:x.players,total:x.total,status:x.status,payment:x.payment});
+  saveMy();$("fCode").value="";renderMine();renderVenues();
+});
+$("lang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;L=b.dataset.l;P.setLang(L);applyLang();render();if(B){keep();drawBook()}});
+function tab(n){const f=n!=="mine";
+  $("find").hidden=!f;$("mine").hidden=f;$("heroFind").hidden=!f;$("heroMine").hidden=f;
+  for(const b of document.querySelectorAll("[data-tab]"))b.classList.toggle("on",(b.dataset.tab==="find")===f);
+  if(!f)refreshMy().then(renderMine);
+  window.scrollTo(0,0);
+}
+for(const b of document.querySelectorAll("[data-tab]"))b.addEventListener("click",()=>{tab(b.dataset.tab);history.replaceState(null,"","#"+b.dataset.tab)});
+window.addEventListener("hashchange",()=>tab(location.hash==="#mine"?"mine":"find"));
 if(location.hash==="#mine")tab("mine");
-applyLang();render();
+$("demo").hidden=P.live;
+applyLang();render();load();
+setInterval(()=>{if(loaded&&!document.hidden)loadBusy().then(renderVenues).catch(()=>{})},60000);
 }
 </script>
 </body>
