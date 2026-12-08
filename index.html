@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Footy — футбольные поля Алматы</title>
 <meta name="description" content="Все футбольные поля Алматы на карте, телефоны, маршруты и онлайн-бронь. Сумма делится на команду.">
 <meta property="og:title" content="Footy — футбол в Алматы">
@@ -28,7 +28,7 @@ h1,h2,h3,.brand{font-family:Unbounded,Inter,sans-serif;letter-spacing:-.02em;lin
 button{font:inherit;cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
-.top{background:var(--grass);color:#fff;background-image:repeating-linear-gradient(90deg,transparent 0 80px,rgba(255,255,255,.035) 80px 160px)}
+.top{background:var(--grass);color:#fff;padding-top:env(safe-area-inset-top,0px);background-image:repeating-linear-gradient(90deg,transparent 0 80px,rgba(255,255,255,.035) 80px 160px)}
 nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 0}
 .brand{font-size:24px;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
 .brand svg{width:30px;height:30px}
@@ -298,6 +298,7 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="panel" id="panel"></div></div>
 
 <script src="js/common.js"></script>
+<script src="js/native.js"></script>
 <script src="js/store.js"></script>
 <script src="js/directory.js"></script>
 <script>
