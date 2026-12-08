@@ -11,7 +11,7 @@
   P.payments = live ? (C.payments || ["venue"]) : ["kaspi", "card", "venue"];
 
   const fail = (code) => { const e = new Error(code); e.code = code; throw e; };
-  const known = ["already_joined", "game_not_found", "bad_place", "full", "forbidden", "not_signed_in", "bad_input", "slot_taken", "in_past", "closed", "bad_contact", "bad_duration", "bad_start", "pitch_not_found", "bad_payment", "not_found", "too_many"];
+  const known = ["forbidden", "not_signed_in", "bad_input", "slot_taken", "in_past", "closed", "bad_contact", "bad_duration", "bad_start", "pitch_not_found", "bad_payment", "not_found", "too_many"];
   const rpcErr = (error) => {
     const m = (error && (error.message || "")) || "";
     if (error && error.code === "23P01") fail("slot_taken");
@@ -58,7 +58,7 @@
         } else t += 1;
       }
     }
-    return { v: 5, venues: VENUES, pitches: PITCHES, bookings, games: [] };
+    return { v: 5, venues: VENUES, pitches: PITCHES, bookings };
   }
   function db() {
     if (mem) return mem;
@@ -119,59 +119,6 @@
     },
     async savePitch(id, patch) { const p = db().pitches.find(x => x.id === id); Object.assign(p, patch); save(); return { ...p }; },
 
-    // pickup games (demo)
-    async games(from, to) {
-      this._roll();
-      return (db().games || []).filter(g => g.starts_at >= from && g.starts_at < to).map(g => { const sq = g.players.filter(x => !x.waiting); return { ...g, org_name: g.org_name.split(" ")[0], org_wa: P.digits(g.org_phone),
-        joined: sq.length, names: sq.map(x => x.name.split(" ")[0]), waiting: g.players.length - sq.length, series: g.series || g.id, org_phone: undefined, secret: undefined, players: undefined }; });
-    },
-    _roll() { // weekly games: once one starts, the same game opens a week later
-      const d = db(); let ch = false;
-      for (const g of [...(d.games || [])]) if (g.weekly && g.status === "open" && !g.rolled && new Date(g.starts_at) < new Date()) {
-        let st = new Date(g.starts_at); do st = new Date(+st + 7 * 864e5); while (st < new Date(Date.now() + 36e5));
-        g.rolled = true; ch = true;
-        d.games.push({ ...g, id: "g" + Date.now() + Math.random().toString(36).slice(2, 5), starts_at: st.toISOString(), rolled: false, series: g.series || g.id,
-          players: [{ name: g.org_name, phone: g.org_phone, secret: "p" + Math.random().toString(36).slice(2), code: P.code16() }], code: P.code16() });
-      }
-      if (ch) save();
-    },
-    async createGame(o) {
-      const d = db(); d.games = d.games || [];
-      if (!o.name.trim() || P.digits(o.phone).length < 10) fail("bad_contact");
-      if ((o.place || "").trim().length < 2) fail("bad_place");
-      if (new Date(o.starts_at) < new Date()) fail("in_past");
-      const ps = "p" + Math.random().toString(36).slice(2), g = { id: "g" + Date.now(), secret: "s" + Math.random().toString(36).slice(2), status: "open", weekly: !!o.weekly, ...o,
-        code: P.code16(), org_name: o.name.trim(), org_phone: o.phone, players: [{ name: o.name.trim(), phone: o.phone, secret: ps, code: P.code16() }] };
-      delete g.name; delete g.phone; d.games.push(g); save();
-      return { game_id: g.id, game_secret: g.secret, player_secret: ps };
-    },
-    async joinGame(id, name, phone) {
-      const g = (db().games || []).find(x => x.id === id);
-      if (!name.trim() || P.digits(phone).length < 10) fail("bad_contact");
-      if (!g || g.status !== "open") fail("game_not_found");
-      if (g.players.some(x => P.phone10(x.phone) === P.phone10(phone))) fail("already_joined");
-      const sq = g.players.filter(x => !x.waiting).length, w = sq >= g.slots;
-      if (w && g.players.length - sq >= 10) fail("full");
-      const s = "p" + Math.random().toString(36).slice(2); g.players.push({ name: name.trim(), phone, secret: s, waiting: w, code: P.code16() }); save(); return s;
-    },
-    async leaveGame(secret) {
-      for (const g of db().games || []) { const i = g.players.findIndex(x => x.secret === secret); if (i > 0) {
-        const [p] = g.players.splice(i, 1); if (!p.waiting) { const nx = g.players.find(x => x.waiting); if (nx) nx.waiting = false; } save(); return true; } }
-      return false;
-    },
-    async cancelGame(secret) { let ok = false; for (const g of db().games || []) if (g.secret === secret) { if (g.status === "open" && +new Date(g.starts_at) + g.minutes * 6e4 > Date.now()) { g.status = "cancelled"; ok = true; } g.weekly = false; } save(); return ok; },
-    async roster(secret) { const g = (db().games || []).filter(x => x.secret === secret).sort((a, b) => a.starts_at < b.starts_at ? 1 : -1)[0];
-      return g ? [...g.players.filter(x => !x.waiting), ...g.players.filter(x => x.waiting)].map(x => ({ name: x.name, phone: x.phone, waiting: !!x.waiting })) : []; },
-    async myStatus(secrets) {
-      const out = [], gs = db().games || [];
-      for (const s of secrets) {
-        const og = gs.filter(x => x.secret === s).sort((a, b) => a.starts_at < b.starts_at ? 1 : -1)[0];
-        if (og) out.push({ key: s, game_id: og.id, role: "org", waiting: false, pos: 0, tg_code: og.code, tg: false });
-        for (const g of gs) { const p = g.players.find(x => x.secret === s); if (p) { const w = g.players.filter(x => x.waiting);
-          out.push({ key: s, game_id: g.id, role: "player", waiting: !!p.waiting, pos: p.waiting ? w.indexOf(p) + 1 : 0, tg_code: p.code, tg: false }); } }
-      }
-      return out;
-    },
     // owners and the Footy team (demo)
     async isAdmin() { return true; },
     async createVenue(o) {
@@ -220,17 +167,6 @@
     async update(id, patch) { const { data, error } = await sb.from("bookings").update(patch).eq("id", id).select().single(); if (error) rpcErr(error); return data; },
     async savePitch(id, patch) { const { data, error } = await sb.from("pitches").update(patch).eq("id", id).select().single(); if (error) rpcErr(error); return data; },
 
-    async games(from, to) { const { data, error } = await sb.rpc("public_games", { p_from: from, p_to: to }); if (error) rpcErr(error); return data; },
-    async createGame(o) {
-      const { data, error } = await sb.rpc("create_game", { p_place: o.place, p_district: o.district || null, p_lat: o.lat ?? null, p_lon: o.lon ?? null, p_venue: o.venue_id || null,
-        p_start: o.starts_at, p_minutes: o.minutes, p_format: o.format, p_slots: o.slots, p_price: o.price, p_level: o.level, p_note: o.note || "", p_name: o.name, p_phone: o.phone, p_weekly: !!o.weekly });
-      if (error) rpcErr(error); return data[0];
-    },
-    async joinGame(id, name, phone) { const { data, error } = await sb.rpc("join_game", { p_game: id, p_name: name, p_phone: phone }); if (error) rpcErr(error); return data; },
-    async leaveGame(secret) { const { data, error } = await sb.rpc("leave_game", { p_secret: secret }); if (error) rpcErr(error); return !!data; },
-    async cancelGame(secret) { const { data, error } = await sb.rpc("cancel_game", { p_secret: secret }); if (error) rpcErr(error); return !!data; },
-    async roster(secret) { const { data, error } = await sb.rpc("game_roster", { p_secret: secret }); if (error) rpcErr(error); return data; },
-    async myStatus(secrets) { const { data, error } = await sb.rpc("my_status", { p_secrets: secrets }); if (error) rpcErr(error); return data; },
     async isAdmin() { const { data } = await sb.rpc("is_platform_admin"); return !!data; },
     async createVenue(o) {
       const { data, error } = await sb.rpc("create_venue", { p_name: o.name, p_district: o.district, p_address: o.address, p_phone: o.phone, p_whatsapp: o.whatsapp || "",
