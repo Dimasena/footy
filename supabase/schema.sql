@@ -61,6 +61,10 @@ create table if not exists public.bookings (
   constraint no_double_booking exclude using gist (pitch_id with =, tstzrange(starts_at, ends_at) with &&) where (status <> 'cancelled')
 );
 
+-- Columns added after the first version (safe to run again on an existing database)
+alter table public.venues add column if not exists whatsapp text;   -- digits only, e.g. 77008002230
+alter table public.venues add column if not exists map_url  text;   -- 2GIS link
+
 create index if not exists bookings_pitch_time on public.bookings (pitch_id, starts_at);
 create index if not exists pitches_venue on public.pitches (venue_id);
 
@@ -150,6 +154,12 @@ begin
     raise exception 'bad_contact';
   end if;
   if p_payment not in ('venue', 'kaspi', 'card') then raise exception 'bad_payment'; end if;
+  -- Anti-spam: at most 3 upcoming online bookings per phone number
+  if (select count(*) from bookings b
+      where b.source = 'app' and b.status = 'confirmed' and b.ends_at > now()
+        and right(regexp_replace(b.customer_phone, '\D', '', 'g'), 10) = right(regexp_replace(p_phone, '\D', '', 'g'), 10)) >= 3 then
+    raise exception 'too_many';
+  end if;
 
   t := p_start;
   while t < p_start + make_interval(mins => p_minutes) loop

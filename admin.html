@@ -542,6 +542,8 @@ async function enter(){
   $("venueSel").innerHTML=VENS.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");
   $("venueSel").disabled=VENS.length<2;
   await loadBookings();show(true);renderAll();
+  // 24-hour venues: start the day sheet at the current hour instead of 00:00
+  const nowEl=document.querySelector(".now");if(nowEl)nowEl.scrollIntoView({block:"center"});
 }
 narrow.addEventListener("change",()=>{if(V&&S.tab==="sched")renderGrid()});
 const h0=location.hash.slice(1);if(ICONS[h0])S.tab=h0;

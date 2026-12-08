@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pole.kz</title>
+<title>pole.kz — аренда футбольных полей в Алматы онлайн</title>
+<meta name="description" content="Свободные часы на футбольных полях Алматы: Олжа, Туран, Спартак, КазНУ и другие. Бронь онлайн за минуту, сумма делится на команду.">
+<meta property="og:title" content="pole.kz — футбольные поля Алматы">
+<meta property="og:description" content="Смотрите свободные часы и бронируйте поле онлайн.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -107,6 +112,8 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
 .btn.go{background:var(--lime);color:var(--limeInk)}
 .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .err{color:#c2410c;font-size:14px;min-height:20px}
+.wa-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 10px;background:#25d366;color:#06301a;text-decoration:none;padding:0 14px;text-align:center}
+.wa-btn svg{width:20px;height:20px;flex:none}
 .ticket{background:var(--grass);color:#fff;border-radius:16px;padding:18px;position:relative;margin-top:10px}
 .ticket::before,.ticket::after{content:"";position:absolute;top:62%;width:22px;height:22px;border-radius:50%;background:var(--bg)}
 .ticket::before{left:-11px}.ticket::after{right:-11px}
@@ -140,6 +147,20 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
 .st.confirmed{background:var(--lime);color:var(--limeInk)}
 .loading{padding:40px 0;color:var(--mute);text-align:center}
 .tabbar{display:none}
+.contact{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.cbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+.cbtn svg{width:16px;height:16px;flex:none}
+.cbtn.wa{background:#25d366;border-color:#25d366;color:#06301a}
+@media(max-width:480px){.cbtn{padding:0 11px;gap:5px}.dcard .cbtn{flex:1 1 auto;justify-content:center}}
+.dir{margin-top:36px;border-top:2px solid var(--line);padding-top:24px}
+.dir h2{font-size:22px}
+.dir>p{color:var(--mute);margin:6px 0 16px;max-width:70ch}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.dcard h3{font-size:16px}
+.dcard .meta{margin:0 0 8px}
+.dcard .contact{margin:auto 0 0}
+.more{margin-top:14px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
 .ownlink{color:var(--grass);font-weight:700}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ownlink{color:var(--lime)}}
 :root[data-theme=dark] .ownlink{color:var(--lime)}
@@ -212,6 +233,7 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
       <div class="legend"><span><i style="background:var(--lime)"></i><span data-t="lFree"></span></span><span><i style="background:#e4ff8a"></i><span data-t="lPrime"></span></span><span><i style="background:var(--grass)"></i><span data-t="lMine"></span></span><span><i style="background:var(--busy);border:1px solid var(--line)"></i><span data-t="lBusy"></span></span></div>
     </div>
     <div id="venues"><div class="loading" data-t="loading"></div></div>
+    <div class="dir" id="dir" hidden><h2 id="dirTitle"></h2><p data-t="dirSub"></p><div class="dgrid" id="dgrid"></div><button type="button" class="more" id="dirMore" hidden></button></div>
   </section>
   <section id="mine" hidden>
     <div class="list" id="mineList"></div>
@@ -244,49 +266,60 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
 
 <script src="js/common.js"></script>
 <script src="js/store.js"></script>
+<script src="js/directory.js"></script>
 <script>
 {
 const P=POLE,api=P.api;
+const ru=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 const T={
-en:{tabFind:"Find a pitch",tabMine:"My bookings",h1:"Every football pitch in Almaty, one booking",sub:"Pick a day, see free hours across the city, book and split the cost with your team.",all:"All",any:"Any",indoor:"Indoor",outdoor:"Outdoor",allDist:"All districts",wAll:"Any time",wAm:"Morning 07–12",wPm:"Day 12–18",wEve:"Evening 18–24",search:"Search by name or street",mineSub:"Show the code at the front desk. You can cancel free of charge up to 6 hours before kickoff.",lFree:"Free",lPrime:"Prime time",lMine:"Yours",lBusy:"Taken",oH:"Own a pitch? List it on pole.kz",o1:"Fill empty hours",o1p:"Your schedule is visible to every team in the city, and weekday mornings stop sitting empty.",o2:"No more WhatsApp ledgers",o2p:"Bookings, phone bookings and cancellations land in one calendar your admin can see.",o3:"Fewer no-shows",o3p:"Every booking has a name, a phone and a code, and players get reminded.",oLink:"Owner login →",foot:"pole.kz, football pitch booking for Almaty",
-demo:"Demo mode: sample venues, bookings stay in this browser.",demoAdmin:"Open the owner admin →",loading:"Loading pitches…",loadErr:"Could not load pitches. Check your connection and refresh.",
+en:{tabFind:"Find a pitch",tabMine:"My bookings",h1:"Every football pitch in Almaty, one booking",sub:"Pick a day, see free hours across the city, book and split the cost with your team.",all:"All",any:"Any",indoor:"Indoor",outdoor:"Outdoor",allDist:"All districts",wAll:"Any time",wAm:"Before 12:00",wPm:"Day 12–18",wEve:"Evening 18–24",search:"Search by name or street",mineSub:"Show the code at the front desk. You can cancel free of charge up to 6 hours before kickoff.",lFree:"Free",lPrime:"Prime time",lMine:"Yours",lBusy:"Taken",oH:"Own a pitch? List it on pole.kz",o1:"Fill empty hours",o1p:"Your schedule is visible to every team in the city, and weekday mornings stop sitting empty.",o2:"No more WhatsApp ledgers",o2p:"Bookings, phone bookings and cancellations land in one calendar your admin can see.",o3:"Fewer no-shows",o3p:"Every booking has a name, a phone and a code, and players get reminded.",oLink:"Owner login →",foot:"pole.kz, football pitch booking for Almaty",
+demo:"Demo mode: the bookings are samples and stay in this browser.",demoAdmin:"Open the owner admin →",loading:"Loading pitches…",loadErr:"Could not load pitches. Check your connection and refresh.",
 today:"Today",tomorrow:"Tomorrow",todayL:"today",tomorrowL:"tomorrow",
 res:(n,f,d)=>`${n} pitch${n===1?"":"es"}, ${f} free hours ${d}`,from:p=>`from ${p}`,hour:" / hour",booked:"Yours",taken:"Taken",
 empty:"No pitches match these filters. Try another district or format.",noBk:"No bookings on this device yet. Find a pitch and grab an hour.",
 bkLine:(t,e,n)=>`${t}, ${e} each for ${n}`,cancel:"Cancel",sure:"Tap to confirm",cantCancel:"Less than 6 hours to kickoff: call the venue to cancel.",
 st:{confirmed:"Confirmed",completed:"Played",no_show:"No-show",cancelled:"Cancelled"},
 date:"Date",time:"Time",dur:"Duration",h:"h",players:"Players splitting the cost",name:"Name for the booking",phone:"Phone",code:"Booking code",pay:"Payment",kaspi:"Kaspi QR",card:"Bank card",venue:"Pay at venue",demoPay:"In demo mode no money is taken.",total:"Total",per:e=>`${e} per player`,back:"Back",book:"Book",booking:"Booking…",
-err:{bad_contact:"Add a name and a phone number with at least 10 digits.",slot_taken:"Someone just booked this time. Pick another hour.",in_past:"This time has already passed.",closed:"The venue is closed at that time.",error:"Something went wrong. Try again."},
+err:{bad_contact:"Add a name and a phone number with at least 10 digits.",slot_taken:"Someone just booked this time. Pick another hour.",in_past:"This time has already passed.",closed:"The venue is closed at that time.",too_many:"This phone already has 3 upcoming bookings. Call the venue to book more.",error:"Something went wrong. Try again."},
 done:"You're on the pitch",paid:"Booking confirmed.",payDesk:"Pay at the front desk on arrival.",shareTeam:"Share the code with your team.",tLine:(t,e,n)=>`${t} · ${e} each for ${n} players`,copy:"Copy for team chat",copied:"Copied",ok:"Done",
 share:(d,tm,v,a,c,e)=>`Football ${d}, ${tm} at ${v}, ${a}. Code ${c}. ${e} each.`,
 findH:"Booked on another phone? Find it by code",findBtn:"Find",notFound:"No booking with this code and phone.",
-inL:"indoor",outL:"outdoor"},
-ru:{tabFind:"Найти поле",tabMine:"Мои брони",h1:"Все футбольные поля Алматы в одном месте",sub:"Выберите день, смотрите свободные часы по всему городу, бронируйте и делите сумму с командой.",all:"Все",any:"Любое",indoor:"Крытое",outdoor:"Открытое",allDist:"Все районы",wAll:"Любое время",wAm:"Утро 07–12",wPm:"День 12–18",wEve:"Вечер 18–24",search:"Поиск по названию или улице",mineSub:"Покажите код на ресепшене. Отменить бесплатно можно не позднее чем за 6 часов до начала.",lFree:"Свободно",lPrime:"Прайм-тайм",lMine:"Ваше",lBusy:"Занято",oH:"Есть поле? Разместите его на pole.kz",o1:"Заполните пустые часы",o1p:"Ваше расписание видят все команды города, и утренние часы в будни больше не простаивают.",o2:"Хватит вести брони в WhatsApp",o2p:"Брони из приложения, по телефону и отмены — в одном календаре, который видит ваш администратор.",o3:"Меньше неявок",o3p:"У каждой брони есть имя, телефон и код, а игроки получают напоминание.",oLink:"Вход для владельцев →",foot:"pole.kz — бронирование футбольных полей в Алматы",
-demo:"Демо-режим: примерные площадки, брони хранятся только в этом браузере.",demoAdmin:"Открыть кабинет владельца →",loading:"Загружаем поля…",loadErr:"Не удалось загрузить поля. Проверьте интернет и обновите страницу.",
+inL:"indoor",outL:"outdoor",
+call:"Call",wa:"WhatsApp",map:"Map",waVenue:"Send booking to the venue on WhatsApp",
+waMsg:(v,d,tm,c,n)=>`Hello! I booked ${v} on pole.kz: ${d}, ${tm}. Code ${c}, name ${n}.`,
+dirT:n=>`${n} more pitches in Almaty`,dirSub:"These venues aren't on online booking yet. Call or message them directly.",unnamed:"Football pitch",dirMore:n=>`Show ${n} more`,ratings:n=>`${n} ratings`},
+ru:{tabFind:"Найти поле",tabMine:"Мои брони",h1:"Все футбольные поля Алматы в одном месте",sub:"Выберите день, смотрите свободные часы по всему городу, бронируйте и делите сумму с командой.",all:"Все",any:"Любое",indoor:"Крытое",outdoor:"Открытое",allDist:"Все районы",wAll:"Любое время",wAm:"До 12:00",wPm:"День 12–18",wEve:"Вечер 18–24",search:"Поиск по названию или улице",mineSub:"Покажите код на ресепшене. Отменить бесплатно можно не позднее чем за 6 часов до начала.",lFree:"Свободно",lPrime:"Прайм-тайм",lMine:"Ваше",lBusy:"Занято",oH:"Есть поле? Разместите его на pole.kz",o1:"Заполните пустые часы",o1p:"Ваше расписание видят все команды города, и утренние часы в будни больше не простаивают.",o2:"Хватит вести брони в WhatsApp",o2p:"Брони из приложения, по телефону и отмены — в одном календаре, который видит ваш администратор.",o3:"Меньше неявок",o3p:"У каждой брони есть имя, телефон и код, а игроки получают напоминание.",oLink:"Вход для владельцев →",foot:"pole.kz — бронирование футбольных полей в Алматы",
+demo:"Демо-режим: брони примерные и хранятся только в этом браузере.",demoAdmin:"Открыть кабинет владельца →",loading:"Загружаем поля…",loadErr:"Не удалось загрузить поля. Проверьте интернет и обновите страницу.",
 today:"Сегодня",tomorrow:"Завтра",todayL:"сегодня",tomorrowL:"завтра",
 res:(n,f,d)=>`Полей: ${n} · свободных часов: ${f} · ${d}`,from:p=>`от ${p}`,hour:" / час",booked:"Ваше",taken:"Занято",
 empty:"Нет полей по этим фильтрам. Попробуйте другой район или формат.",noBk:"На этом устройстве пока нет броней. Найдите поле и забронируйте час.",
 bkLine:(t,e,n)=>`${t}, по ${e} на ${n} игроков`,cancel:"Отменить",sure:"Нажмите ещё раз",cantCancel:"До начала меньше 6 часов: для отмены позвоните на площадку.",
 st:{confirmed:"Подтверждена",completed:"Сыграно",no_show:"Неявка",cancelled:"Отменена"},
 date:"Дата",time:"Время",dur:"Длительность",h:"ч",players:"Сколько игроков делят сумму",name:"Имя для брони",phone:"Телефон",code:"Код брони",pay:"Оплата",kaspi:"Kaspi QR",card:"Банковская карта",venue:"Оплата на месте",demoPay:"В демо-режиме деньги не списываются.",total:"Итого",per:e=>`${e} с игрока`,back:"Назад",book:"Забронировать",booking:"Бронируем…",
-err:{bad_contact:"Укажите имя и номер телефона, минимум 10 цифр.",slot_taken:"Это время только что заняли. Выберите другой час.",in_past:"Это время уже прошло.",closed:"В это время площадка закрыта.",error:"Что-то пошло не так. Попробуйте ещё раз."},
+err:{bad_contact:"Укажите имя и номер телефона, минимум 10 цифр.",slot_taken:"Это время только что заняли. Выберите другой час.",in_past:"Это время уже прошло.",closed:"В это время площадка закрыта.",too_many:"На этот номер уже 3 предстоящие брони. Чтобы забронировать больше, позвоните на площадку.",error:"Что-то пошло не так. Попробуйте ещё раз."},
 done:"Поле ваше!",paid:"Бронь подтверждена.",payDesk:"Оплатите на ресепшене по приезде.",shareTeam:"Отправьте код команде.",tLine:(t,e,n)=>`${t} · по ${e} на ${n} игроков`,copy:"Скопировать для чата",copied:"Скопировано",ok:"Готово",
 share:(d,tm,v,a,c,e)=>`Футбол ${d}, ${tm}, ${v}, ${a}. Код ${c}. С каждого ${e}.`,
 findH:"Бронировали с другого телефона? Найдите по коду",findBtn:"Найти",notFound:"Брони с таким кодом и телефоном нет.",
-inL:"крытое",outL:"открытое"},
-kz:{tabFind:"Алаң табу",tabMine:"Менің броньдарым",h1:"Алматының барлық футбол алаңдары бір жерде",sub:"Күнді таңдаңыз, қала бойынша бос сағаттарды көріңіз, брондаңыз және соманы командамен бөлісіңіз.",all:"Барлығы",any:"Кез келген",indoor:"Жабық",outdoor:"Ашық",allDist:"Барлық аудандар",wAll:"Кез келген уақыт",wAm:"Таңертең 07–12",wPm:"Күндіз 12–18",wEve:"Кешке 18–24",search:"Атауы немесе көшесі бойынша іздеу",mineSub:"Кодты ресепшнде көрсетіңіз. Ойын басталуына 6 сағат қалғанға дейін тегін бас тартуға болады.",lFree:"Бос",lPrime:"Қызу уақыт",lMine:"Сіздікі",lBusy:"Бос емес",oH:"Алаңыңыз бар ма? Оны pole.kz-ке қосыңыз",o1:"Бос сағаттарды толтырыңыз",o1p:"Кестеңізді қаладағы барлық командалар көреді, енді жұмыс күндерінің таңғы сағаттары бос тұрмайды.",o2:"WhatsApp-тағы жазбалар енді қажет емес",o2p:"Қосымшадағы, телефон арқылы түскен брондар мен бас тартулар әкімшіңіз көретін бір күнтізбеде.",o3:"Келмей қалу азаяды",o3p:"Әр броньда аты, телефоны және коды бар, ал ойыншылар еске салғыш алады.",oLink:"Иелерге кіру →",foot:"pole.kz — Алматыдағы футбол алаңдарын брондау",
-demo:"Демо режим: үлгі алаңдар, брондар тек осы браузерде сақталады.",demoAdmin:"Иесінің кабинетін ашу →",loading:"Алаңдар жүктелуде…",loadErr:"Алаңдарды жүктеу мүмкін болмады. Интернетті тексеріп, бетті жаңартыңыз.",
+inL:"крытое",outL:"открытое",
+call:"Позвонить",wa:"WhatsApp",map:"Карта",waVenue:"Отправить бронь площадке в WhatsApp",
+waMsg:(v,d,tm,c,n)=>`Здравствуйте! Забронировал(а) поле ${v} на pole.kz: ${d}, ${tm}. Код ${c}, имя ${n}.`,
+dirT:n=>`Ещё ${n} ${ru(n,"поле","поля","полей")} Алматы`,dirSub:"Эти площадки пока не подключены к онлайн-брони. Звоните или пишите им напрямую.",unnamed:"Футбольное поле",dirMore:n=>`Показать ещё ${n}`,ratings:n=>`${n} ${ru(n,"оценка","оценки","оценок")}`},
+kz:{tabFind:"Алаң табу",tabMine:"Менің броньдарым",h1:"Алматының барлық футбол алаңдары бір жерде",sub:"Күнді таңдаңыз, қала бойынша бос сағаттарды көріңіз, брондаңыз және соманы командамен бөлісіңіз.",all:"Барлығы",any:"Кез келген",indoor:"Жабық",outdoor:"Ашық",allDist:"Барлық аудандар",wAll:"Кез келген уақыт",wAm:"12:00-ге дейін",wPm:"Күндіз 12–18",wEve:"Кешке 18–24",search:"Атауы немесе көшесі бойынша іздеу",mineSub:"Кодты ресепшнде көрсетіңіз. Ойын басталуына 6 сағат қалғанға дейін тегін бас тартуға болады.",lFree:"Бос",lPrime:"Қызу уақыт",lMine:"Сіздікі",lBusy:"Бос емес",oH:"Алаңыңыз бар ма? Оны pole.kz-ке қосыңыз",o1:"Бос сағаттарды толтырыңыз",o1p:"Кестеңізді қаладағы барлық командалар көреді, енді жұмыс күндерінің таңғы сағаттары бос тұрмайды.",o2:"WhatsApp-тағы жазбалар енді қажет емес",o2p:"Қосымшадағы, телефон арқылы түскен брондар мен бас тартулар әкімшіңіз көретін бір күнтізбеде.",o3:"Келмей қалу азаяды",o3p:"Әр броньда аты, телефоны және коды бар, ал ойыншылар еске салғыш алады.",oLink:"Иелерге кіру →",foot:"pole.kz — Алматыдағы футбол алаңдарын брондау",
+demo:"Демо режим: брондар үлгі ретінде, тек осы браузерде сақталады.",demoAdmin:"Иесінің кабинетін ашу →",loading:"Алаңдар жүктелуде…",loadErr:"Алаңдарды жүктеу мүмкін болмады. Интернетті тексеріп, бетті жаңартыңыз.",
 today:"Бүгін",tomorrow:"Ертең",todayL:"бүгін",tomorrowL:"ертең",
 res:(n,f,d)=>`${n} алаң · ${f} бос сағат · ${d}`,from:p=>`${p} бастап`,hour:" / сағат",booked:"Сіздікі",taken:"Бос емес",
 empty:"Бұл сүзгілерге сай алаң жоқ. Басқа аудан немесе форматты таңдаңыз.",noBk:"Бұл құрылғыда әзірге бронь жоқ. Алаң тауып, бір сағатты брондаңыз.",
 bkLine:(t,e,n)=>`${t}, ${n} ойыншыға әрқайсысы ${e}`,cancel:"Бас тарту",sure:"Растау үшін басыңыз",cantCancel:"Ойынға 6 сағаттан аз қалды: бас тарту үшін алаңға қоңырау шалыңыз.",
 st:{confirmed:"Расталды",completed:"Ойналды",no_show:"Келмеді",cancelled:"Бас тартылды"},
 date:"Күні",time:"Уақыты",dur:"Ұзақтығы",h:"сағ",players:"Соманы бөлетін ойыншылар саны",name:"Бронь кімнің атына",phone:"Телефон",code:"Бронь коды",pay:"Төлем",kaspi:"Kaspi QR",card:"Банк картасы",venue:"Орнында төлеу",demoPay:"Демо режимде ақша алынбайды.",total:"Барлығы",per:e=>`бір ойыншыға ${e}`,back:"Артқа",book:"Брондау",booking:"Брондалуда…",
-err:{bad_contact:"Атыңызды және кемінде 10 саннан тұратын телефон нөмірін жазыңыз.",slot_taken:"Бұл уақытты жаңа ғана біреу алды. Басқа сағатты таңдаңыз.",in_past:"Бұл уақыт өтіп кетті.",closed:"Бұл уақытта алаң жабық.",error:"Бірдеңе дұрыс болмады. Қайталап көріңіз."},
+err:{bad_contact:"Атыңызды және кемінде 10 саннан тұратын телефон нөмірін жазыңыз.",slot_taken:"Бұл уақытты жаңа ғана біреу алды. Басқа сағатты таңдаңыз.",in_past:"Бұл уақыт өтіп кетті.",closed:"Бұл уақытта алаң жабық.",too_many:"Бұл нөмірде алдағы 3 бронь бар. Көбірек брондау үшін алаңға қоңырау шалыңыз.",error:"Бірдеңе дұрыс болмады. Қайталап көріңіз."},
 done:"Алаң сіздікі!",paid:"Бронь расталды.",payDesk:"Келген соң ресепшнде төлеңіз.",shareTeam:"Кодты командаңызбен бөлісіңіз.",tLine:(t,e,n)=>`${t} · ${n} ойыншыға әрқайсысы ${e}`,copy:"Чатқа көшіру",copied:"Көшірілді",ok:"Дайын",
 share:(d,tm,v,a,c,e)=>`Футбол ${d}, ${tm}, ${v}, ${a}. Код ${c}. Әр адамнан ${e}.`,
 findH:"Басқа телефоннан брондадыңыз ба? Код арқылы табыңыз",findBtn:"Табу",notFound:"Мұндай коды мен телефоны бар бронь жоқ.",
-inL:"жабық",outL:"ашық"}
+inL:"жабық",outL:"ашық",
+call:"Қоңырау шалу",wa:"WhatsApp",map:"Карта",waVenue:"Броньды алаңға WhatsApp арқылы жіберу",
+waMsg:(v,d,tm,c,n)=>`Сәлеметсіз бе! pole.kz арқылы ${v} алаңын брондадым: ${d}, ${tm}. Код ${c}, аты ${n}.`,
+dirT:n=>`Алматыдағы тағы ${n} алаң`,dirSub:"Бұл алаңдар әлі онлайн брондауға қосылмаған. Оларға тікелей қоңырау шалыңыз немесе жазыңыз.",unnamed:"Футбол алаңы",dirMore:n=>`Тағы ${n} көрсету`,ratings:n=>`${n} баға`}
 };
 let L=P.lang();
 const t=k=>T[L][k];
@@ -319,6 +352,13 @@ const addr=v=>(v.address&&(v.address[L]||v.address.ru||v.address.en))||"";
 const distName=d=>(P.DN[d]&&P.DN[d][L])||d;
 const amen=a=>(P.AM[a]&&P.AM[a][L])||a;
 const venueOf=p=>VEN.find(v=>v.id===p.venue_id);
+const IC={call:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+ wa:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>',
+ map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'};
+const waLink=(num,text)=>"https://wa.me/"+P.digits(num)+(text?"?text="+encodeURIComponent(text):"");
+function contactBtns(ph,wa,map){
+  return `<div class="contact">${ph?`<a class="cbtn" href="tel:+${esc(P.digits(ph))}">${IC.call}${esc(t("call"))}</a>`:""}${wa?`<a class="cbtn wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">${IC.wa}${esc(t("wa"))}</a>`:""}${map?`<a class="cbtn" href="${esc(map)}" target="_blank" rel="noopener">${IC.map}${esc(t("map"))}</a>`:""}</div>`;
+}
 
 // slot state for [h, h+len) on day index di
 function taken(pid,s,e){return BUSY.some(b=>b.pitch_id===pid&&b.s<e&&b.e>s)}
@@ -335,7 +375,7 @@ function applyLang(){
   for(const el of document.querySelectorAll("[data-t]"))el.textContent=t(el.dataset.t);
   for(const el of document.querySelectorAll("[data-tp]"))el.placeholder=t(el.dataset.tp);
   for(const b of document.querySelectorAll("#lang button"))b.classList.toggle("on",b.dataset.l===L);
-  const dists=[...new Set(VEN.map(v=>v.district))].sort();
+  const dists=[...new Set([...VEN.map(v=>v.district),...(window.POLE_DIR||[]).map(x=>x.d).filter(Boolean)])].sort();
   const ds=$("district");
   ds.innerHTML=`<option value="all">${esc(t("allDist"))}</option>`+dists.map(d=>`<option value="${esc(d)}">${esc(distName(d))}</option>`).join("");
   ds.value=dists.includes(S.dist)?S.dist:"all";
@@ -358,10 +398,28 @@ function renderVenues(){
       <div class="vhead"><h3>${esc(v.name)}${multi?`<span class="pname">${esc(p.name)}</span>`:""}</h3><span class="price">${esc(t("from")(tg(Math.min(p.price_morning,p.price_day,p.price_prime))))}<small>${esc(t("hour"))}</small></span></div>
       <div class="meta"><span>${esc(P.distWord[L](distName(v.district)))}</span><span>${esc(addr(v))}</span>${v.rating?`<span>★ ${esc(v.rating)}</span>`:""}</div>
       <div class="amen">${(v.amenities||[]).map(a=>`<span>${esc(amen(a))}</span>`).join("")}</div>
+      ${contactBtns(v.phone,v.whatsapp,v.map_url)}
       <div class="slots">${chips}</div></div></article>`}).join("");
   $("venues").innerHTML=list.length?html:`<div class="empty">${esc(t("empty"))}</div>`;
   const dl=S.day===0?t("todayL"):S.day===1?t("tomorrowL"):P.dLong(d,L);
   $("resTitle").textContent=t("res")(list.length,free,dl);
+  renderDir();
+}
+// ---------- other pitches (not on online booking yet) ----------
+let dirAll=false;
+function renderDir(){
+  const D=window.POLE_DIR||[];
+  if(!D.length||!loaded){$("dir").hidden=true;return}
+  const q=S.q.trim().toLowerCase();
+  const list=D.filter(x=>(S.dist==="all"||x.d===S.dist)&&(!q||[x.n||"",x.a,...Object.values(P.DN[x.d]||{})].join(" ").toLowerCase().includes(q)));
+  $("dir").hidden=!list.length;
+  $("dirTitle").textContent=t("dirT")(list.length);
+  const show=dirAll?list:list.slice(0,12);
+  $("dgrid").innerHTML=show.map(x=>`<div class="dcard"><h3>${esc(x.n||t("unnamed"))}</h3>
+    <div class="meta"><span>${esc(x.a)}</span>${x.d?`<span>${esc(P.distWord[L](distName(x.d)))}</span>`:""}${x.r?`<span>★ ${esc(x.r)} · ${esc(t("ratings")(x.c))}</span>`:""}</div>
+    ${contactBtns(x.ph,x.wa,"https://2gis.kz/almaty/firm/"+x.g)}</div>`).join("");
+  $("dirMore").hidden=show.length>=list.length;
+  $("dirMore").textContent=t("dirMore")(list.length-show.length);
 }
 function renderMine(){
   const live=my.filter(b=>b.status==="confirmed"&&ms(b.ends_at)>Date.now()).length;
@@ -434,6 +492,8 @@ function drawDone(){
   panel.innerHTML=`<h3 id="sheetTitle">${esc(t("done"))}</h3><div style="color:var(--mute);font-size:14px">${esc(B.pay==="venue"?t("payDesk"):t("paid"))} ${esc(t("shareTeam"))}</div>
   <div class="ticket"><h3>${esc(B.v.name)}</h3><div>${P.dLong(B.day,L)}, ${P.span(B.h,B.dur)}</div><small>${B.v.pitches.length>1?esc(B.p.name)+" · ":""}${fmtLabel(B.p)} · ${esc(addr(B.v))}</small>
   <div class="code">${esc(b.code)}</div><small>${esc(t("tLine")(tg(b.total),tg(b.total/b.players),b.players))}</small></div>
+  ${B.v.whatsapp?`<a class="btn wa-btn" href="${esc(waLink(B.v.whatsapp,t("waMsg")(B.v.name+(B.v.pitches.length>1?" ("+B.p.name+")":""),P.dLong(B.day,L),P.span(B.h,B.dur),b.code,B.name.trim())))}" target="_blank" rel="noopener">${IC.wa}${esc(t("waVenue"))}</a>`:""}
+  ${contactBtns(B.v.phone,null,B.v.map_url)}
   <div class="actions"><button type="button" class="btn ghost" data-copy>${esc(t("copy"))}</button><button type="button" class="btn go" data-close>${esc(t("ok"))}</button></div><div class="err" id="err"></div>`;
 }
 const close=()=>{sheet.classList.remove("open");B=null};
@@ -453,6 +513,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet.classList.con
 $("venues").addEventListener("click",e=>{const b=e.target.closest(".slot.free");if(b)openBook(+b.dataset.p,+b.dataset.h)});
 $("days").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.day=+b.dataset.i;renderDays();renderVenues()}});
 for(const id of["fmt","kind"])$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[id]=b.dataset.v;for(const c of e.currentTarget.children)c.classList.toggle("on",c===b);renderVenues()});
+$("dirMore").addEventListener("click",()=>{dirAll=true;renderDir()});
 $("district").addEventListener("change",e=>{S.dist=e.target.value;renderVenues()});
 $("when").addEventListener("change",e=>{S.when=e.target.value;renderVenues()});
 $("q").addEventListener("input",e=>{S.q=e.target.value;renderVenues()});

@@ -11,7 +11,7 @@
   P.payments = live ? (C.payments || ["venue"]) : ["kaspi", "card", "venue"];
 
   const fail = (code) => { const e = new Error(code); e.code = code; throw e; };
-  const known = ["slot_taken", "in_past", "closed", "bad_contact", "bad_duration", "bad_start", "pitch_not_found", "bad_payment", "not_found"];
+  const known = ["slot_taken", "in_past", "closed", "bad_contact", "bad_duration", "bad_start", "pitch_not_found", "bad_payment", "not_found", "too_many"];
   const rpcErr = (error) => {
     const m = (error && (error.message || "")) || "";
     if (error && error.code === "23P01") fail("slot_taken");
@@ -20,24 +20,22 @@
   };
 
   // ---------- demo backend ----------
-  const KEY = "pole-demo-v2";
+  const KEY = "pole-demo-v3";
   let mem = null;
+  // Olzha Sports / pole.kz venues. Addresses, hours and 2GIS links are from pole.kz and 2GIS.
+  // Pitch format, indoor/outdoor and prices are placeholders until the owner confirms them (admin -> Prices).
+  const PHONE = "+7 700 800 22 30", WA = "77008002230";
   const VENUES = [
-    { id: 1, name: "Arena Koktem", district: "Bostandyk", address: { en: "Timiryazev St 42", ru: "ул. Тимирязева, 42", kz: "Тимирязев к-сі, 42" }, amenities: ["ch", "sh", "bi", "pk"], rating: 4.8 },
-    { id: 2, name: "Medeu Park", district: "Medeu", address: { en: "Dostyk Ave 210", ru: "пр. Достык, 210", kz: "Достық даңғ., 210" }, amenities: ["fl", "sh", "cf"], rating: 4.7 },
-    { id: 3, name: "Sairan FC", district: "Auezov", address: { en: "Tole Bi St 285", ru: "ул. Толе би, 285", kz: "Төле би к-сі, 285" }, amenities: ["gr", "st", "ch", "fl"], rating: 4.9 },
-    { id: 4, name: "Almaly Indoor", district: "Almaly", address: { en: "Zheltoksan St 118", ru: "ул. Желтоксан, 118", kz: "Желтоқсан к-сі, 118" }, amenities: ["ht", "sh", "bh"], rating: 4.6 },
-    { id: 5, name: "Orbita", district: "Bostandyk", address: { en: "Mustafin St 19", ru: "ул. Мустафина, 19", kz: "Мұстафин к-сі, 19" }, amenities: ["fl", "pk"], rating: 4.5 },
-    { id: 6, name: "Alatau Sport Hall", district: "Alatau", address: { en: "Raiymbek Ave 512", ru: "пр. Райымбека, 512", kz: "Райымбек даңғ., 512" }, amenities: ["ch", "bi"], rating: 4.4 },
-    { id: 7, name: "Turksib Stadium", district: "Turksib", address: { en: "Sukhe-Bator St 8", ru: "ул. Сухэ-Батора, 8", kz: "Сүхэ-Батор к-сі, 8" }, amenities: ["st", "fl", "pk"], rating: 4.6 },
-    { id: 8, name: "Nauryzbay Dome", district: "Nauryzbay", address: { en: "Kalkaman St 3", ru: "ул. Калкаман, 3", kz: "Қалқаман к-сі, 3" }, amenities: ["ht", "sh", "cf", "bh"], rating: 4.8 }
+    { id: 1, name: "Олжа", district: "Almaly", address: { en: "Zharokov St 24/1", ru: "ул. Жарокова, 24/1", kz: "Жароков к-сі, 24/1" }, amenities: ["ch", "fl", "pk"], rating: 4.8, phone: PHONE, whatsapp: WA, map_url: "https://2gis.kz/almaty/firm/70000001019046226" },
+    { id: 2, name: "Туран", district: "Bostandyk", address: { en: "Satpayev St 16-18a", ru: "ул. Сатпаева, 16-18а", kz: "Сәтбаев к-сі, 16-18а" }, amenities: ["ch", "fl"], rating: null, phone: PHONE, whatsapp: WA, map_url: "https://go.2gis.com/e4rw9" },
+    { id: 3, name: "Спартак", district: "Medeu", address: { en: "Gogol St 1B", ru: "ул. Гоголя, 1Б", kz: "Гоголь к-сі, 1Б" }, amenities: ["ch", "fl"], rating: null, phone: PHONE, whatsapp: WA, map_url: "https://go.2gis.com/kuuz2e" },
+    { id: 4, name: "КазНУ", district: "Bostandyk", address: { en: "Al-Farabi Ave 71/20a, KazNU campus", ru: "пр. Аль-Фараби, 71/20а, территория КазНУ", kz: "Әл-Фараби даңғ., 71/20а, ҚазҰУ аумағы" }, amenities: ["ch", "fl", "pk"], rating: 4.7, phone: PHONE, whatsapp: WA, map_url: "https://go.2gis.com/vy6ji" }
   ];
-  const mk = (id, venue_id, name, format, indoor, base) => ({ id, venue_id, name, format, indoor, open_hour: 7, close_hour: 24, active: true,
-    price_morning: Math.round(base * 0.8 / 500) * 500, price_day: base, price_prime: Math.round(base * 1.3 / 500) * 500 });
+  const mk = (id, venue_id, name, format, indoor, open_hour, close_hour) => ({ id, venue_id, name, format, indoor, open_hour, close_hour, active: true,
+    price_morning: 5000, price_day: 7000, price_prime: 10000 });
   const PITCHES = [
-    mk(1, 1, "Поле 1", 5, true, 12000), mk(2, 1, "Поле 2", 5, true, 12000), mk(3, 2, "Поле 1", 7, false, 18000),
-    mk(4, 3, "Поле 1", 11, false, 45000), mk(5, 4, "Поле 1", 5, true, 14000), mk(6, 5, "Поле 1", 7, false, 16000),
-    mk(7, 6, "Поле 1", 5, true, 10000), mk(8, 7, "Поле 1", 11, false, 38000), mk(9, 8, "Поле 1", 7, true, 20000)
+    mk(1, 1, "Поле 1", 5, false, 0, 24), mk(2, 2, "Поле 1", 5, false, 9, 23),
+    mk(3, 3, "Поле 1", 5, false, 0, 24), mk(4, 4, "Поле 1", 5, false, 0, 24)
   ];
   const NAMES = ["Даулет", "Арман", "Айдос", "Нурлан", "Ерлан", "Тимур", "Санжар", "Руслан", "Алихан", "Диас", "Мейрам", "Асхат"];
   function rnd(seed) { let s = seed % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
@@ -49,7 +47,7 @@
       const day = P.addDays(today, d);
       let t = p.open_hour;
       while (t < p.close_hour) {
-        const load = t >= 18 ? 0.68 : t < 10 ? 0.22 : 0.38;
+        const load = t >= 18 ? 0.68 : t < 7 ? 0.08 : t < 10 ? 0.22 : 0.38;
         if (r() < load) {
           const dur = r() < 0.2 && t + 1.5 <= p.close_hour ? 1.5 : 1;
           const past = d < 0 || (d === 0 && t + dur <= nowH);
@@ -64,11 +62,11 @@
         } else t += 1;
       }
     }
-    return { v: 2, venues: VENUES, pitches: PITCHES, bookings };
+    return { v: 3, venues: VENUES, pitches: PITCHES, bookings };
   }
   function db() {
     if (mem) return mem;
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.v === 2) return (mem = d); } catch (e) {}
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.v === 3) return (mem = d); } catch (e) {}
     mem = seed(); save(); return mem;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} }
@@ -86,6 +84,7 @@
       const s = o.starts_at, e = new Date(new Date(s).getTime() + o.minutes * 6e4).toISOString();
       if (new Date(s) < new Date()) fail("in_past");
       if (d.bookings.some(b => overlaps(b, p.id, s, e))) fail("slot_taken");
+      if (d.bookings.filter(b => b.source === "app" && b.status === "confirmed" && b.ends_at > new Date().toISOString() && P.phone10(b.customer_phone) === P.phone10(o.phone)).length >= 3) fail("too_many");
       const L = P.local(s), total = P.total(p, new Date(L.day), L.h, o.minutes / 60);
       const b = { id: "d" + Date.now(), pitch_id: p.id, starts_at: s, ends_at: e, code: newCode(), customer_name: o.name.trim(), customer_phone: o.phone,
         players: o.players, total, payment: o.payment, status: "confirmed", source: "app", note: "", created_at: new Date().toISOString() };
@@ -109,7 +108,7 @@
     },
     async signUp() { fail("demo_signup"); },
     async signOut() { try { sessionStorage.removeItem("pole-demo-user"); } catch (e) {} if (mem) delete mem.user; },
-    async myVenues() { return db().venues.filter(v => v.id <= 2).map(withPitches); },
+    async myVenues() { return db().venues.map(withPitches); },
     async bookings(pitchIds, from, to) { return db().bookings.filter(b => pitchIds.includes(b.pitch_id) && b.starts_at < to && b.ends_at > from).map(b => ({ ...b })).sort((a, b) => a.starts_at < b.starts_at ? -1 : 1); },
     async add(o) {
       const d = db();
@@ -129,7 +128,7 @@
   // ---------- live backend (Supabase) ----------
   const L = {
     async venues() {
-      const { data, error } = await sb.from("venues").select("id,name,district,address,amenities,rating,pitches(*)").eq("active", true).order("id");
+      const { data, error } = await sb.from("venues").select("id,name,district,address,amenities,rating,phone,whatsapp,map_url,pitches(*)").eq("active", true).order("id");
       if (error) rpcErr(error);
       return data.map(v => ({ ...v, pitches: (v.pitches || []).filter(p => p.active).sort((a, b) => a.id - b.id) })).filter(v => v.pitches.length);
     },
@@ -145,7 +144,7 @@
     async signUp(email, pw) { const { error } = await sb.auth.signUp({ email, password: pw }); if (error) fail(error.message); return true; },
     async signOut() { await sb.auth.signOut(); },
     async myVenues() {
-      const { data, error } = await sb.from("venue_members").select("venues(id,name,district,address,amenities,rating,pitches(*))");
+      const { data, error } = await sb.from("venue_members").select("venues(id,name,district,address,amenities,rating,phone,whatsapp,map_url,pitches(*))");
       if (error) rpcErr(error);
       return data.map(r => r.venues).filter(Boolean).map(v => ({ ...v, pitches: (v.pitches || []).sort((a, b) => a.id - b.id) })).sort((a, b) => a.id - b.id);
     },
