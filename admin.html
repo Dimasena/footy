@@ -381,7 +381,7 @@ function renderGrid(){
       h+=`<button type="button" class="blk ${b.source} ${b.status} ${hide(p)}" data-b="${esc(b.id)}" style="grid-column:${i+2};grid-row:${Math.floor(st)+2}/${Math.ceil(en)+2}">
         <b>${esc(b.source==="blocked"?(b.note||t("src").blocked):b.customer_name||t("src")[b.source])}</b>
         <span class="s">${P.span(lc.h,durH(b))} · ${esc(t("src")[b.source])}${b.source!=="blocked"?" · "+tg(b.total):""}</span>
-        ${durH(b)>=1&&b.customer_phone?`<span class="s">${esc(b.customer_phone)}</span>`:""}</button>`;
+        ${durH(b)>=1&&b.customer_phone?`<span class="s">${esc(P.fmtPhone(b.customer_phone))}</span>`:""}</button>`;
     }
   });
   if(day.getTime()===TODAY.getTime()){const nh=P.nowHour();if(nh>=o&&nh<c){const r=(nh-o)*2;h+=`<div class="now" style="grid-row:${Math.floor(r)+2};top:${(r%1)*30}px"></div>`}}
@@ -393,14 +393,14 @@ function renderList(){
   if(S.range==="today"){from=ms(P.iso(TODAY,0));to=ms(P.iso(TODAY,24))}
   else if(S.range==="next"){from=ms(P.iso(TODAY,0));to=ms(P.iso(P.addDays(TODAY,7),24))}
   else{from=ms(P.iso(P.addDays(TODAY,-7),0));to=ms(P.iso(TODAY,0))}
-  const q=S.q.trim().toLowerCase();
-  let list=BK.filter(b=>b.source!=="blocked"&&ms(b.starts_at)>=from&&ms(b.starts_at)<to&&(S.st==="all"||b.status===S.st)&&(!q||[b.customer_name,b.customer_phone,P.digits(b.customer_phone),b.code].join(" ").toLowerCase().includes(q)));
+  const q=S.q.trim().toLowerCase(),qd=P.digits(q).length>=10?P.phone10(q):P.digits(q);
+  let list=BK.filter(b=>b.source!=="blocked"&&ms(b.starts_at)>=from&&ms(b.starts_at)<to&&(S.st==="all"||b.status===S.st)&&(!q||[b.customer_name,b.customer_phone,P.fmtPhone(b.customer_phone),b.code].join(" ").toLowerCase().includes(q)||(qd.length>=4&&P.phone10(b.customer_phone).includes(qd))));
   if(S.range==="past")list=list.reverse();
   if(!list.length){$("listBox").innerHTML=`<div class="empty">${esc(t("noRows"))}</div>`;return}
   const sum=list.filter(earns).reduce((a,b)=>a+b.total,0);
   $("listBox").innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>${esc(t("when"))}</th><th>${esc(t("name"))}</th><th>${esc(t("source"))}</th><th>${esc(t("status"))}</th><th style="text-align:right">${esc(t("total"))}</th></tr></thead><tbody>`+
     list.map(b=>{const lc=P.local(b.starts_at);return `<tr data-b="${esc(b.id)}"><td class="nw"><b>${P.dLong(new Date(lc.day),L)}, ${P.span(lc.h,durH(b))}</b><br><span style="color:var(--mute);font-size:14px">${esc(pName(b.pitch_id))} · ${esc(b.code)}</span></td>
-      <td>${esc(b.customer_name)}<br><span class="nw" style="color:var(--mute);font-size:14px">${esc(b.customer_phone)}</span></td>
+      <td>${esc(b.customer_name)}<br><span class="nw" style="color:var(--mute);font-size:14px">${esc(P.fmtPhone(b.customer_phone))}</span></td>
       <td>${esc(t("src")[b.source])}<br><span style="color:var(--mute);font-size:14px">${esc(t("pay")[b.payment]||"")}</span></td>
       <td><span class="pill ${esc(b.status)}">${esc(t("st")[b.status])}</span></td><td class="num">${tg(b.total)}</td></tr>`}).join("")+
     `</tbody><tfoot><tr><td colspan="4" style="color:var(--mute)">${list.length}</td><td class="num"><b>${tg(sum)}</b></td></tr></tfoot></table></div>`;
@@ -478,12 +478,12 @@ async function saveAdd(){
 function openDetail(id){const b=BK.find(x=>x.id===id);if(!b)return;M={kind:"detail",b,sure:"",err:""};drawDetail();sheet.classList.add("open")}
 function drawDetail(){
   const b=M.b,lc=P.local(b.starts_at),blk=b.source==="blocked";
-  const rows=[[t("pitch"),pName(b.pitch_id)],[t("when"),P.dLong(new Date(lc.day),L)+", "+P.span(lc.h,durH(b))],...(blk?[]:[[t("phone"),b.customer_phone||"–"],[t("players"),String(b.players)],[t("total"),tg(b.total)],[t("payment"),t("pay")[b.payment]||b.payment],[t("code"),b.code]]),[t("source"),t("src")[b.source]],[t("status"),t("st")[b.status]],...(b.note?[[t("note"),b.note]]:[])];
+  const rows=[[t("pitch"),pName(b.pitch_id)],[t("when"),P.dLong(new Date(lc.day),L)+", "+P.span(lc.h,durH(b))],...(blk?[]:[[t("phone"),b.customer_phone?P.fmtPhone(b.customer_phone):"–"],[t("players"),String(b.players)],[t("total"),tg(b.total)],[t("payment"),t("pay")[b.payment]||b.payment],[t("code"),b.code]]),[t("source"),t("src")[b.source]],[t("status"),t("st")[b.status]],...(b.note?[[t("note"),b.note]]:[])];
   const acts=[];
   if(b.status==="confirmed"&&!blk){acts.push(["completed","markDone","dark"]);acts.push(["no_show","markNo","ghost"])}
   if(b.status!=="cancelled")acts.push(["cancelled","cancelB","bad"]);else acts.push(["confirmed","restore","ghost"]);
   if(b.status==="completed"||b.status==="no_show")acts.unshift(["confirmed","restore","ghost"]);
-  panel.innerHTML=`<h3 id="sheetTitle">${esc(blk?(b.note||t("src").blocked):b.customer_name)}</h3>${b.customer_phone?`<div class="sub"><a href="tel:${esc(P.digits(b.customer_phone))}" style="color:var(--accent)">${esc(b.customer_phone)}</a></div>`:""}
+  panel.innerHTML=`<h3 id="sheetTitle">${esc(blk?(b.note||t("src").blocked):b.customer_name)}</h3>${b.customer_phone?`<div class="sub"><a href="tel:${esc(P.tel(b.customer_phone))}" style="color:var(--accent)">${esc(P.fmtPhone(b.customer_phone))}</a></div>`:""}
   ${rows.map(([a,v])=>`<div class="row"><span>${esc(a)}</span><span>${esc(v)}</span></div>`).join("")}
   <div class="err">${M.err?esc(t("err")[M.err]||t("err").error):""}</div>
   <div class="acts">${acts.map(([st,lab,cls])=>`<button type="button" class="btn ${cls}" data-st="${st}">${esc(M.sure===st?t("sure"):t(lab))}</button>`).join("")}</div>

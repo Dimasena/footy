@@ -47,6 +47,8 @@ window.POLE = window.POLE || {};
   P.span = (h, dur) => P.hh(h) + "–" + P.hh(h + dur);
   P.digits = s => String(s || "").replace(/\D/g, "");
   P.phone10 = s => P.digits(s).slice(-10);
+  P.fmtPhone = s => { const d = P.phone10(s); return d.length === 10 ? `+7 ${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6,8)} ${d.slice(8)}` : String(s || ""); };
+  P.tel = s => { const d = P.phone10(s); return d.length === 10 ? "+7" + d : P.digits(s); };
 
   P.lang = () => { try { const s = localStorage.getItem("pole-lang"); if (P.LANGS.includes(s)) return s; } catch (e) {} return "ru"; };
   P.setLang = l => { try { localStorage.setItem("pole-lang", l); } catch (e) {} };
