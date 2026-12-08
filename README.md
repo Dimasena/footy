@@ -1,76 +1,66 @@
-# pole.kz
+# Footy
 
-Book football pitches in Almaty, like a cinema showtimes app but for 5×5, 7×7 and 11×11 pitches.
-Kazakh, Russian and English. Works on phones and computers; can be added to the home screen like an app.
+Football in Almaty: every pitch on one map, online booking at venues that join, and pickup games
+anyone can open or join. Static site on GitHub Pages + Supabase (Postgres).
 
-- **Customer site:** `index.html` (https://dimasena.github.io/pole-kz/)
-- **Owner admin:** `admin.html` (https://dimasena.github.io/pole-kz/admin.html)
+- **Players:** `index.html` (https://dimasena.github.io/footy/)
+  - *Поля*: venues on online booking (free hours, book, split the cost) and every other Almaty pitch from 2GIS
+    with call / WhatsApp / route buttons, on a list or a map, sorted by distance.
+  - *Игры*: pickup games. Anyone opens a game at any pitch (time, format, players needed, price per player, level);
+    others join with name + phone. The organizer sees the roster with phone numbers and can cancel. Share links: `#game=<id>`.
+  - *Мои брони*: bookings and games on this phone; find a booking from another phone by code + phone.
+- **Venues:** `admin.html` (https://dimasena.github.io/footy/admin.html)
+  - An owner creates an account, adds the venue (or picks it from the 2GIS catalogue), and it goes to review.
+  - Schedule, phone bookings, walk-ins, closed hours, weekly repeat bookings, statuses (played / no-show / cancelled),
+    bookings list with search, prices and hours per pitch, contacts, extra pitches, 7-day stats.
+  - New online bookings pop up as a banner with a sound and a system notification (checked every 30 s while the admin is open).
+  - Footy team accounts (table `platform_admins`) also get the *Заявки* tab to approve or hide venues.
 
-## Two modes
+Without a database (empty `js/config.js`) both pages run in demo mode with sample data in the browser.
+Demo admin login: `demo@footy.kz` / `footy2026`.
 
-**Demo mode** (default, no setup): the 4 Olzha Sports venues (Олжа, Туран, Спартак, КазНУ) with sample bookings stored in the visitor's own browser.
-The admin demo login is `demo@pole.kz` / `pole2026`. Bookings made on the customer site show up in the admin
-in the same browser.
-
-**Live mode:** real shared data in a Supabase database. Turn it on by filling in `js/config.js` (below).
-
-## What's inside
+## Files
 
 | File | What it is |
 |---|---|
-| `index.html` | Customer site: days, filters, free hours, booking, "My bookings", find a booking by code |
-| `admin.html` | Owner admin: day schedule per pitch, add phone/walk-in bookings, block time, mark played/no-show/cancel, bookings list, prices and hours, 7-day stats |
-| `js/common.js` | Shared helpers: languages, Almaty time (UTC+5), prices |
-| `js/store.js` | Data layer: the same functions for demo mode and Supabase |
-| `js/config.js` | Your Supabase URL and public key |
-| `supabase/schema.sql` | Database tables, security rules and booking functions |
-| `supabase/seed.sql` | The 4 Olzha Sports venues. **Pitch format and prices (5 000 / 7 000 / 10 000 ₸) are placeholders: confirm them** |
-| `supabase/test/run.mjs` | Tests for the database rules on a local Postgres (PGlite): `cd supabase/test && npm i && npm test` |
-| `js/directory.js` | Other Almaty pitches from 2GIS, shown under the bookable ones with call / WhatsApp / map buttons. Rebuilt by `scrapers/build_directory.py` in the pole.kz data folder. To hide the list, delete the `<script src="js/directory.js">` line in `index.html` |
+| `index.html`, `admin.html` | The two pages (HTML, CSS and JS inline) |
+| `js/common.js` | Shared helpers: Almaty time (UTC+5), prices, phone formatting, translations of districts |
+| `js/store.js` | Data layer: Supabase when configured, otherwise demo data in localStorage |
+| `js/config.js` | Supabase URL + anon key, payment methods, optional 2GIS map key |
+| `js/directory.js` | Almaty pitches from 2GIS (not on online booking). Rebuilt by `scrapers/build_directory.py` in the data folder |
+| `supabase/schema.sql` | Whole database: tables, row level security, booking/game functions. Safe to run again |
+| `supabase/seed.sql` | Fictional sample venues for local tests only. Do not run on the live project |
+| `supabase/test/run.mjs` | 59 checks of the database rules on PGlite (Postgres in WebAssembly) |
 
-## Going live with Supabase (free plan)
+## Rules the database enforces
 
-1. Create an account at https://supabase.com (sign in with GitHub) and create a new project.
-2. In the project, open **SQL Editor → New query**, paste all of `supabase/schema.sql`, click **Run**.
-   Then do the same with `supabase/seed.sql`. If you set up the database before December 2026, just run
-   `schema.sql` again: it is safe to re-run and adds the new columns.
-3. Open **Project Settings → API**. Copy the **Project URL** and the **anon public** key into `js/config.js`.
-4. Upload the change to GitHub. The site switches to live data within a minute or two.
+- No double booking (exclusion constraint); prices are computed in the database, never trusted from the browser.
+- Players read no names or phones of others; they use functions (`public_busy`, `book`, `lookup_booking`, `cancel_booking`,
+  `public_games`, `create_game`, `join_game`, `leave_game`, `cancel_game`, `game_roster`).
+- At most 3 upcoming online bookings, 3 open games organized and 5 games joined per phone.
+- Free cancellation up to 6 hours before kickoff.
+- New venues are hidden until a Footy team member approves them; owners cannot publish their own venue.
 
-### Adding a venue owner
+## Running the tests
 
-1. The owner opens `admin.html`, clicks "Create account" and confirms their email.
-2. In Supabase **SQL Editor**, link them to their venue:
+```
+cd supabase/test && npm i && node run.mjs
+```
 
-   ```sql
-   insert into public.venue_members (venue_id, user_id)
-   select 1, id from auth.users where email = 'owner@example.com';
-   ```
+## Setup on a new Supabase project
 
-   (`1` is the venue's id from the `venues` table.)
+1. SQL Editor → run `supabase/schema.sql`.
+2. Authentication → URL configuration: Site URL `https://dimasena.github.io/footy/admin.html`, redirect `https://dimasena.github.io/footy/**`.
+3. Make yourself an approver: `insert into public.platform_admins (user_id) select id from auth.users where email = 'you@example.com';`
+4. Put the project URL and anon key in `js/config.js`.
 
-## Using the pole.kz address
+## Using the footy.kz domain
 
-The site runs at https://dimasena.github.io/pole-kz/. To serve it at pole.kz instead of the current WordPress site:
-add a `CNAME` file containing `pole.kz`, and at the domain registrar point pole.kz to GitHub Pages
-(A records 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153). Do this only once the live
-database is connected and prices are confirmed: it replaces the current site.
-
-## How the data is protected
-
-- Players never read the bookings table directly, so names and phone numbers stay private.
-  They use database functions that return only taken time ranges, make a booking, or look up a
-  booking by its code and phone number.
-- Prices are calculated in the database, not in the browser.
-- The database refuses two overlapping bookings on the same pitch, even if two people book at the same moment.
-- One phone number can hold at most 3 upcoming online bookings, so nobody can block the whole schedule.
-- Owners see and change only their own venues.
+Buy footy.kz at a .kz registrar. Then add a `CNAME` file containing `footy.kz` to this repo, and at the registrar
+point footy.kz to GitHub Pages (A records 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153).
+In Supabase, add `https://footy.kz/**` to the redirect URLs.
 
 ## Not done yet
 
-- Online payments: only "pay at venue" is offered in live mode. Kaspi Pay or a card gateway comes next.
-  After booking, the player gets a button to send the booking to the venue's WhatsApp.
-- SMS or WhatsApp reminders and login by phone code.
-- Kazakhstan's personal data law generally requires storing personal data on servers in Kazakhstan.
-  Check with a lawyer before collecting real customer data at scale; you may need local hosting.
-- Have a native speaker review the Kazakh text.
+- Online payment (Kaspi Pay needs a merchant account), Telegram/WhatsApp alerts for owners when the admin is closed,
+  photos and reviews of venues.
