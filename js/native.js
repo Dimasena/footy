@@ -10,6 +10,13 @@
     if (Pl.AppLauncher) Pl.AppLauncher.openUrl({ url }).catch(() => { location.href = url; });
     else location.href = url;
   };
+  // One language button: the app shows only the current language, a tap moves to the next one.
+  document.addEventListener("click", e => {
+    const on = e.target.closest && e.target.closest(".lang button.on"); if (!on) return;
+    const all = [...on.parentNode.querySelectorAll("button")], next = all[(all.indexOf(on) + 1) % all.length];
+    if (next === on) return;
+    e.preventDefault(); e.stopImmediatePropagation(); next.click();
+  }, true);
   document.addEventListener("click", e => {
     const a = e.target.closest && e.target.closest("a[href]");
     if (!a) return;
@@ -31,9 +38,6 @@
     Pl.App.exitApp();
   });
 
-  if (Pl.StatusBar) {
-    Pl.StatusBar.setStyle({ style: "DARK" }).catch(() => {});   // light text on the green header
-    if (C.getPlatform() === "android") Pl.StatusBar.setBackgroundColor({ color: "#14532d" }).catch(() => {});
-  }
+  // Status bar colours are set natively (SystemBars config + MainActivity), not from here.
   if (Pl.SplashScreen) window.addEventListener("load", () => Pl.SplashScreen.hide().catch(() => {}));
 })();

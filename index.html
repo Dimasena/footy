@@ -212,6 +212,39 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
 .panel select,.panel input[type=number]{width:100%;font-size:16px;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:0 12px}
 .panel textarea{width:100%;font:inherit;font-size:16px;min-height:64px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fscroll{display:contents}
+.filters #q{order:9}
+/* ---------- the phone app (www build adds class="native" and the dark theme to <html>) ---------- */
+html.native body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+html.native nav{padding:10px 0 6px;flex-wrap:nowrap}
+html.native .brand{font-size:21px}
+html.native .brand svg{width:26px;height:26px}
+html.native .lang{background:rgba(255,255,255,.1);padding:0}
+html.native .lang button:not(.on){display:none}
+html.native .lang button.on{display:flex;align-items:center;gap:6px;background:none;color:#fff;padding:0 14px 0 12px;min-height:38px}
+html.native .lang button.on::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z'/%3E%3C/svg%3E") center/contain no-repeat}
+html.native .hero{padding:6px 0 16px}
+html.native .hero h1{font-size:25px;max-width:none}
+html.native .hero p{display:none}
+html.native .days{margin-top:14px;gap:6px;padding-bottom:0;scrollbar-width:none}
+html.native .days::-webkit-scrollbar{display:none}
+html.native .days button{min-width:60px;padding:7px 10px;border-radius:12px}
+html.native .days button b{font-size:18px}
+html.native .filters{display:block;margin-top:12px}
+html.native .filters #q{width:100%;min-height:46px;padding-left:44px;background:rgba(0,0,0,.25) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cfe8d8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 16px center/18px no-repeat}
+html.native .fscroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px calc(-1 * max(4vw,16px)) 0;padding:0 max(4vw,16px) 2px}
+html.native .fscroll::-webkit-scrollbar{display:none}
+html.native .fscroll>*{flex:none}
+html.native .fscroll select{width:auto;min-height:44px;padding-right:12px}
+html.native .seg button{white-space:nowrap}
+html.native main{padding-top:18px}
+html.native footer{display:none}
+html.native .owners .wrap{padding-bottom:28px}
+html.native .tabbar{background:rgba(12,21,17,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.native .tabbar button{min-height:60px}
+html.native .tabbar button.on svg{filter:drop-shadow(0 0 6px rgba(198,242,78,.45))}
+html.native .dcard,html.native .info,html.native .find{border-radius:18px}
+html.native .panel{border-radius:24px 24px 0 0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14532d">
@@ -239,6 +272,8 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
       <p data-t="sub"></p>
       <div class="days" id="days"></div>
       <div class="filters">
+        <input id="q" type="search" data-tp="search">
+        <div class="fscroll">
         <div class="seg" id="fmt" role="group">
           <button data-v="all" class="on" data-t="all"></button><button data-v="5">5×5</button><button data-v="7">7×7</button><button data-v="11">11×11</button>
         </div>
@@ -247,7 +282,7 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
         </div>
         <select id="district"></select>
         <select id="when"><option value="all" data-t="wAll"></option><option value="am" data-t="wAm"></option><option value="pm" data-t="wPm"></option><option value="eve" data-t="wEve"></option></select>
-        <input id="q" type="search" data-tp="search">
+        </div>
       </div>
     </div>
     <div class="hero" id="heroMine" hidden>
