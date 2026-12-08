@@ -200,6 +200,7 @@ label.l{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
 .pill.pending{background:#fde68a;color:#713f12}.pill.live{background:var(--lime);color:var(--limeInk)}.pill.rejected{background:var(--hatch);color:var(--mute)}
 @media(max-width:700px){.approw{grid-template-columns:minmax(0,1fr)}.approw .b{justify-content:flex-start}}
 @media(prefers-reduced-motion:no-preference){.panel{animation:up .2s ease-out}@keyframes up{from{transform:translateY(14px);opacity:0}}}
+html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#14532d;z-index:20;pointer-events:none}/* iPhone: keep the status bar on green while the page scrolls under it */
 /* the phone app: one language button that cycles (see js/native.js) */
 html.native .lang button:not(.on){display:none}
 html.native .lang button.on{background:none;color:inherit;padding:0 14px;display:flex;align-items:center;gap:6px}
