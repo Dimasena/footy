@@ -14,6 +14,8 @@ const swaps = [
 for (const f of ["index.html", "admin.html"]) {
   let s = readFileSync(new URL(f, www), "utf8");
   for (const [a, b] of swaps) s = s.split(a).join(b);
+  s = s.replace(/<html lang="([a-z]+)">/, '<html lang="$1" class="native" data-theme="dark">');   // app look: the site's dark theme + app layout
+  if (!s.includes('class="native"')) throw new Error(f + ": <html> tag not found");
   s = s.replace(/<link rel="manifest"[^>]*>\n?/g, "");      // the app does not need the web install manifest
   if (/https:\/\/(cdn\.jsdelivr|unpkg)/.test(s.replace(/rel="preconnect" href="[^"]*"/g, ""))) throw new Error(f + " still loads a library from a CDN");
   writeFileSync(new URL(f, www), s);

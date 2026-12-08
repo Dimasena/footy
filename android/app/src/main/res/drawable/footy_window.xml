@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Window behind the app: green under the status bar (matches the header), dark under the navigation bar (matches the tab bar). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="#0c1511"/></item>
+    <item android:gravity="top" android:height="120dp"><color android:color="@color/footy_green"/></item>
+</layer-list>
