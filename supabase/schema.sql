@@ -1,4 +1,4 @@
--- pole.kz database for Supabase (Postgres).
+-- Footy database for Supabase (Postgres).
 -- Run this whole file once in Supabase: SQL Editor -> New query -> paste -> Run.
 -- Then run seed.sql for sample venues, and link owners as shown at the end of this file.
 -- All local times are Almaty time, UTC+5.
@@ -46,7 +46,7 @@ create table if not exists public.bookings (
   pitch_id        bigint not null references public.pitches on delete cascade,
   starts_at       timestamptz not null,
   ends_at         timestamptz not null,
-  code            text not null unique default ('PL-' || (100000 + floor(random() * 899999))::int),
+  code            text not null unique default ('FT-' || (100000 + floor(random() * 899999))::int),
   customer_name   text not null default '',
   customer_phone  text not null default '',
   players         smallint not null default 10 check (players between 1 and 40),
@@ -152,7 +152,7 @@ declare
   lh numeric;
   v_code text;
 begin
-  select * into pt from pitches where id = p_pitch and active;
+  select p.* into pt from pitches p join venues v on v.id = p.venue_id where p.id = p_pitch and p.active and v.active;
   if not found then raise exception 'pitch_not_found'; end if;
   if p_minutes not in (60, 90, 120) then raise exception 'bad_duration'; end if;
   if p_start < now() then raise exception 'in_past'; end if;
@@ -221,8 +221,230 @@ grant execute on function public.public_busy(timestamptz, timestamptz) to anon, 
 grant execute on function public.lookup_booking(text, text) to anon, authenticated;
 grant execute on function public.cancel_booking(text, text) to anon, authenticated;
 
--- ---------- linking an owner to their venue ----------
--- 1. The owner opens admin.html and creates an account with their email.
--- 2. You run (with their email and venue id):
---    insert into public.venue_members (venue_id, user_id)
---    select 1, id from auth.users where email = 'owner@example.com';
+
+-- ======================================================================
+-- v2: Footy marketplace — owner signup with approval, pickup games
+-- ======================================================================
+alter table public.bookings alter column code set default ('FT-' || (100000 + floor(random() * 899999))::int);
+alter table public.venues add column if not exists status text not null default 'live';
+alter table public.venues drop constraint if exists venues_status_check;
+alter table public.venues add constraint venues_status_check check (status in ('pending', 'live', 'rejected'));
+alter table public.venues add column if not exists gis_id text;
+alter table public.venues add column if not exists created_by uuid;
+
+-- People who approve new venues (the Footy team)
+create table if not exists public.platform_admins (user_id uuid primary key references auth.users on delete cascade);
+alter table public.platform_admins enable row level security;
+create or replace function public.is_platform_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from platform_admins where user_id = auth.uid());
+$$;
+grant execute on function public.is_platform_admin() to authenticated;
+
+-- Owners may edit their venue, but only the Footy team can publish it, hide it or change its rating
+create or replace function public.venues_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and not is_platform_admin() then
+    new.active := old.active; new.status := old.status; new.rating := old.rating; new.created_by := old.created_by;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists venues_guard on public.venues;
+create trigger venues_guard before update on public.venues for each row execute function public.venues_guard();
+
+-- An owner registers a venue. It stays hidden from players until the Footy team approves it.
+create or replace function public.create_venue(p_name text, p_district text, p_address text, p_phone text, p_whatsapp text,
+  p_lat numeric, p_lon numeric, p_gis text, p_count integer, p_format integer, p_indoor boolean,
+  p_open integer, p_close integer, p_morning integer, p_day integer, p_prime integer)
+returns bigint
+language plpgsql security definer set search_path = public as $$
+declare v_id bigint; i integer;
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  if (select count(*) from venues where created_by = auth.uid()) >= 5 then raise exception 'too_many'; end if;
+  if length(trim(coalesce(p_name, ''))) < 2 or length(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g')) < 10 then raise exception 'bad_contact'; end if;
+  if p_count not between 1 and 10 or p_format not in (5, 7, 11) or p_open not between 0 and 23 or p_close not between 1 and 24 or p_close <= p_open then raise exception 'bad_input'; end if;
+  insert into venues (name, district, address, phone, whatsapp, lat, lon, gis_id, amenities, active, status, created_by)
+  values (left(trim(p_name), 80), coalesce(nullif(p_district, ''), 'Almaly'), jsonb_build_object('ru', left(trim(coalesce(p_address, '')), 160)),
+          left(trim(p_phone), 30), nullif(regexp_replace(coalesce(p_whatsapp, ''), '\D', '', 'g'), ''), p_lat, p_lon, nullif(p_gis, ''), '{}', false, 'pending', auth.uid())
+  returning id into v_id;
+  insert into venue_members (venue_id, user_id, role) values (v_id, auth.uid(), 'owner');
+  for i in 1..p_count loop
+    insert into pitches (venue_id, name, format, indoor, open_hour, close_hour, price_morning, price_day, price_prime)
+    values (v_id, 'Поле ' || i, p_format, p_indoor, p_open, p_close, greatest(p_morning, 0), greatest(p_day, 0), greatest(p_prime, 0));
+  end loop;
+  return v_id;
+end;
+$$;
+grant execute on function public.create_venue(text, text, text, text, text, numeric, numeric, text, integer, integer, boolean, integer, integer, integer, integer, integer) to authenticated;
+
+-- Venues waiting for approval, with the owner's email (Footy team only)
+create or replace function public.admin_venues()
+returns table (id bigint, name text, district text, address jsonb, phone text, whatsapp text, status text, active boolean,
+               created_at timestamptz, owner_email text, pitch_count bigint)
+language sql stable security definer set search_path = public as $$
+  select v.id, v.name, v.district, v.address, v.phone, v.whatsapp, v.status, v.active, v.created_at,
+         (select u.email::text from auth.users u where u.id = v.created_by),
+         (select count(*) from pitches p where p.venue_id = v.id)
+  from venues v where is_platform_admin() order by (v.status = 'pending') desc, v.created_at desc;
+$$;
+grant execute on function public.admin_venues() to authenticated;
+
+create or replace function public.set_venue_status(p_venue bigint, p_status text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not is_platform_admin() then raise exception 'forbidden'; end if;
+  if p_status not in ('pending', 'live', 'rejected') then raise exception 'bad_input'; end if;
+  update venues set status = p_status, active = (p_status = 'live') where id = p_venue;
+  return found;
+end;
+$$;
+grant execute on function public.set_venue_status(bigint, text) to authenticated;
+
+-- An owner adds one more pitch, copying the prices and hours of their first one
+create or replace function public.add_pitch(p_venue bigint, p_format integer, p_indoor boolean) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare f pitches; v_id bigint; n integer;
+begin
+  if not is_member(p_venue) then raise exception 'forbidden'; end if;
+  if p_format not in (5, 7, 11) then raise exception 'bad_input'; end if;
+  select count(*) into n from pitches where venue_id = p_venue;
+  if n >= 12 then raise exception 'too_many'; end if;
+  select * into f from pitches where venue_id = p_venue order by id limit 1;
+  insert into pitches (venue_id, name, format, indoor, open_hour, close_hour, price_morning, price_day, price_prime)
+  values (p_venue, 'Поле ' || (n + 1), p_format, p_indoor, coalesce(f.open_hour, 8), coalesce(f.close_hour, 24),
+          coalesce(f.price_morning, 0), coalesce(f.price_day, 0), coalesce(f.price_prime, 0))
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+grant execute on function public.add_pitch(bigint, integer, boolean) to authenticated;
+grant update (name) on public.pitches to authenticated;
+
+-- ---------- pickup games: one person opens a game, others join and split the cost ----------
+create table if not exists public.games (
+  id         uuid primary key default gen_random_uuid(),
+  secret     uuid not null default gen_random_uuid(),   -- only the organizer has it; lets them cancel
+  place      text not null,
+  district   text,
+  lat        numeric(9,6),
+  lon        numeric(9,6),
+  venue_id   bigint references public.venues on delete set null,
+  starts_at  timestamptz not null,
+  minutes    smallint not null default 60 check (minutes between 30 and 240),
+  format     smallint not null check (format between 3 and 11),
+  slots      smallint not null check (slots between 2 and 30),     -- players in total, organizer included
+  price      integer not null default 0 check (price between 0 and 100000),  -- per player
+  level      text not null default 'any' check (level in ('any', 'easy', 'mid', 'pro')),
+  note       text not null default '',
+  org_name   text not null,
+  org_phone  text not null,
+  status     text not null default 'open' check (status in ('open', 'cancelled')),
+  created_at timestamptz not null default now()
+);
+create index if not exists games_time on public.games (starts_at);
+create table if not exists public.game_players (
+  game_id    uuid not null references public.games on delete cascade,
+  phone10    text not null,
+  name       text not null,
+  phone      text not null,
+  secret     uuid not null default gen_random_uuid(),   -- lets this player leave
+  created_at timestamptz not null default now(),
+  primary key (game_id, phone10)
+);
+alter table public.games enable row level security;         -- no policies: only the functions below touch these tables
+alter table public.game_players enable row level security;
+
+create or replace function public.public_games(p_from timestamptz, p_to timestamptz)
+returns table (id uuid, place text, district text, lat numeric, lon numeric, venue_id bigint, starts_at timestamptz, minutes smallint,
+               format smallint, slots smallint, price integer, level text, note text, org_name text, org_wa text,
+               joined bigint, names text[], status text)
+language sql stable security definer set search_path = public as $$
+  select g.id, g.place, g.district, g.lat, g.lon, g.venue_id, g.starts_at, g.minutes, g.format, g.slots, g.price, g.level, g.note,
+         split_part(g.org_name, ' ', 1), regexp_replace(g.org_phone, '\D', '', 'g'),
+         (select count(*) from game_players gp where gp.game_id = g.id),
+         (select array_agg(split_part(gp.name, ' ', 1) order by gp.created_at) from game_players gp where gp.game_id = g.id),
+         g.status
+  from games g
+  where g.starts_at >= p_from and g.starts_at < p_to and p_to - p_from <= interval '32 days'
+  order by g.starts_at;
+$$;
+
+create or replace function public.create_game(p_place text, p_district text, p_lat numeric, p_lon numeric, p_venue bigint,
+  p_start timestamptz, p_minutes integer, p_format integer, p_slots integer, p_price integer, p_level text, p_note text,
+  p_name text, p_phone text)
+returns table (game_id uuid, game_secret uuid, player_secret uuid)
+language plpgsql security definer set search_path = public as $$
+declare g games; ps uuid; d text := right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 10);
+begin
+  if length(trim(coalesce(p_name, ''))) = 0 or length(d) < 10 then raise exception 'bad_contact'; end if;
+  if length(trim(coalesce(p_place, ''))) < 2 then raise exception 'bad_place'; end if;
+  if p_start < now() then raise exception 'in_past'; end if;
+  if p_start > now() + interval '30 days' then raise exception 'bad_start'; end if;
+  if (select count(*) from games x where x.status = 'open' and x.starts_at > now()
+        and right(regexp_replace(x.org_phone, '\D', '', 'g'), 10) = d) >= 3 then raise exception 'too_many'; end if;
+  insert into games (place, district, lat, lon, venue_id, starts_at, minutes, format, slots, price, level, note, org_name, org_phone)
+  values (left(trim(p_place), 120), p_district, p_lat, p_lon, p_venue, p_start, p_minutes, p_format, p_slots, p_price,
+          coalesce(p_level, 'any'), left(coalesce(p_note, ''), 300), left(trim(p_name), 60), left(trim(p_phone), 30))
+  returning * into g;
+  insert into game_players (game_id, phone10, name, phone) values (g.id, d, g.org_name, g.org_phone) returning secret into ps;
+  return query select g.id, g.secret, ps;
+end;
+$$;
+
+create or replace function public.join_game(p_game uuid, p_name text, p_phone text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare g games; s uuid; d text := right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 10);
+begin
+  if length(trim(coalesce(p_name, ''))) = 0 or length(d) < 10 then raise exception 'bad_contact'; end if;
+  select * into g from games where id = p_game for update;
+  if not found or g.status <> 'open' then raise exception 'game_not_found'; end if;
+  if g.starts_at < now() then raise exception 'in_past'; end if;
+  if exists (select 1 from game_players where game_id = p_game and phone10 = d) then raise exception 'already_joined'; end if;
+  if (select count(*) from game_players where game_id = p_game) >= g.slots then raise exception 'full'; end if;
+  if (select count(*) from game_players gp join games x on x.id = gp.game_id
+      where gp.phone10 = d and x.status = 'open' and x.starts_at > now()) >= 5 then raise exception 'too_many'; end if;
+  insert into game_players (game_id, phone10, name, phone) values (p_game, d, left(trim(p_name), 60), left(trim(p_phone), 30)) returning secret into s;
+  return s;
+end;
+$$;
+
+create or replace function public.leave_game(p_secret uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from game_players gp using games g
+  where gp.secret = p_secret and g.id = gp.game_id and g.starts_at > now()
+    and gp.phone10 <> right(regexp_replace(g.org_phone, '\D', '', 'g'), 10);   -- the organizer cancels instead
+  return found;
+end;
+$$;
+
+create or replace function public.cancel_game(p_secret uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  update games set status = 'cancelled' where secret = p_secret and status = 'open';
+  return found;
+end;
+$$;
+
+-- The organizer sees who joined, with phone numbers, to coordinate
+create or replace function public.game_roster(p_secret uuid)
+returns table (name text, phone text, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select gp.name, gp.phone, gp.created_at from game_players gp join games g on g.id = gp.game_id
+  where g.secret = p_secret order by gp.created_at;
+$$;
+
+grant execute on function public.public_games(timestamptz, timestamptz) to anon, authenticated;
+grant execute on function public.create_game(text, text, numeric, numeric, bigint, timestamptz, integer, integer, integer, integer, text, text, text, text) to anon, authenticated;
+grant execute on function public.join_game(uuid, text, text) to anon, authenticated;
+grant execute on function public.leave_game(uuid) to anon, authenticated;
+grant execute on function public.cancel_game(uuid) to anon, authenticated;
+grant execute on function public.game_roster(uuid) to anon, authenticated;
+
+-- ---------- linking ----------
+-- Owners sign up in admin.html and register their venue themselves; it appears to players once approved.
+-- To make someone a Footy team member who approves venues:
+--    insert into public.platform_admins (user_id) select id from auth.users where email = 'you@example.com';
