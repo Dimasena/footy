@@ -120,6 +120,14 @@ create policy bookings_owner_insert on public.bookings for insert with check (pu
 drop policy if exists bookings_owner_update on public.bookings;
 create policy bookings_owner_update on public.bookings for update using (public.pitch_member(pitch_id)) with check (public.pitch_member(pitch_id));
 
+-- Table access for the site's API keys. Row level security above still decides which rows each person sees.
+-- (Written out so it works even if "Grant API access to new tables automatically" was off when the project was made.)
+grant usage on schema public to anon, authenticated;
+grant select on public.venues, public.pitches to anon, authenticated;
+grant update on public.venues, public.pitches to authenticated;
+grant select on public.venue_members to authenticated;
+grant select, insert, update on public.bookings to authenticated;
+
 -- ---------- functions the customer site calls ----------
 
 -- Taken time ranges, without any personal data

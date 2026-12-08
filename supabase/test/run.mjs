@@ -28,7 +28,7 @@ await db.exec(schema); // must be safe to run twice
 await db.exec(seed);
 await db.exec(`
   grant usage on schema public to anon, authenticated;
-  grant select, insert, update, delete on all tables in schema public to anon, authenticated;
+  -- table grants come from schema.sql itself
 `);
 
 const asAnon = () => db.exec(`reset role; set request.jwt.claim.sub = ''; set role anon;`);
@@ -69,8 +69,8 @@ ok((await book(olzha, at(weekday, 3), 60)).rows[0].amount === 5000, "24h Олж�
 ok((await err(`select * from book($1,$2,60,'','12',10,'venue')`, [olzha, at(weekday, 16)]))?.includes("bad_contact"), "missing name/phone refused");
 ok((await err(`select * from book($1,$2,60,'X','+77011112233',10,'venue')`, [olzha, at(40, 16)]))?.includes("bad_start"), "more than 30 days ahead refused");
 
-const direct = await db.query(`select count(*)::int n from bookings`);
-ok(direct.rows[0].n === 0, "anon cannot read the bookings table (names/phones private)");
+const direct = await err(`select count(*) from bookings`);
+ok(direct && direct.includes("permission denied"), "anon cannot read the bookings table (names/phones private)");
 ok(!!(await err(`insert into bookings (pitch_id, starts_at, ends_at) values ($1, $2, $3)`, [olzha, at(weekday, 20), at(weekday, 21)])), "anon cannot insert bookings directly");
 const busy = await db.query(`select * from public_busy($1, $2)`, [at(0, 0), at(14, 0)]);
 ok(busy.rows.length >= 4 && !("customer_phone" in busy.rows[0]), "public_busy shows taken times only", String(busy.rows.length));
