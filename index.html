@@ -166,6 +166,8 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
 .vseg button{background:none;border:0;color:var(--ink);border-radius:999px;padding:0 16px;min-height:38px;font-weight:600}
 .vseg button.on{background:var(--grass);color:#fff}
 .geomsg{font-size:14px;color:var(--mute)}
+.linkbtn{background:none;border:0;padding:0 2px;color:var(--grass);font-weight:700;text-decoration:underline;min-height:32px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .linkbtn{color:var(--lime)}}
 #mapBox{height:min(68vh,640px);border-radius:16px;overflow:hidden;border:1px solid var(--line);margin-bottom:8px}
 .pin{display:flex;align-items:center;justify-content:center;border-radius:999px;font:700 13px/1 Inter,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.35);border:2px solid #fff}
 .pin.own{background:var(--grass);color:var(--lime);width:38px;height:38px;font-size:14px}
@@ -339,7 +341,7 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
 const P=POLE,api=P.api;
 const ru=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 const T={
-en:{tabGames:"Games",gH1:"Games you can join",gSub:"Short of players or want to play alone? Join a game, or open your own and the city fills it.",gNew:"+ Open a game",
+en:{geoDenied:"Location is blocked for this site (allow it in the browser or phone settings).",geoNA:"Couldn't get your location (no signal, or location services are off).",pickMap:"Mark me on the map →",pickAgain:"change",pickHint:"Tap the map where you are.",nearManual:"Sorted by distance from the point you marked.",geoWait:"Finding your location…",tabGames:"Games",gH1:"Games you can join",gSub:"Short of players or want to play alone? Join a game, or open your own and the city fills it.",gNew:"+ Open a game",
 noGames:"No open games yet. Open the first one: pick a pitch, a time and how many players you need.",gLoadErr:"Could not load games. Refresh the page.",
 lvl:{any:"Any level",easy:"Beginners",mid:"Intermediate",pro:"Strong"},perPl:"per player",free:"Free",join:"I'm in",joined:"You're in ✓",yourGame:"Your game",full:"Full",
 spots:(j,n)=>`${j} of ${n} players`,left:n=>`${n} left`,org:"Organizer",writeOrg:"Message organizer",
@@ -365,7 +367,7 @@ inL:"indoor",outL:"outdoor",
 call:"Call",wa:"WhatsApp",map:"Map",waVenue:"Send booking to the venue on WhatsApp",
 waMsg:(v,d,tm,c,n)=>`Hello! I booked ${v} on Footy: ${d}, ${tm}. Code ${c}, name ${n}.`,
 dirT:n=>`${n} more pitches in Almaty`,dirSub:"Not on online booking yet: call or message the venue, or open a game there and find players.",unnamed:"Football pitch",dirMore:n=>`Show ${n} more`,ratings:n=>`${n} ratings`,vList:"List",vMap:"Map",near:"Near me",nearOn:"Sorted by distance from you",geoErr:"Couldn't get your location. Allow location access in the browser.",km:n=>`${n} km`,pick:"Pick a time",route:"Route",freeH:n=>`${n} free hours`,noFree:"No free hours this day",mapErr:"The map didn't load. Check your connection.",kOwn:"Online booking (number = free hours)",kDir:"Book by phone"},
-ru:{tabGames:"Игры",gH1:"Игры, к которым можно присоединиться",gSub:"Не хватает игроков или хотите поиграть один? Присоединяйтесь к игре или создайте свою — город её заполнит.",gNew:"+ Создать игру",
+ru:{geoDenied:"Доступ к геолокации запрещён (разрешите его в настройках браузера или телефона).",geoNA:"Не удалось определить местоположение (нет сигнала или выключены службы геолокации).",pickMap:"Отметить себя на карте →",pickAgain:"изменить",pickHint:"Нажмите на карте, где вы находитесь.",nearManual:"Отсортировано по расстоянию от отмеченной точки.",geoWait:"Определяем местоположение…",tabGames:"Игры",gH1:"Игры, к которым можно присоединиться",gSub:"Не хватает игроков или хотите поиграть один? Присоединяйтесь к игре или создайте свою — город её заполнит.",gNew:"+ Создать игру",
 noGames:"Открытых игр пока нет. Создайте первую: выберите поле, время и сколько нужно игроков.",gLoadErr:"Не удалось загрузить игры. Обновите страницу.",
 lvl:{any:"Любой уровень",easy:"Новички",mid:"Средний",pro:"Сильные"},perPl:"с игрока",free:"Бесплатно",join:"Играю",joined:"Вы в игре ✓",yourGame:"Ваша игра",full:"Мест нет",
 spots:(j,n)=>`${j} из ${n} игроков`,left:n=>`осталось ${n}`,org:"Организатор",writeOrg:"Написать организатору",
@@ -391,7 +393,7 @@ inL:"крытое",outL:"открытое",
 call:"Позвонить",wa:"WhatsApp",map:"Карта",waVenue:"Отправить бронь площадке в WhatsApp",
 waMsg:(v,d,tm,c,n)=>`Здравствуйте! Забронировал(а) поле ${v} через Footy: ${d}, ${tm}. Код ${c}, имя ${n}.`,
 dirT:n=>`Ещё ${n} ${ru(n,"поле","поля","полей")} Алматы`,dirSub:"Пока без онлайн-брони: звоните или пишите площадке напрямую — или соберите там игру и найдите игроков.",unnamed:"Футбольное поле",dirMore:n=>`Показать ещё ${n}`,ratings:n=>`${n} ${ru(n,"оценка","оценки","оценок")}`,vList:"Список",vMap:"Карта",near:"Рядом со мной",nearOn:"Отсортировано по расстоянию от вас",geoErr:"Не удалось определить местоположение. Разрешите доступ к геолокации в браузере.",km:n=>`${n} км`,pick:"Выбрать время",route:"Маршрут",freeH:n=>`${n} ${ru(n,"свободный час","свободных часа","свободных часов")}`,noFree:"В этот день свободных часов нет",mapErr:"Карта не загрузилась. Проверьте интернет.",kOwn:"Онлайн-бронь (число — свободные часы)",kDir:"Бронь по телефону"},
-kz:{tabGames:"Ойындар",gH1:"Қосылуға болатын ойындар",gSub:"Ойыншы жетпей ме, әлде жалғыз ойнағыңыз келе ме? Ойынға қосылыңыз немесе өзіңіз ашыңыз — қала толтырады.",gNew:"+ Ойын ашу",
+kz:{geoDenied:"Геолокацияға рұқсат жоқ (браузер не телефон баптауларында рұқсат беріңіз).",geoNA:"Орналасқан жеріңіз анықталмады (сигнал жоқ немесе геолокация өшірулі).",pickMap:"Өзімді картада белгілеу →",pickAgain:"өзгерту",pickHint:"Картада қай жерде екеніңізді басыңыз.",nearManual:"Белгіленген нүктеден қашықтығы бойынша сұрыпталды.",geoWait:"Орналасқан жер анықталуда…",tabGames:"Ойындар",gH1:"Қосылуға болатын ойындар",gSub:"Ойыншы жетпей ме, әлде жалғыз ойнағыңыз келе ме? Ойынға қосылыңыз немесе өзіңіз ашыңыз — қала толтырады.",gNew:"+ Ойын ашу",
 noGames:"Әзірге ашық ойын жоқ. Біріншісін ашыңыз: алаңды, уақытты және қанша ойыншы керегін таңдаңыз.",gLoadErr:"Ойындар жүктелмеді. Бетті жаңартыңыз.",
 lvl:{any:"Кез келген деңгей",easy:"Жаңадан бастағандар",mid:"Орташа",pro:"Мықтылар"},perPl:"бір ойыншыға",free:"Тегін",join:"Ойнаймын",joined:"Сіз ойындасыз ✓",yourGame:"Сіздің ойын",full:"Орын жоқ",
 spots:(j,n)=>`${n} ойыншыдан ${j}`,left:n=>`${n} орын қалды`,org:"Ұйымдастырушы",writeOrg:"Ұйымдастырушыға жазу",
@@ -507,7 +509,7 @@ function renderVenues(){
   const dl=S.day===0?t("todayL"):S.day===1?t("tomorrowL"):P.dLong(d,L);
   $("resTitle").textContent=none?"":t("res")(list.length,free,dl);
   document.querySelector("#find .bar .legend").hidden=none;
-  $("geoMsg").textContent=ME?t("nearOn"):"";
+  $("geoMsg").innerHTML=geoText();
   renderDir();
   renderMap();
 }
@@ -615,11 +617,27 @@ function setView(v){
 }
 $("view").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)});
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;setView("list");const el=document.getElementById("pitch-"+g.dataset.go);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})});
+// Location: quick network fix first, then a slower GPS try; if both fail, explain why and let the player tap the map instead.
+let GEO="";
+function geoText(){
+  if(GEO==="pick")return esc(t("pickHint"));
+  if(GEO==="denied"||GEO==="na")return esc(t(GEO==="denied"?"geoDenied":"geoNA"))+` <button type="button" class="linkbtn" data-pickme>${esc(t("pickMap"))}</button>`;
+  if(GEO==="wait")return esc(t("geoWait"));
+  return ME?esc(t(GEO==="manual"?"nearManual":"nearOn"))+` <button type="button" class="linkbtn" data-pickme>${esc(t("pickAgain"))}</button>`:"";
+}
+function setMe(lat,lon,how){ME={lat,lon};GEO=how;if(how==="gps")try{localStorage.removeItem("footy-me")}catch(e){}$("nearMe").disabled=false;renderVenues();renderGames()}
+function locate(precise){
+  navigator.geolocation.getCurrentPosition(pos=>setMe(pos.coords.latitude,pos.coords.longitude,"gps"),
+    err=>{if(!precise&&err.code!==1)return locate(true);$("nearMe").disabled=false;GEO=err.code===1?"denied":"na";renderVenues()},
+    {enableHighAccuracy:!!precise,timeout:precise?20000:8000,maximumAge:600000});
+}
+function pickOnMap(){GEO="pick";setView("map");renderVenues();
+  loadMap().then(()=>renderMap()).then(()=>{if(!MAP)return;MAP.getContainer().style.cursor="crosshair";
+    MAP.once("click",e=>{MAP.getContainer().style.cursor="";setMe(e.latlng.lat,e.latlng.lng,"manual");try{localStorage.setItem("footy-me",JSON.stringify(ME))}catch(x){}})})}
+document.addEventListener("click",e=>{if(e.target.closest("[data-pickme]"))pickOnMap()});
 $("nearMe").addEventListener("click",()=>{
-  if(!navigator.geolocation){$("geoMsg").textContent=t("geoErr");return}
-  $("nearMe").disabled=true;
-  navigator.geolocation.getCurrentPosition(pos=>{ME={lat:pos.coords.latitude,lon:pos.coords.longitude};$("nearMe").disabled=false;renderVenues()},
-    ()=>{$("nearMe").disabled=false;$("geoMsg").textContent=t("geoErr")},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+  if(!navigator.geolocation||!window.isSecureContext){GEO="na";renderVenues();return}
+  $("nearMe").disabled=true;GEO="wait";renderVenues();locate(false);
 });
 
 // ---------- booking sheet ----------
@@ -871,6 +889,7 @@ for(const b of document.querySelectorAll("[data-tab]"))b.addEventListener("click
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h.startsWith("game="))openGameLink(h.slice(5));else tab(h)});
 {const h=location.hash.slice(1);if(h.startsWith("game="))openGameLink(h.slice(5));else if(h)tab(h)}
 $("demo").hidden=P.live;
+try{const m=JSON.parse(localStorage.getItem("footy-me")||"null");if(m&&m.lat){ME=m;GEO="manual"}}catch(e){}
 applyLang();render();load();loadGames().then(()=>{renderGames();renderMyGames()});
 setInterval(()=>{if(loaded&&!document.hidden)loadBusy().then(renderVenues).catch(()=>{});if(!document.hidden&&!G)loadGames().then(renderGames).catch(()=>{})},60000);
 }
