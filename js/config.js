@@ -6,5 +6,7 @@ window.POLE_CONFIG = {
   supabaseUrl: "",
   supabaseAnonKey: "",
   // Payment options shown to players on the live site. Add "kaspi" or "card" once real payments are connected.
-  payments: ["venue"]
+  payments: ["venue"],
+  // Optional 2GIS map key (https://platform.2gis.ru). Without it the map uses OpenStreetMap; routes still open in 2GIS.
+  dgisKey: ""
 };

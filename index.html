@@ -161,6 +161,25 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
 .dcard .meta{margin:0 0 8px}
 .dcard .contact{margin:auto 0 0}
 .more{margin-top:14px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.viewbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.vseg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.vseg button{background:none;border:0;color:var(--ink);border-radius:999px;padding:0 16px;min-height:38px;font-weight:600}
+.vseg button.on{background:var(--grass);color:#fff}
+.geomsg{font-size:14px;color:var(--mute)}
+#mapBox{height:min(68vh,640px);border-radius:16px;overflow:hidden;border:1px solid var(--line);margin-bottom:8px}
+.pin{display:flex;align-items:center;justify-content:center;border-radius:999px;font:700 13px/1 Inter,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.35);border:2px solid #fff}
+.pin.own{background:var(--grass);color:var(--lime);width:38px;height:38px;font-size:14px}
+.pin.own.none{background:#5b6b62;color:#fff}
+.pin.dir{background:#fff;color:#14532d;width:22px;height:22px;border-color:#14532d}
+.pin.me{background:#2563eb;width:18px;height:18px;border-width:3px}
+.pop{font:14px/1.4 Inter,sans-serif;color:#0e1a14;min-width:190px}
+.pop b{font-size:15px;display:block}
+.pop .m{color:#5b6b62;margin:2px 0 8px}
+.pop .contact{margin:0}
+.pop .cbtn{min-height:34px;padding:0 10px;font-size:13px;background:#f5f9f6;color:#0e1a14;border-color:#e3ebe6}
+.pop .cbtn.wa{background:#25d366;color:#06301a}
+.pop .cbtn.go{background:#c6f24e;border-color:#c6f24e;color:#17330c}
+.dist{font-weight:600;color:var(--ink)}
 .ownlink{color:var(--grass);font-weight:700}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ownlink{color:var(--lime)}}
 :root[data-theme=dark] .ownlink{color:var(--lime)}
@@ -232,6 +251,10 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
     <div class="bar"><h2 id="resTitle"></h2>
       <div class="legend"><span><i style="background:var(--lime)"></i><span data-t="lFree"></span></span><span><i style="background:#e4ff8a"></i><span data-t="lPrime"></span></span><span><i style="background:var(--grass)"></i><span data-t="lMine"></span></span><span><i style="background:var(--busy);border:1px solid var(--line)"></i><span data-t="lBusy"></span></span></div>
     </div>
+    <div class="viewbar"><div class="vseg" id="view" role="group"><button type="button" data-v="list" class="on" data-t="vList"></button><button type="button" data-v="map" data-t="vMap"></button></div>
+      <button type="button" class="cbtn" id="nearMe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg><span data-t="near"></span></button><span class="geomsg" id="geoMsg"></span></div>
+    <div id="mapBox" hidden></div>
+    <div class="legend" id="mapKey" hidden style="margin-bottom:16px"><span><i style="background:var(--grass);border-radius:50%"></i><span data-t="kOwn"></span></span><span><i style="background:#fff;border:2px solid #14532d;border-radius:50%"></i><span data-t="kDir"></span></span></div>
     <div id="venues"><div class="loading" data-t="loading"></div></div>
     <div class="dir" id="dir" hidden><h2 id="dirTitle"></h2><p data-t="dirSub"></p><div class="dgrid" id="dgrid"></div><button type="button" class="more" id="dirMore" hidden></button></div>
   </section>
@@ -287,7 +310,7 @@ findH:"Booked on another phone? Find it by code",findBtn:"Find",notFound:"No boo
 inL:"indoor",outL:"outdoor",
 call:"Call",wa:"WhatsApp",map:"Map",waVenue:"Send booking to the venue on WhatsApp",
 waMsg:(v,d,tm,c,n)=>`Hello! I booked ${v} on pole.kz: ${d}, ${tm}. Code ${c}, name ${n}.`,
-dirT:n=>`${n} more pitches in Almaty`,dirSub:"These venues aren't on online booking yet. Call or message them directly.",unnamed:"Football pitch",dirMore:n=>`Show ${n} more`,ratings:n=>`${n} ratings`},
+dirT:n=>`${n} more pitches in Almaty`,dirSub:"These venues aren't on online booking yet. Call or message them directly.",unnamed:"Football pitch",dirMore:n=>`Show ${n} more`,ratings:n=>`${n} ratings`,vList:"List",vMap:"Map",near:"Near me",nearOn:"Sorted by distance from you",geoErr:"Couldn't get your location. Allow location access in the browser.",km:n=>`${n} km`,pick:"Pick a time",route:"Route",freeH:n=>`${n} free hours`,noFree:"No free hours this day",mapErr:"The map didn't load. Check your connection.",kOwn:"Online booking (number = free hours)",kDir:"Book by phone"},
 ru:{tabFind:"Найти поле",tabMine:"Мои брони",h1:"Все футбольные поля Алматы в одном месте",sub:"Выберите день, смотрите свободные часы по всему городу, бронируйте и делите сумму с командой.",all:"Все",any:"Любое",indoor:"Крытое",outdoor:"Открытое",allDist:"Все районы",wAll:"Любое время",wAm:"До 12:00",wPm:"День 12–18",wEve:"Вечер 18–24",search:"Поиск по названию или улице",mineSub:"Покажите код на ресепшене. Отменить бесплатно можно не позднее чем за 6 часов до начала.",lFree:"Свободно",lPrime:"Прайм-тайм",lMine:"Ваше",lBusy:"Занято",oH:"Есть поле? Разместите его на pole.kz",o1:"Заполните пустые часы",o1p:"Ваше расписание видят все команды города, и утренние часы в будни больше не простаивают.",o2:"Хватит вести брони в WhatsApp",o2p:"Брони из приложения, по телефону и отмены — в одном календаре, который видит ваш администратор.",o3:"Меньше неявок",o3p:"У каждой брони есть имя, телефон и код, а игроки получают напоминание.",oLink:"Вход для владельцев →",foot:"pole.kz — бронирование футбольных полей в Алматы",
 demo:"Демо-режим: брони примерные и хранятся только в этом браузере.",demoAdmin:"Открыть кабинет владельца →",loading:"Загружаем поля…",loadErr:"Не удалось загрузить поля. Проверьте интернет и обновите страницу.",
 today:"Сегодня",tomorrow:"Завтра",todayL:"сегодня",tomorrowL:"завтра",
@@ -303,7 +326,7 @@ findH:"Бронировали с другого телефона? Найдите
 inL:"крытое",outL:"открытое",
 call:"Позвонить",wa:"WhatsApp",map:"Карта",waVenue:"Отправить бронь площадке в WhatsApp",
 waMsg:(v,d,tm,c,n)=>`Здравствуйте! Забронировал(а) поле ${v} на pole.kz: ${d}, ${tm}. Код ${c}, имя ${n}.`,
-dirT:n=>`Ещё ${n} ${ru(n,"поле","поля","полей")} Алматы`,dirSub:"Эти площадки пока не подключены к онлайн-брони. Звоните или пишите им напрямую.",unnamed:"Футбольное поле",dirMore:n=>`Показать ещё ${n}`,ratings:n=>`${n} ${ru(n,"оценка","оценки","оценок")}`},
+dirT:n=>`Ещё ${n} ${ru(n,"поле","поля","полей")} Алматы`,dirSub:"Эти площадки пока не подключены к онлайн-брони. Звоните или пишите им напрямую.",unnamed:"Футбольное поле",dirMore:n=>`Показать ещё ${n}`,ratings:n=>`${n} ${ru(n,"оценка","оценки","оценок")}`,vList:"Список",vMap:"Карта",near:"Рядом со мной",nearOn:"Отсортировано по расстоянию от вас",geoErr:"Не удалось определить местоположение. Разрешите доступ к геолокации в браузере.",km:n=>`${n} км`,pick:"Выбрать время",route:"Маршрут",freeH:n=>`${n} ${ru(n,"свободный час","свободных часа","свободных часов")}`,noFree:"В этот день свободных часов нет",mapErr:"Карта не загрузилась. Проверьте интернет.",kOwn:"Онлайн-бронь (число — свободные часы)",kDir:"Бронь по телефону"},
 kz:{tabFind:"Алаң табу",tabMine:"Менің броньдарым",h1:"Алматының барлық футбол алаңдары бір жерде",sub:"Күнді таңдаңыз, қала бойынша бос сағаттарды көріңіз, брондаңыз және соманы командамен бөлісіңіз.",all:"Барлығы",any:"Кез келген",indoor:"Жабық",outdoor:"Ашық",allDist:"Барлық аудандар",wAll:"Кез келген уақыт",wAm:"12:00-ге дейін",wPm:"Күндіз 12–18",wEve:"Кешке 18–24",search:"Атауы немесе көшесі бойынша іздеу",mineSub:"Кодты ресепшнде көрсетіңіз. Ойын басталуына 6 сағат қалғанға дейін тегін бас тартуға болады.",lFree:"Бос",lPrime:"Қызу уақыт",lMine:"Сіздікі",lBusy:"Бос емес",oH:"Алаңыңыз бар ма? Оны pole.kz-ке қосыңыз",o1:"Бос сағаттарды толтырыңыз",o1p:"Кестеңізді қаладағы барлық командалар көреді, енді жұмыс күндерінің таңғы сағаттары бос тұрмайды.",o2:"WhatsApp-тағы жазбалар енді қажет емес",o2p:"Қосымшадағы, телефон арқылы түскен брондар мен бас тартулар әкімшіңіз көретін бір күнтізбеде.",o3:"Келмей қалу азаяды",o3p:"Әр броньда аты, телефоны және коды бар, ал ойыншылар еске салғыш алады.",oLink:"Иелерге кіру →",foot:"pole.kz — Алматыдағы футбол алаңдарын брондау",
 demo:"Демо режим: брондар үлгі ретінде, тек осы браузерде сақталады.",demoAdmin:"Иесінің кабинетін ашу →",loading:"Алаңдар жүктелуде…",loadErr:"Алаңдарды жүктеу мүмкін болмады. Интернетті тексеріп, бетті жаңартыңыз.",
 today:"Бүгін",tomorrow:"Ертең",todayL:"бүгін",tomorrowL:"ертең",
@@ -319,13 +342,14 @@ findH:"Басқа телефоннан брондадыңыз ба? Код ар�
 inL:"жабық",outL:"ашық",
 call:"Қоңырау шалу",wa:"WhatsApp",map:"Карта",waVenue:"Броньды алаңға WhatsApp арқылы жіберу",
 waMsg:(v,d,tm,c,n)=>`Сәлеметсіз бе! pole.kz арқылы ${v} алаңын брондадым: ${d}, ${tm}. Код ${c}, аты ${n}.`,
-dirT:n=>`Алматыдағы тағы ${n} алаң`,dirSub:"Бұл алаңдар әлі онлайн брондауға қосылмаған. Оларға тікелей қоңырау шалыңыз немесе жазыңыз.",unnamed:"Футбол алаңы",dirMore:n=>`Тағы ${n} көрсету`,ratings:n=>`${n} баға`}
+dirT:n=>`Алматыдағы тағы ${n} алаң`,dirSub:"Бұл алаңдар әлі онлайн брондауға қосылмаған. Оларға тікелей қоңырау шалыңыз немесе жазыңыз.",unnamed:"Футбол алаңы",dirMore:n=>`Тағы ${n} көрсету`,ratings:n=>`${n} баға`,vList:"Тізім",vMap:"Карта",near:"Маған жақын",nearOn:"Сізден қашықтығы бойынша сұрыпталды",geoErr:"Орналасқан жеріңізді анықтау мүмкін болмады. Браузерде геолокацияға рұқсат беріңіз.",km:n=>`${n} км`,pick:"Уақыт таңдау",route:"Бағыт",freeH:n=>`${n} бос сағат`,noFree:"Бұл күні бос сағат жоқ",mapErr:"Карта жүктелмеді. Интернетті тексеріңіз.",kOwn:"Онлайн брондау (сан — бос сағаттар)",kDir:"Телефон арқылы брондау"}
 };
 let L=P.lang();
 const t=k=>T[L][k];
 const esc=P.esc,tg=P.tg,$=id=>document.getElementById(id);
 const DAYS=P.days(P.today(),14);
-let S={day:0,fmt:"all",kind:"all",dist:"all",when:"all",q:""};
+let S={day:0,fmt:"all",kind:"all",dist:"all",when:"all",q:"",view:"list"};
+let ME=null;
 let VEN=[],PITCH=[],BUSY=[],loaded=false,loadFailed=false;
 let my=[];
 try{my=JSON.parse(localStorage.getItem("pole-my")||"[]")}catch(e){}
@@ -355,9 +379,12 @@ const venueOf=p=>VEN.find(v=>v.id===p.venue_id);
 const IC={call:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
  wa:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>',
  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'};
+const km=(la,lo)=>{if(!ME||la==null||lo==null)return null;const R=6371,r=x=>x*Math.PI/180,dLa=r(la-ME.lat),dLo=r(lo-ME.lon),a=Math.sin(dLa/2)**2+Math.cos(r(ME.lat))*Math.cos(r(la))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(a))};
+const kmTxt=d=>d==null?"":t("km")(d<10?d.toFixed(1).replace(".",L==="en"?".":","):Math.round(d));
+const routeUrl=(la,lo)=>`https://2gis.kz/almaty/directions/points/%7C${lo}%2C${la}`;
 const waLink=(num,text)=>"https://wa.me/"+P.digits(num)+(text?"?text="+encodeURIComponent(text):"");
-function contactBtns(ph,wa,map){
-  return `<div class="contact">${ph?`<a class="cbtn" href="tel:+${esc(P.digits(ph))}">${IC.call}${esc(t("call"))}</a>`:""}${wa?`<a class="cbtn wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">${IC.wa}${esc(t("wa"))}</a>`:""}${map?`<a class="cbtn" href="${esc(map)}" target="_blank" rel="noopener">${IC.map}${esc(t("map"))}</a>`:""}</div>`;
+function contactBtns(ph,wa,map,mapLabel){
+  return `<div class="contact">${ph?`<a class="cbtn" href="tel:+${esc(P.digits(ph))}">${IC.call}${esc(t("call"))}</a>`:""}${wa?`<a class="cbtn wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">${IC.wa}${esc(t("wa"))}</a>`:""}${map?`<a class="cbtn" href="${esc(map)}" target="_blank" rel="noopener">${IC.map}${esc(mapLabel||t("map"))}</a>`:""}</div>`;
 }
 
 // slot state for [h, h+len) on day index di
@@ -388,35 +415,44 @@ function renderVenues(){
   if(!loaded){$("venues").innerHTML=`<div class="loading">${esc(loadFailed?t("loadErr"):t("loading"))}</div>`;$("resTitle").textContent="";return}
   const q=S.q.trim().toLowerCase(),d=DAYS[S.day];
   const list=PITCH.filter(p=>{const v=venueOf(p);return(S.fmt==="all"||p.format==+S.fmt)&&(S.kind==="all"||(S.kind==="in")===p.indoor)&&(S.dist==="all"||v.district===S.dist)&&(!q||[v.name,...Object.values(v.address||{}),...Object.values(P.DN[v.district]||{})].join(" ").toLowerCase().includes(q))});
-  let free=0;
+  if(ME)list.sort((a,b)=>{const va=venueOf(a),vb=venueOf(b);return(km(va.lat,va.lon)??1e9)-(km(vb.lat,vb.lon)??1e9)});
+  let free=0;FREE={};
   const html=list.map(p=>{
     const v=venueOf(p),multi=v.pitches.length>1;
     const nh=S.day===0?P.nowHour():-1,hours=[];for(let h=p.open_hour;h<p.close_hour;h++)if(hourOk(h)&&h>=nh)hours.push(h);
-    const chips=hours.map(h=>{const st=status(p,S.day,h),prime=P.isPrime(d,h);if(st==="free")free++;
+    const chips=hours.map(h=>{const st=status(p,S.day,h),prime=P.isPrime(d,h);if(st==="free"){free++;FREE[v.id]=(FREE[v.id]||0)+1}else FREE[v.id]=FREE[v.id]||0;
       return `<button class="slot ${st} ${prime?"prime":""}" ${st==="free"?`data-p="${p.id}" data-h="${h}"`:"disabled"}><b>${P.hh(h)}</b><small>${st==="mine"?esc(t("booked")):st==="busy"?esc(t("taken")):tg(P.rate(p,d,h))}</small></button>`}).join("");
-    return `<article class="venue"><div class="pitch">${pitchSVG(p)}<span class="tag">${fmtLabel(p)}</span></div><div>
+    return `<article class="venue" id="pitch-${p.id}"><div class="pitch">${pitchSVG(p)}<span class="tag">${fmtLabel(p)}</span></div><div>
       <div class="vhead"><h3>${esc(v.name)}${multi?`<span class="pname">${esc(p.name)}</span>`:""}</h3><span class="price">${esc(t("from")(tg(Math.min(p.price_morning,p.price_day,p.price_prime))))}<small>${esc(t("hour"))}</small></span></div>
-      <div class="meta"><span>${esc(P.distWord[L](distName(v.district)))}</span><span>${esc(addr(v))}</span>${v.rating?`<span>★ ${esc(v.rating)}</span>`:""}</div>
+      <div class="meta">${ME&&v.lat!=null?`<span class="dist">${esc(kmTxt(km(v.lat,v.lon)))}</span>`:""}<span>${esc(P.distWord[L](distName(v.district)))}</span><span>${esc(addr(v))}</span>${v.rating?`<span>★ ${esc(v.rating)}</span>`:""}</div>
       <div class="amen">${(v.amenities||[]).map(a=>`<span>${esc(amen(a))}</span>`).join("")}</div>
-      ${contactBtns(v.phone,v.whatsapp,v.map_url)}
+      ${contactBtns(v.phone,v.whatsapp,v.lat!=null?routeUrl(v.lat,v.lon):v.map_url,v.lat!=null?t("route"):"")}
       <div class="slots">${chips}</div></div></article>`}).join("");
   $("venues").innerHTML=list.length?html:`<div class="empty">${esc(t("empty"))}</div>`;
   const dl=S.day===0?t("todayL"):S.day===1?t("tomorrowL"):P.dLong(d,L);
   $("resTitle").textContent=t("res")(list.length,free,dl);
+  $("geoMsg").textContent=ME?t("nearOn"):"";
   renderDir();
+  renderMap();
 }
 // ---------- other pitches (not on online booking yet) ----------
 let dirAll=false;
+function dirList(){
+  const q=S.q.trim().toLowerCase();
+  const list=(window.POLE_DIR||[]).filter(x=>(S.dist==="all"||x.d===S.dist)&&(!q||[x.n||"",x.a,...Object.values(P.DN[x.d]||{})].join(" ").toLowerCase().includes(q)));
+  if(ME)list.sort((a,b)=>(km(a.la,a.lo)??1e9)-(km(b.la,b.lo)??1e9));
+  return list;
+}
 function renderDir(){
   const D=window.POLE_DIR||[];
   if(!D.length||!loaded){$("dir").hidden=true;return}
   const q=S.q.trim().toLowerCase();
-  const list=D.filter(x=>(S.dist==="all"||x.d===S.dist)&&(!q||[x.n||"",x.a,...Object.values(P.DN[x.d]||{})].join(" ").toLowerCase().includes(q)));
+  const list=dirList();
   $("dir").hidden=!list.length;
   $("dirTitle").textContent=t("dirT")(list.length);
   const show=dirAll?list:list.slice(0,12);
   $("dgrid").innerHTML=show.map(x=>`<div class="dcard"><h3>${esc(x.n||t("unnamed"))}</h3>
-    <div class="meta"><span>${esc(x.a)}</span>${x.d?`<span>${esc(P.distWord[L](distName(x.d)))}</span>`:""}${x.r?`<span>★ ${esc(x.r)} · ${esc(t("ratings")(x.c))}</span>`:""}</div>
+    <div class="meta">${ME&&x.la!=null?`<span class="dist">${esc(kmTxt(km(x.la,x.lo)))}</span>`:""}<span>${esc(x.a)}</span>${x.d?`<span>${esc(P.distWord[L](distName(x.d)))}</span>`:""}${x.r?`<span>★ ${esc(x.r)} · ${esc(t("ratings")(x.c))}</span>`:""}</div>
     ${contactBtns(x.ph,x.wa,"https://2gis.kz/almaty/firm/"+x.g)}</div>`).join("");
   $("dirMore").hidden=show.length>=list.length;
   $("dirMore").textContent=t("dirMore")(list.length-show.length);
@@ -447,6 +483,66 @@ async function load(){
   applyLang();render();
   await refreshMy();renderMine();renderVenues();
 }
+
+// ---------- 2GIS map ----------
+// With a 2GIS key in js/config.js (dgisKey) the map is 2GIS; without one it is OpenStreetMap via Leaflet.
+// Both share the Leaflet API, so the code below uses ML for either. Routes always open in 2GIS.
+let FREE={},MAP=null,LAYER=null,ML=null,mapLoading=null,fitKey="";
+const addScript=src=>new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+function loadMap(){
+  if(mapLoading)return mapLoading;
+  const key=(window.POLE_CONFIG||{}).dgisKey;
+  mapLoading=key
+    ?addScript("https://maps.api.2gis.ru/2.0/loader.js?pkg=full&key="+encodeURIComponent(key)+"&lang="+(L==="kz"?"kk":L)).then(()=>new Promise(r=>DG.then(r))).then(()=>{ML=DG})
+    :(()=>{const css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
+       return addScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js").then(()=>{ML=window.L})})();
+  mapLoading.catch(()=>{mapLoading=null});
+  return mapLoading;
+}
+const pinIcon=(cls,txt,size)=>ML.divIcon({className:"",html:`<div class="pin ${cls}">${txt}</div>`,iconSize:[size,size],iconAnchor:[size/2,size/2],popupAnchor:[0,-size/2]});
+function ownPop(v){
+  const f=FREE[v.id]||0,first=PITCH.find(p=>p.venue_id===v.id&&document.getElementById("pitch-"+p.id));
+  return `<div class="pop"><b>${esc(v.name)}</b><div class="m">${esc(addr(v))}<br>${esc(f?t("freeH")(f):t("noFree"))}${ME?" · "+esc(kmTxt(km(v.lat,v.lon))):""}</div>
+  <div class="contact">${first&&f?`<button type="button" class="cbtn go" data-go="${first.id}">${esc(t("pick"))}</button>`:""}<a class="cbtn" href="${esc(routeUrl(v.lat,v.lon))}" target="_blank" rel="noopener">${IC.map}${esc(t("route"))}</a>${v.whatsapp?`<a class="cbtn wa" href="${esc(waLink(v.whatsapp))}" target="_blank" rel="noopener">${IC.wa}WhatsApp</a>`:""}</div></div>`;
+}
+function dirPop(x){
+  return `<div class="pop"><b>${esc(x.n||t("unnamed"))}</b><div class="m">${esc(x.a)}${x.r?`<br>★ ${esc(x.r)} · ${esc(t("ratings")(x.c))}`:""}${ME?" · "+esc(kmTxt(km(x.la,x.lo))):""}</div>
+  <div class="contact">${x.ph?`<a class="cbtn" href="tel:+${esc(x.ph)}">${IC.call}${esc(t("call"))}</a>`:""}${x.wa?`<a class="cbtn wa" href="${esc(waLink(x.wa))}" target="_blank" rel="noopener">${IC.wa}WhatsApp</a>`:""}<a class="cbtn" href="${esc(routeUrl(x.la,x.lo))}" target="_blank" rel="noopener">${IC.map}${esc(t("route"))}</a></div></div>`;
+}
+async function renderMap(){
+  if(S.view!=="map"||!loaded)return;
+  try{await loadMap()}catch(e){$("mapBox").textContent=t("mapErr");return}
+  if(!MAP){
+    MAP=ML.map("mapBox",{center:[43.238,76.92],zoom:12,fullscreenControl:false});
+    if(ML!==window.DG)ML.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(MAP);
+    LAYER=ML.featureGroup().addTo(MAP);
+  }
+  MAP.invalidateSize();
+  if(MAP._popup&&MAP.hasLayer(MAP._popup))return; // keep an open popup during the 60 s refresh
+  LAYER.clearLayers();
+  const vids=new Set([...document.querySelectorAll("#venues .venue")].map(a=>venueOf(PITCH.find(p=>p.id===+a.id.slice(6))).id));
+  const pts=[];
+  for(const x of dirList()){if(x.la==null)continue;ML.marker([x.la,x.lo],{icon:pinIcon("dir","",22),zIndexOffset:0}).bindPopup(dirPop(x)).addTo(LAYER);pts.push([x.la,x.lo])}
+  for(const v of VEN){if(!vids.has(v.id)||v.lat==null)continue;const f=FREE[v.id]||0;
+    ML.marker([v.lat,v.lon],{icon:pinIcon("own"+(f?"":" none"),f,38),zIndexOffset:1000}).bindPopup(ownPop(v)).addTo(LAYER);pts.push([v.lat,v.lon])}
+  if(ME){ML.marker([ME.lat,ME.lon],{icon:pinIcon("me","",18),zIndexOffset:2000}).addTo(LAYER);pts.push([ME.lat,ME.lon])}
+  const key=[S.dist,S.q,S.fmt,S.kind,!!ME].join("|");
+  if(key!==fitKey&&pts.length){fitKey=key;if(ME)MAP.setView([ME.lat,ME.lon],13);else MAP.fitBounds(pts,{padding:[30,30],maxZoom:15})}
+}
+function setView(v){
+  S.view=v;for(const b of $("view").children)b.classList.toggle("on",b.dataset.v===v);
+  $("mapBox").hidden=v!=="map";
+  $("mapKey").hidden=v!=="map";
+  if(v==="map")renderMap().then(()=>setTimeout(()=>MAP&&MAP.invalidateSize(),60));
+}
+$("view").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)});
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;setView("list");const el=document.getElementById("pitch-"+g.dataset.go);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})});
+$("nearMe").addEventListener("click",()=>{
+  if(!navigator.geolocation){$("geoMsg").textContent=t("geoErr");return}
+  $("nearMe").disabled=true;
+  navigator.geolocation.getCurrentPosition(pos=>{ME={lat:pos.coords.latitude,lon:pos.coords.longitude};$("nearMe").disabled=false;renderVenues()},
+    ()=>{$("nearMe").disabled=false;$("geoMsg").textContent=t("geoErr")},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+});
 
 // ---------- booking sheet ----------
 const sheet=$("sheet"),panel=$("panel");

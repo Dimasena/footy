@@ -64,6 +64,8 @@ create table if not exists public.bookings (
 -- Columns added after the first version (safe to run again on an existing database)
 alter table public.venues add column if not exists whatsapp text;   -- digits only, e.g. 77008002230
 alter table public.venues add column if not exists map_url  text;   -- 2GIS link
+alter table public.venues add column if not exists lat numeric(9,6);  -- map position
+alter table public.venues add column if not exists lon numeric(9,6);
 
 create index if not exists bookings_pitch_time on public.bookings (pitch_id, starts_at);
 create index if not exists pitches_venue on public.pitches (venue_id);

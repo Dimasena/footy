@@ -20,16 +20,16 @@
   };
 
   // ---------- demo backend ----------
-  const KEY = "pole-demo-v3";
+  const KEY = "pole-demo-v4";
   let mem = null;
   // Olzha Sports / pole.kz venues. Addresses, hours and 2GIS links are from pole.kz and 2GIS.
   // Pitch format, indoor/outdoor and prices are placeholders until the owner confirms them (admin -> Prices).
   const PHONE = "+7 700 800 22 30", WA = "77008002230";
   const VENUES = [
-    { id: 1, name: "Олжа", district: "Almaly", address: { en: "Zharokov St 24/1", ru: "ул. Жарокова, 24/1", kz: "Жароков к-сі, 24/1" }, amenities: ["ch", "fl", "pk"], rating: 4.8, phone: PHONE, whatsapp: WA, map_url: "https://2gis.kz/almaty/firm/70000001019046226" },
-    { id: 2, name: "Туран", district: "Bostandyk", address: { en: "Satpayev St 16-18a", ru: "ул. Сатпаева, 16-18а", kz: "Сәтбаев к-сі, 16-18а" }, amenities: ["ch", "fl"], rating: null, phone: PHONE, whatsapp: WA, map_url: "https://go.2gis.com/e4rw9" },
-    { id: 3, name: "Спартак", district: "Medeu", address: { en: "Gogol St 1B", ru: "ул. Гоголя, 1Б", kz: "Гоголь к-сі, 1Б" }, amenities: ["ch", "fl"], rating: null, phone: PHONE, whatsapp: WA, map_url: "https://go.2gis.com/kuuz2e" },
-    { id: 4, name: "КазНУ", district: "Bostandyk", address: { en: "Al-Farabi Ave 71/20a, KazNU campus", ru: "пр. Аль-Фараби, 71/20а, территория КазНУ", kz: "Әл-Фараби даңғ., 71/20а, ҚазҰУ аумағы" }, amenities: ["ch", "fl", "pk"], rating: 4.7, phone: PHONE, whatsapp: WA, map_url: "https://go.2gis.com/vy6ji" }
+    { id: 1, name: "Олжа", district: "Almaly", address: { en: "Zharokov St 24/1", ru: "ул. Жарокова, 24/1", kz: "Жароков к-сі, 24/1" }, amenities: ["ch", "fl", "pk"], rating: 4.8, phone: PHONE, whatsapp: WA, lat: 43.242808, lon: 76.900168, map_url: "https://2gis.kz/almaty/firm/70000001019046226" },
+    { id: 2, name: "Туран", district: "Bostandyk", address: { en: "Satpayev St 16-18a", ru: "ул. Сатпаева, 16-18а", kz: "Сәтбаев к-сі, 16-18а" }, amenities: ["ch", "fl"], rating: null, phone: PHONE, whatsapp: WA, lat: 43.2366, lon: 76.939, map_url: "https://go.2gis.com/e4rw9" },
+    { id: 3, name: "Спартак", district: "Medeu", address: { en: "Gogol St 1B", ru: "ул. Гоголя, 1Б", kz: "Гоголь к-сі, 1Б" }, amenities: ["ch", "fl"], rating: null, phone: PHONE, whatsapp: WA, lat: 43.259175, lon: 76.970385, map_url: "https://go.2gis.com/kuuz2e" },
+    { id: 4, name: "КазНУ", district: "Bostandyk", address: { en: "Al-Farabi Ave 71/20a, KazNU campus", ru: "пр. Аль-Фараби, 71/20а, территория КазНУ", kz: "Әл-Фараби даңғ., 71/20а, ҚазҰУ аумағы" }, amenities: ["ch", "fl", "pk"], rating: 4.7, phone: PHONE, whatsapp: WA, lat: 43.219953, lon: 76.926108, map_url: "https://go.2gis.com/vy6ji" }
   ];
   const mk = (id, venue_id, name, format, indoor, open_hour, close_hour) => ({ id, venue_id, name, format, indoor, open_hour, close_hour, active: true,
     price_morning: 5000, price_day: 7000, price_prime: 10000 });
@@ -62,11 +62,11 @@
         } else t += 1;
       }
     }
-    return { v: 3, venues: VENUES, pitches: PITCHES, bookings };
+    return { v: 4, venues: VENUES, pitches: PITCHES, bookings };
   }
   function db() {
     if (mem) return mem;
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.v === 3) return (mem = d); } catch (e) {}
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.v === 4) return (mem = d); } catch (e) {}
     mem = seed(); save(); return mem;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} }
@@ -128,7 +128,7 @@
   // ---------- live backend (Supabase) ----------
   const L = {
     async venues() {
-      const { data, error } = await sb.from("venues").select("id,name,district,address,amenities,rating,phone,whatsapp,map_url,pitches(*)").eq("active", true).order("id");
+      const { data, error } = await sb.from("venues").select("id,name,district,address,amenities,rating,phone,whatsapp,map_url,lat,lon,pitches(*)").eq("active", true).order("id");
       if (error) rpcErr(error);
       return data.map(v => ({ ...v, pitches: (v.pitches || []).filter(p => p.active).sort((a, b) => a.id - b.id) })).filter(v => v.pitches.length);
     },
@@ -144,7 +144,7 @@
     async signUp(email, pw) { const { error } = await sb.auth.signUp({ email, password: pw }); if (error) fail(error.message); return true; },
     async signOut() { await sb.auth.signOut(); },
     async myVenues() {
-      const { data, error } = await sb.from("venue_members").select("venues(id,name,district,address,amenities,rating,phone,whatsapp,map_url,pitches(*))");
+      const { data, error } = await sb.from("venue_members").select("venues(id,name,district,address,amenities,rating,phone,whatsapp,map_url,lat,lon,pitches(*))");
       if (error) rpcErr(error);
       return data.map(r => r.venues).filter(Boolean).map(v => ({ ...v, pitches: (v.pitches || []).sort((a, b) => a.id - b.id) })).sort((a, b) => a.id - b.id);
     },
