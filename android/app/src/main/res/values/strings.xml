@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Footy</string>
+    <string name="title_activity_main">Footy</string>
+    <string name="package_name">kz.footy.app</string>
+    <string name="custom_url_scheme">kz.footy.app</string>
+</resources>

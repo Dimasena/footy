@@ -1,0 +1,12 @@
+{
+  "appId": "kz.footy.app",
+  "appName": "Footy",
+  "webDir": "www",
+  "backgroundColor": "#14532d",
+  "ios": { "contentInset": "never", "scheme": "Footy" },
+  "android": { "adjustMarginsForEdgeToEdge": "auto" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1500, "launchAutoHide": true, "backgroundColor": "#14532d", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#14532d", "overlaysWebView": true }
+  }
+}
