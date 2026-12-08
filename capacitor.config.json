@@ -3,10 +3,26 @@
   "appName": "Footy",
   "webDir": "www",
   "backgroundColor": "#14532d",
-  "ios": { "contentInset": "never", "scheme": "Footy" },
-  "android": { "adjustMarginsForEdgeToEdge": "auto" },
+  "ios": {
+    "contentInset": "never",
+    "scheme": "Footy"
+  },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 1500, "launchAutoHide": true, "backgroundColor": "#14532d", "showSpinner": false },
-    "StatusBar": { "style": "DARK", "backgroundColor": "#14532d", "overlaysWebView": true }
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#14532d",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#14532d",
+      "overlaysWebView": true
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
   }
 }
