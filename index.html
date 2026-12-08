@@ -158,6 +158,7 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
 .dcard h3{font-size:16px}
+.dunk{grid-column:1/-1;color:var(--mute);font-size:14px;margin:10px 0 0;border-top:1px dashed var(--line);padding-top:12px}
 .dcard .meta{margin:0 0 8px}
 .dcard .contact{margin:auto 0 0}
 .more{margin-top:14px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
@@ -341,7 +342,7 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
 const P=POLE,api=P.api;
 const ru=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 const T={
-en:{geoDenied:"Location is blocked for this site (allow it in the browser or phone settings).",geoNA:"Couldn't get your location (no signal, or location services are off).",pickMap:"Mark me on the map →",pickAgain:"change",pickHint:"Tap the map where you are.",nearManual:"Sorted by distance from the point you marked.",geoWait:"Finding your location…",tabGames:"Games",gH1:"Games you can join",gSub:"Short of players or want to play alone? Join a game, or open your own and the city fills it.",gNew:"+ Open a game",
+en:{bothL:"Indoor + outdoor",noFmt:"Pitch size isn't listed for these venues yet: check by phone.",noKind:"No data on indoor/outdoor for these venues: check by phone.",geoDenied:"Location is blocked for this site (allow it in the browser or phone settings).",geoNA:"Couldn't get your location (no signal, or location services are off).",pickMap:"Mark me on the map →",pickAgain:"change",pickHint:"Tap the map where you are.",nearManual:"Sorted by distance from the point you marked.",geoWait:"Finding your location…",tabGames:"Games",gH1:"Games you can join",gSub:"Short of players or want to play alone? Join a game, or open your own and the city fills it.",gNew:"+ Open a game",
 noGames:"No open games yet. Open the first one: pick a pitch, a time and how many players you need.",gLoadErr:"Could not load games. Refresh the page.",
 lvl:{any:"Any level",easy:"Beginners",mid:"Intermediate",pro:"Strong"},perPl:"per player",free:"Free",join:"I'm in",joined:"You're in ✓",yourGame:"Your game",full:"Full",
 spots:(j,n)=>`${j} of ${n} players`,left:n=>`${n} left`,org:"Organizer",writeOrg:"Message organizer",
@@ -367,7 +368,7 @@ inL:"indoor",outL:"outdoor",
 call:"Call",wa:"WhatsApp",map:"Map",waVenue:"Send booking to the venue on WhatsApp",
 waMsg:(v,d,tm,c,n)=>`Hello! I booked ${v} on Footy: ${d}, ${tm}. Code ${c}, name ${n}.`,
 dirT:n=>`${n} more pitches in Almaty`,dirSub:"Not on online booking yet: call or message the venue, or open a game there and find players.",unnamed:"Football pitch",dirMore:n=>`Show ${n} more`,ratings:n=>`${n} ratings`,vList:"List",vMap:"Map",near:"Near me",nearOn:"Sorted by distance from you",geoErr:"Couldn't get your location. Allow location access in the browser.",km:n=>`${n} km`,pick:"Pick a time",route:"Route",freeH:n=>`${n} free hours`,noFree:"No free hours this day",mapErr:"The map didn't load. Check your connection.",kOwn:"Online booking (number = free hours)",kDir:"Book by phone"},
-ru:{geoDenied:"Доступ к геолокации запрещён (разрешите его в настройках браузера или телефона).",geoNA:"Не удалось определить местоположение (нет сигнала или выключены службы геолокации).",pickMap:"Отметить себя на карте →",pickAgain:"изменить",pickHint:"Нажмите на карте, где вы находитесь.",nearManual:"Отсортировано по расстоянию от отмеченной точки.",geoWait:"Определяем местоположение…",tabGames:"Игры",gH1:"Игры, к которым можно присоединиться",gSub:"Не хватает игроков или хотите поиграть один? Присоединяйтесь к игре или создайте свою — город её заполнит.",gNew:"+ Создать игру",
+ru:{bothL:"Крытое и открытое",noFmt:"Для этих площадок формат поля пока неизвестен — уточните по телефону.",noKind:"Нет данных, крытое или открытое — уточните по телефону.",geoDenied:"Доступ к геолокации запрещён (разрешите его в настройках браузера или телефона).",geoNA:"Не удалось определить местоположение (нет сигнала или выключены службы геолокации).",pickMap:"Отметить себя на карте →",pickAgain:"изменить",pickHint:"Нажмите на карте, где вы находитесь.",nearManual:"Отсортировано по расстоянию от отмеченной точки.",geoWait:"Определяем местоположение…",tabGames:"Игры",gH1:"Игры, к которым можно присоединиться",gSub:"Не хватает игроков или хотите поиграть один? Присоединяйтесь к игре или создайте свою — город её заполнит.",gNew:"+ Создать игру",
 noGames:"Открытых игр пока нет. Создайте первую: выберите поле, время и сколько нужно игроков.",gLoadErr:"Не удалось загрузить игры. Обновите страницу.",
 lvl:{any:"Любой уровень",easy:"Новички",mid:"Средний",pro:"Сильные"},perPl:"с игрока",free:"Бесплатно",join:"Играю",joined:"Вы в игре ✓",yourGame:"Ваша игра",full:"Мест нет",
 spots:(j,n)=>`${j} из ${n} игроков`,left:n=>`осталось ${n}`,org:"Организатор",writeOrg:"Написать организатору",
@@ -393,7 +394,7 @@ inL:"крытое",outL:"открытое",
 call:"Позвонить",wa:"WhatsApp",map:"Карта",waVenue:"Отправить бронь площадке в WhatsApp",
 waMsg:(v,d,tm,c,n)=>`Здравствуйте! Забронировал(а) поле ${v} через Footy: ${d}, ${tm}. Код ${c}, имя ${n}.`,
 dirT:n=>`Ещё ${n} ${ru(n,"поле","поля","полей")} Алматы`,dirSub:"Пока без онлайн-брони: звоните или пишите площадке напрямую — или соберите там игру и найдите игроков.",unnamed:"Футбольное поле",dirMore:n=>`Показать ещё ${n}`,ratings:n=>`${n} ${ru(n,"оценка","оценки","оценок")}`,vList:"Список",vMap:"Карта",near:"Рядом со мной",nearOn:"Отсортировано по расстоянию от вас",geoErr:"Не удалось определить местоположение. Разрешите доступ к геолокации в браузере.",km:n=>`${n} км`,pick:"Выбрать время",route:"Маршрут",freeH:n=>`${n} ${ru(n,"свободный час","свободных часа","свободных часов")}`,noFree:"В этот день свободных часов нет",mapErr:"Карта не загрузилась. Проверьте интернет.",kOwn:"Онлайн-бронь (число — свободные часы)",kDir:"Бронь по телефону"},
-kz:{geoDenied:"Геолокацияға рұқсат жоқ (браузер не телефон баптауларында рұқсат беріңіз).",geoNA:"Орналасқан жеріңіз анықталмады (сигнал жоқ немесе геолокация өшірулі).",pickMap:"Өзімді картада белгілеу →",pickAgain:"өзгерту",pickHint:"Картада қай жерде екеніңізді басыңыз.",nearManual:"Белгіленген нүктеден қашықтығы бойынша сұрыпталды.",geoWait:"Орналасқан жер анықталуда…",tabGames:"Ойындар",gH1:"Қосылуға болатын ойындар",gSub:"Ойыншы жетпей ме, әлде жалғыз ойнағыңыз келе ме? Ойынға қосылыңыз немесе өзіңіз ашыңыз — қала толтырады.",gNew:"+ Ойын ашу",
+kz:{bothL:"Жабық және ашық",noFmt:"Бұл алаңдардың форматы әзірге белгісіз — телефон арқылы нақтылаңыз.",noKind:"Жабық па, ашық па — дерек жоқ, телефон арқылы нақтылаңыз.",geoDenied:"Геолокацияға рұқсат жоқ (браузер не телефон баптауларында рұқсат беріңіз).",geoNA:"Орналасқан жеріңіз анықталмады (сигнал жоқ немесе геолокация өшірулі).",pickMap:"Өзімді картада белгілеу →",pickAgain:"өзгерту",pickHint:"Картада қай жерде екеніңізді басыңыз.",nearManual:"Белгіленген нүктеден қашықтығы бойынша сұрыпталды.",geoWait:"Орналасқан жер анықталуда…",tabGames:"Ойындар",gH1:"Қосылуға болатын ойындар",gSub:"Ойыншы жетпей ме, әлде жалғыз ойнағыңыз келе ме? Ойынға қосылыңыз немесе өзіңіз ашыңыз — қала толтырады.",gNew:"+ Ойын ашу",
 noGames:"Әзірге ашық ойын жоқ. Біріншісін ашыңыз: алаңды, уақытты және қанша ойыншы керегін таңдаңыз.",gLoadErr:"Ойындар жүктелмеді. Бетті жаңартыңыз.",
 lvl:{any:"Кез келген деңгей",easy:"Жаңадан бастағандар",mid:"Орташа",pro:"Мықтылар"},perPl:"бір ойыншыға",free:"Тегін",join:"Ойнаймын",joined:"Сіз ойындасыз ✓",yourGame:"Сіздің ойын",full:"Орын жоқ",
 spots:(j,n)=>`${n} ойыншыдан ${j}`,left:n=>`${n} орын қалды`,org:"Ұйымдастырушы",writeOrg:"Ұйымдастырушыға жазу",
@@ -516,10 +517,17 @@ function renderVenues(){
 // ---------- other pitches (not on online booking yet) ----------
 let dirAll=false;
 const dirUrl=x=>x.u||(x.g?"https://2gis.kz/almaty/firm/"+x.g:routeUrl(x.la,x.lo));
+const dirFiltered=()=>S.kind!=="all"||S.fmt!=="all";
+const dirKnown=x=>S.fmt==="all"&&S.kind!=="all"&&x.i!=null;   // matches the filter for sure
+const inTag=x=>x.i==null?"":x.i===2?t("bothL"):x.i===1?t("indoor"):t("outdoor");
 function dirList(){
   const q=S.q.trim().toLowerCase();
-  const list=(window.POLE_DIR||[]).filter(x=>(S.dist==="all"||x.d===S.dist)&&(!q||[x.n||"",x.a,...Object.values(P.DN[x.d]||{})].join(" ").toLowerCase().includes(q)));
+  // Indoor/outdoor is known only for some catalogue pitches (x.i: 1 indoor, 0 outdoor, 2 both) and format for none,
+  // so a filter hides only pitches known NOT to match; the unknown ones follow the matches.
+  const kindOk=x=>S.kind==="all"||x.i==null||x.i===2||(S.kind==="in")===(x.i===1);
+  const list=(window.POLE_DIR||[]).filter(x=>kindOk(x)&&(S.dist==="all"||x.d===S.dist)&&(!q||[x.n||"",x.a,...Object.values(P.DN[x.d]||{})].join(" ").toLowerCase().includes(q)));
   if(ME)list.sort((a,b)=>(km(a.la,a.lo)??1e9)-(km(b.la,b.lo)??1e9));
+  if(dirFiltered())list.sort((a,b)=>dirKnown(b)-dirKnown(a));
   return list;
 }
 function renderDir(){
@@ -530,7 +538,8 @@ function renderDir(){
   $("dir").hidden=!list.length;
   $("dirTitle").textContent=VEN.length?t("dirT")(list.length):t("dirAll")(list.length);
   const show=dirAll?list:list.slice(0,12);
-  $("dgrid").innerHTML=show.map(x=>`<div class="dcard"><h3>${esc(x.n||t("unnamed"))}</h3>
+  const cut=dirFiltered()?show.findIndex(x=>!dirKnown(x)):-1;
+  $("dgrid").innerHTML=show.map((x,k)=>(k===cut?`<p class="dunk">${esc(t(S.fmt!=="all"?"noFmt":"noKind"))}</p>`:"")+`<div class="dcard"><h3>${esc(x.n||t("unnamed"))}${inTag(x)?` <span class="lvl">${esc(inTag(x))}</span>`:""}</h3>
     <div class="meta">${ME&&x.la!=null?`<span class="dist">${esc(kmTxt(km(x.la,x.lo)))}</span>`:""}<span>${esc(x.a)}</span>${x.d?`<span>${esc(P.distWord[L](distName(x.d)))}</span>`:""}${x.r?`<span>★ ${esc(x.r)} · ${esc(t("ratings")(x.c))}</span>`:""}</div>
     ${contactBtns(x.ph,x.wa,dirUrl(x))}<div style="margin-top:8px"><button type="button" class="mkg" data-mk="${esc(x.n||t("unnamed"))}, ${esc(x.a)}">${esc(t("mkGame"))}</button></div></div>`).join("");
   $("dirMore").hidden=show.length>=list.length;
