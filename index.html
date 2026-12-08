@@ -237,6 +237,16 @@ html.native .fscroll::-webkit-scrollbar{display:none}
 html.native .fscroll>*{flex:none}
 html.native .fscroll select{width:auto;min-height:44px;padding-right:12px}
 html.native .seg button{white-space:nowrap}
+/* solid colours + own layer: Android WebView 133 mis-draws translucent pills inside a sideways scroller */
+html.native .fscroll{transform:translateZ(0)}
+html.native .seg,html.native .fscroll select,html.native .filters #q{background-color:#0f4024}
+html.native .fscroll select{border-color:#3c7553}
+html.native .days button:not(.on){background:#255f3c;border-color:#3c7553}
+html.native .pop{min-width:262px}
+html.native .pop .contact{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+html.native .pop .cbtn{justify-content:center;white-space:nowrap;padding:0 8px}
+html.native .cbtn{white-space:nowrap}
+html.native .pop .cbtn:last-child:nth-child(odd){grid-column:1/-1}
 html.native main{padding-top:18px}
 html.native footer{display:none}
 html.native .owners .wrap{padding-bottom:28px}
