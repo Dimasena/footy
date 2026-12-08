@@ -36,7 +36,9 @@ Demo admin login: `demo@footy.kz` / `footy2026`.
 
 - No double booking (exclusion constraint); prices are computed in the database, never trusted from the browser.
 - Players read no names or phones of others; they use functions (`public_busy`, `book`, `lookup_booking`, `cancel_booking`,
-  `public_games`, `create_game`, `join_game`, `leave_game`, `cancel_game`, `game_roster`).
+  `public_games`, `create_game`, `join_game`, `leave_game`, `cancel_game`, `game_roster`, `my_status`).
+- A full game takes up to 10 more players on a waitlist; when someone leaves, the first in line moves into the squad.
+- Weekly games: once a game starts, the same game opens 7 days later and last week's players get a Telegram invite.
 - At most 3 upcoming online bookings, 3 open games organized and 5 games joined per phone.
 - Free cancellation up to 6 hours before kickoff.
 - New venues are hidden until a Footy team member approves them; owners cannot publish their own venue.
@@ -54,6 +56,20 @@ cd supabase/test && npm i && node run.mjs
 3. Make yourself an approver: `insert into public.platform_admins (user_id) select id from auth.users where email = 'you@example.com';`
 4. Put the project URL and anon key in `js/config.js`.
 
+## Telegram (game posts and personal alerts)
+
+Everything runs inside the database (pg_net sends, pg_cron runs `footy_tick()` every 20 s). It stays off until:
+
+1. In Telegram, @BotFather → `/newbot` → copy the token.
+2. Make a public channel (e.g. @footy_almaty) and add the bot as an admin who can post.
+3. Supabase SQL editor (paste the token yourself, it is a secret):
+   `select vault.create_secret('<token>', 'tg_token');`
+   `update public.tg_config set channel = '@footy_almaty', bot = '<BotUsername>';`
+4. In `js/config.js` set `telegramBot` and `telegramChannel` so the site shows the buttons.
+
+Players and organizers press «Уведомления в Telegram» on the site → Start in the bot; the bot links their phone.
+Alerts: joins and leaves (organizer), moving up from the waitlist, cancellation, reminder 3 h before. `/stop` turns them off.
+
 ## Using the footy.kz domain
 
 Buy footy.kz at a .kz registrar. Then add a `CNAME` file containing `footy.kz` to this repo, and at the registrar
@@ -62,5 +78,5 @@ In Supabase, add `https://footy.kz/**` to the redirect URLs.
 
 ## Not done yet
 
-- Online payment (Kaspi Pay needs a merchant account), Telegram/WhatsApp alerts for owners when the admin is closed,
+- Online payment (Kaspi Pay needs a merchant account), Telegram alerts for venue owners about new bookings,
   photos and reviews of venues.

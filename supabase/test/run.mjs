@@ -22,6 +22,16 @@ await db.exec(`
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create role anon nologin; create role authenticated nologin;
   grant usage on schema auth to anon, authenticated;
+  -- stand-ins for Supabase's pg_net and Vault: requests are recorded, never sent
+  create schema net;
+  create table net.calls (id bigserial primary key, method text, url text, body jsonb, params jsonb);
+  create table net._http_response (id bigint primary key, status_code int, content text);
+  create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000)
+    returns bigint language sql as $$ insert into net.calls (method, url, body) values ('POST', url, body) returning id $$;
+  create function net.http_get(url text, params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000)
+    returns bigint language sql as $$ insert into net.calls (method, url, params) values ('GET', url, params) returning id $$;
+  create schema vault;
+  create table vault.decrypted_secrets (name text, decrypted_secret text);
 `);
 await db.exec(schema);
 await db.exec(schema); // must be safe to run twice
@@ -154,12 +164,19 @@ const j1 = (await db.query(`select join_game($1, 'Дамир К', '8 702 200 00 
 ok(!!j1, "player joins");
 ok((await err(`select join_game($1, 'Дамир', '+7 702 200 00 02')`, [g.game_id]))?.includes("already_joined"), "same phone cannot join twice");
 for (let i = 3; i <= 14; i++) await db.query(`select join_game($1, 'P${i}', '+7 702 300 00 ${10 + i}')`, [g.game_id]);
-ok((await err(`select join_game($1, 'Late', '+7 702 400 00 99')`, [g.game_id]))?.includes("full"), "15th player refused: game full (14)");
+const late = (await db.query(`select join_game($1, 'Late Comer', '+7 702 400 00 99') s`, [g.game_id])).rows[0].s;
+ok(!!late, "15th player goes on the waitlist (game of 14 is full)");
 const pub2 = (await db.query(`select joined, names from public_games($1, $2)`, [at(0, 0), at(14, 0)])).rows[0];
 ok(Number(pub2.joined) === 14 && pub2.names[1] === "Дамир", "count and names update");
+{ const st = (await db.query(`select * from my_status(array[$1, $2]::uuid[])`, [late, g.game_secret])).rows;
+  const p = st.find(r => r.role === "player"), o = st.find(r => r.role === "org");
+  ok(p && p.waiting === true && p.pos === 1 && o && o.game_id === g.game_id && /^[0-9a-f]{16}$/.test(o.tg_code) && o.tg === false, "my_status: waitlist #1, organizer's game and Telegram code"); }
+const pubW = (await db.query(`select joined, waiting from public_games($1, $2)`, [at(0, 0), at(14, 0)])).rows[0];
+ok(Number(pubW.joined) === 14 && Number(pubW.waiting) === 1, "public list counts squad and waitlist apart");
 ok((await db.query(`select leave_game($1) ok`, [j1])).rows[0].ok === true, "player leaves with their secret");
+ok((await db.query(`select waiting from my_status(array[$1]::uuid[])`, [late])).rows[0].waiting === false, "first on the waitlist moves into the squad");
 ok((await db.query(`select leave_game($1) ok`, [g.player_secret])).rows[0].ok === false, "organizer cannot leave (must cancel)");
-ok((await db.query(`select count(*)::int n from game_roster($1)`, [g.game_secret])).rows[0].n === 13, "organizer sees roster with phones");
+ok((await db.query(`select count(*)::int n from game_roster($1)`, [g.game_secret])).rows[0].n === 14, "organizer sees roster with phones");
 ok((await db.query(`select count(*)::int n from game_roster($1)`, [j1])).rows[0].n === 0, "a player secret does not open the roster");
 ok(!!(await err(`select count(*) from game_players`)), "anon cannot read players table directly");
 { const e = await err(`select * from create_game('Поле X',null,null,null,null,$1,60,5,10,0,'any','','A','+7 702 100 00 01')`, [at(-1, 20)]); ok(e?.includes("in_past"), "game in the past refused", e); }
@@ -167,6 +184,78 @@ for (const h of [10, 11]) await db.query(`select * from create_game('Поле',n
 ok((await err(`select * from create_game('Поле',null,null,null,null,$1,60,5,10,0,'any','','Ерлан','+7 702 100 00 01')`, [at(weekday, 12)]))?.includes("too_many"), "4th open game per organizer refused");
 ok((await db.query(`select cancel_game($1) ok`, [g.game_secret])).rows[0].ok === true, "organizer cancels the game");
 ok((await err(`select join_game($1, 'Z', '+7 702 500 00 01')`, [g.game_id]))?.includes("game_not_found"), "cannot join a cancelled game");
+
+// ---------- v3: Telegram + weekly games ----------
+await asAnon();
+ok(!!(await err(`select tg_send('1', 'spam')`)), "site cannot send Telegram messages");
+ok(!!(await err(`select count(*) from tg_users`)), "site cannot read Telegram links");
+ok(!!(await err(`select footy_tick()`)), "site cannot run the background job");
+await asAdmin();
+ok((await db.query(`select count(*)::int n from net.calls`)).rows[0].n === 0, "no token: nothing is sent");
+await db.exec(`insert into vault.decrypted_secrets values ('tg_token', '123:TEST'); update tg_config set channel = '@footy_test', bot = 'FootyTestBot';`);
+await asAnon();
+const wg = (await db.query(`select * from create_game('Арена <Тест>','Bostandyk',null,null,null,$1,90,5,4,2000,'any','','Асель','+7 705 000 00 01', true)`, [at(weekday, 21)])).rows[0];
+await asAdmin();
+const post = (await db.query(`select * from net.calls where method = 'POST' order by id desc limit 1`)).rows[0];
+ok(post && post.url === "https://api.telegram.org/bot123:TEST/sendMessage" && post.body.chat_id === "@footy_test" && post.body.text.includes("каждую неделю")
+   && post.body.text.includes("Арена &lt;Тест&gt;") && post.body.reply_markup.inline_keyboard[0][0].url.endsWith("#game=" + wg.game_id), "new game is posted to the channel", post && post.body.text.replace(/\n/g, " | "));
+// organizer links Telegram through the bot
+const code = (await db.query(`select tg_code from my_status(array[$1]::uuid[])`, [wg.game_secret])).rows[0].tg_code;
+await db.query(`select footy_tick()`);
+const get1 = (await db.query(`select * from net.calls where method = 'GET' order by id desc limit 1`)).rows[0];
+ok(get1 && get1.url.endsWith("/getUpdates") && get1.params.offset === "0", "tick asks Telegram for new messages");
+await db.query(`insert into net._http_response values ($1, 200, $2)`, [get1.id, JSON.stringify({ ok: true, result: [
+  { update_id: 500, message: { chat: { id: 4242, type: "private" }, text: "/start " + code } },
+  { update_id: 501, message: { chat: { id: -100, type: "group" }, text: "/start " + code } }] })]);
+await db.query(`select footy_tick()`);
+ok((await db.query(`select chat::text from tg_users where phone10 = '7050000001'`)).rows[0]?.chat === "4242", "/start <code> links the organizer's phone to their chat");
+ok((await db.query(`select params from net.calls where method = 'GET' order by id desc limit 1`)).rows[0].params.offset === "502", "next poll skips handled messages");
+const sent = async () => (await db.query(`select body from net.calls where method = 'POST' order by id desc limit 1`)).rows[0].body;
+ok((await sent()).chat_id === "4242" && (await sent()).text.includes("включены"), "bot confirms the link");
+await asAnon();
+const wp = [];
+for (let i = 1; i <= 4; i++) wp.push((await db.query(`select join_game($1, $2, $3) s`, [wg.game_id, "Игрок" + i, "+7 705 100 00 0" + i])).rows[0].s);
+await asAdmin();
+{ const b = await sent(); ok(b.chat_id === "4242" && b.text.startsWith("⏳ Игрок4 в листе ожидания"), "organizer is told about joins and the waitlist", b.text.split("\n")[0]); }
+ok((await db.query(`select (select linked from (select tg from my_status(array[$1]::uuid[])) x(linked))`, [wg.game_secret])).rows[0].linked === true, "my_status shows Telegram linked");
+// the waitlisted player links too, then someone leaves
+const c4 = (await db.query(`select tg_code from my_status(array[$1]::uuid[])`, [wp[3]])).rows[0].tg_code;
+await db.query(`select footy_tg_handle(777, $1)`, ["/start " + c4]);
+await asAnon(); await db.query(`select leave_game($1)`, [wp[0]]); await asAdmin();
+{ const m = (await db.query(`select body from net.calls where method = 'POST' order by id desc limit 2`)).rows.map(r => r.body);
+  ok(m.some(b => b.chat_id === "777" && b.text.startsWith("✅ Освободилось место")), "promoted player gets a Telegram message");
+  ok(m.some(b => b.chat_id === "4242" && b.text.includes("Из очереди в состав: Игрок4")), "organizer is told who moved up"); }
+// weekly: once the game has started, next week's game opens
+await db.query(`update games set starts_at = now() - interval '10 minutes', created_at = now() - interval '2 days' where id = $1`, [wg.game_id]);
+await db.query(`select footy_tick()`);
+{ const nw = (await db.query(`select * from games where secret = $1 order by starts_at`, [wg.game_secret])).rows;
+  ok(nw.length === 2 && nw[1].weekly && nw[1].series === wg.game_id && new Date(nw[1].starts_at) - new Date(nw[0].starts_at) === 7 * 864e5, "weekly game reopens 7 days later");
+  const pl = (await db.query(`select count(*)::int n from game_players where game_id = $1`, [nw[1].id])).rows[0].n;
+  ok(pl === 1, "new week starts with just the organizer");
+  ok((await db.query(`select count(*)::int n from net.calls where method = 'POST' and body->>'chat_id' = '777' and body->>'text' like '🔁%'`)).rows[0].n === 1, "last week's linked players are invited");
+  await db.query(`select footy_tick()`);
+  ok((await db.query(`select count(*)::int n from games where secret = $1`, [wg.game_secret])).rows[0].n === 2, "no double roll");
+  await asAnon();
+  const st = (await db.query(`select game_id from my_status(array[$1]::uuid[])`, [wg.game_secret])).rows[0];
+  ok(st.game_id === nw[1].id, "organizer's link follows to the new week");
+  ok((await db.query(`select count(*)::int n from game_roster($1)`, [wg.game_secret])).rows[0].n === 1, "roster shows the new week");
+  ok((await db.query(`select cancel_game($1) ok`, [wg.game_secret])).rows[0].ok === true, "organizer cancels the series");
+  await asAdmin();
+  ok((await db.query(`select count(*)::int n from games where secret = $1 and weekly`, [wg.game_secret])).rows[0].n === 0, "cancel stops the weekly series"); }
+// reminder 3 h before
+await asAnon();
+const rg = (await db.query(`select * from create_game('Поле Р',null,null,null,null,$1,60,5,10,0,'any','','Асель','+7 705 000 00 01')`, [at(weekday, 22)])).rows[0];
+await asAdmin();
+await db.query(`update games set starts_at = now() + interval '2 hours', created_at = now() - interval '1 day' where id = $1`, [rg.game_id]);
+await db.query(`select footy_tick()`);
+ok((await db.query(`select count(*)::int n from net.calls where method = 'POST' and body->>'chat_id' = '4242' and body->>'text' like '⏰%'`)).rows[0].n === 1, "reminder sent 3 h before");
+await db.query(`select footy_tick()`);
+ok((await db.query(`select count(*)::int n from net.calls where method = 'POST' and body->>'text' like '⏰%'`)).rows[0].n === 1, "reminder sent once");
+await db.query(`select footy_tg_handle(4242, '/stop')`);
+ok((await db.query(`select count(*)::int n from tg_users where chat = 4242`)).rows[0].n === 0, "/stop unlinks");
+await db.exec(`update vault.decrypted_secrets set decrypted_secret = ''`);
+await asAnon();
+ok(!!(await db.query(`select join_game($1, 'Без бота', '+7 705 900 00 01') s`, [rg.game_id])).rows[0].s, "joining works with Telegram off");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

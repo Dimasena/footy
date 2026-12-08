@@ -47,6 +47,7 @@ window.POLE = window.POLE || {};
   P.span = (h, dur) => P.hh(h) + "–" + P.hh(h + dur);
   P.digits = s => String(s || "").replace(/\D/g, "");
   P.phone10 = s => P.digits(s).slice(-10);
+  P.code16 = () => Array.from({ length: 16 }, () => "0123456789abcdef"[Math.random() * 16 | 0]).join("");
   P.fmtPhone = s => { const d = P.phone10(s); return d.length === 10 ? `+7 ${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6,8)} ${d.slice(8)}` : String(s || ""); };
   P.tel = s => { const d = P.phone10(s); return d.length === 10 ? "+7" + d : P.digits(s); };
 

@@ -114,6 +114,11 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
 .err{color:#c2410c;font-size:14px;min-height:20px}
 .wa-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 10px;background:#25d366;color:#06301a;text-decoration:none;padding:0 14px;text-align:center}
 .wa-btn svg{width:20px;height:20px;flex:none}
+.tg-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 4px;background:#229ed9;color:#fff;text-decoration:none;padding:0 14px;text-align:center}
+.tgok{margin:10px 0 4px;color:var(--grass);font-weight:700;font-size:14px}
+.tghint{font-size:13px;color:var(--mute);margin:0 0 8px}
+.tgchan{display:inline-block;margin-top:12px;color:var(--lime);font-weight:700;font-size:14px}
+.roster li.w{color:var(--mute)}
 .ticket{background:var(--grass);color:#fff;border-radius:16px;padding:18px;position:relative;margin-top:10px}
 .ticket::before,.ticket::after{content:"";position:absolute;top:62%;width:22px;height:22px;border-radius:50%;background:var(--bg)}
 .ticket::before{left:-11px}.ticket::after{right:-11px}
@@ -279,6 +284,7 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
       <p data-t="gSub"></p>
       <div class="filters"><button type="button" class="newgame" id="newGame" data-t="gNew"></button>
         <div class="seg" id="gfmt" role="group"><button data-v="all" class="on" data-t="all"></button><button data-v="5">5×5</button><button data-v="7">7×7</button><button data-v="11">11×11</button></div></div>
+      <a class="tgchan" id="tgChan" target="_blank" rel="noopener" hidden data-t="tgChan"></a>
     </div>
     <div class="hero" id="heroMine" hidden>
       <h1 data-t="tabMine"></h1>
@@ -345,6 +351,7 @@ const T={
 en:{bothL:"Indoor + outdoor",noFmt:"Pitch size isn't listed for these venues yet: check by phone.",noKind:"No data on indoor/outdoor for these venues: check by phone.",geoDenied:"Location is blocked for this site (allow it in the browser or phone settings).",geoNA:"Couldn't get your location (no signal, or location services are off).",pickMap:"Mark me on the map →",pickAgain:"change",pickHint:"Tap the map where you are.",nearManual:"Sorted by distance from the point you marked.",geoWait:"Finding your location…",tabGames:"Games",gH1:"Games you can join",gSub:"Short of players or want to play alone? Join a game, or open your own and the city fills it.",gNew:"+ Open a game",
 noGames:"No open games yet. Open the first one: pick a pitch, a time and how many players you need.",gLoadErr:"Could not load games. Refresh the page.",
 lvl:{any:"Any level",easy:"Beginners",mid:"Intermediate",pro:"Strong"},perPl:"per player",free:"Free",join:"I'm in",joined:"You're in ✓",yourGame:"Your game",full:"Full",
+queue:"Join waitlist",inQueue:n=>`Waitlist #${n}`,waitN:n=>`${n} on waitlist`,qH:"Join the waitlist",qInfo:"The game is full. If someone drops out, you move into the squad automatically, in waitlist order.",qDone:n=>`You're #${n} on the waitlist`,qDoneP:"Turn on Telegram alerts and we'll tell you the moment a spot opens.",tgOn:"🔔 Alerts in Telegram",tgOnP:"Press Start in the bot. We'll send: who joined or left, a free spot, a cancellation, and a reminder 3 h before.",tgLinked:"Telegram alerts are on ✓",tgChan:"All new games in our Telegram channel →",rep:"Repeat",once:"Once",weekly:"Every week",weeklyP:"When this game starts, the same game opens for next week and last week's players get an invite.",waitList:"Waitlist",wk:"🔁 weekly",
 spots:(j,n)=>`${j} of ${n} players`,left:n=>`${n} left`,org:"Organizer",writeOrg:"Message organizer",
 jH:"Join the game",jDone:"You're in the game!",jDoneP:"Message the organizer so they know you're coming, and pay them as agreed.",leave:"Leave the game",left2:"You left the game.",
 cH:"Open a game",cInfo:"Book the pitch first (online on Footy or by phone with the venue). Footy only helps you find players.",place:"Pitch",placeP:"Start typing a pitch name",day:"Day",time:"Start",fmt:"Format",need:"Players in total (with you)",price:"Price per player, ₸",level:"Level",note:"Note for players",noteP:"e.g. bring a dark shirt, the pitch is booked",create:"Publish game",creating:"Publishing…",
@@ -371,6 +378,7 @@ dirT:n=>`${n} more pitches in Almaty`,dirSub:"Not on online booking yet: call or
 ru:{bothL:"Крытое и открытое",noFmt:"Для этих площадок формат поля пока неизвестен — уточните по телефону.",noKind:"Нет данных, крытое или открытое — уточните по телефону.",geoDenied:"Доступ к геолокации запрещён (разрешите его в настройках браузера или телефона).",geoNA:"Не удалось определить местоположение (нет сигнала или выключены службы геолокации).",pickMap:"Отметить себя на карте →",pickAgain:"изменить",pickHint:"Нажмите на карте, где вы находитесь.",nearManual:"Отсортировано по расстоянию от отмеченной точки.",geoWait:"Определяем местоположение…",tabGames:"Игры",gH1:"Игры, к которым можно присоединиться",gSub:"Не хватает игроков или хотите поиграть один? Присоединяйтесь к игре или создайте свою — город её заполнит.",gNew:"+ Создать игру",
 noGames:"Открытых игр пока нет. Создайте первую: выберите поле, время и сколько нужно игроков.",gLoadErr:"Не удалось загрузить игры. Обновите страницу.",
 lvl:{any:"Любой уровень",easy:"Новички",mid:"Средний",pro:"Сильные"},perPl:"с игрока",free:"Бесплатно",join:"Играю",joined:"Вы в игре ✓",yourGame:"Ваша игра",full:"Мест нет",
+queue:"В очередь",inQueue:n=>`В очереди #${n}`,waitN:n=>`в очереди: ${n}`,qH:"Встать в очередь",qInfo:"Мест нет. Если кто-то выйдет, вы автоматически попадёте в состав — по очереди.",qDone:n=>`Вы в очереди: #${n}`,qDoneP:"Включите уведомления в Telegram — сообщим, как только освободится место.",tgOn:"🔔 Уведомления в Telegram",tgOnP:"Нажмите Start в боте. Пришлём: кто записался или вышел, освободившееся место, отмену и напоминание за 3 часа.",tgLinked:"Уведомления в Telegram включены ✓",tgChan:"Все новые игры — в нашем Telegram-канале →",rep:"Повтор",once:"Один раз",weekly:"Каждую неделю",weeklyP:"Когда игра начнётся, такая же игра откроется на следующую неделю, а игроки получат приглашение.",waitList:"Лист ожидания",wk:"🔁 каждую неделю",
 spots:(j,n)=>`${j} из ${n} игроков`,left:n=>`осталось ${n}`,org:"Организатор",writeOrg:"Написать организатору",
 jH:"Присоединиться к игре",jDone:"Вы в игре!",jDoneP:"Напишите организатору, что придёте, и оплатите ему, как договоритесь.",leave:"Выйти из игры",left2:"Вы вышли из игры.",
 cH:"Создать игру",cInfo:"Сначала забронируйте поле — онлайн на Footy или по телефону у площадки. Footy помогает найти игроков.",place:"Поле",placeP:"Начните вводить название поля",day:"День",time:"Начало",fmt:"Формат",need:"Всего игроков (с вами)",price:"Цена с игрока, ₸",level:"Уровень",note:"Заметка для игроков",noteP:"например: тёмная форма, поле уже забронировано",create:"Опубликовать игру",creating:"Публикуем…",
@@ -397,6 +405,7 @@ dirT:n=>`Ещё ${n} ${ru(n,"поле","поля","полей")} Алматы`,d
 kz:{bothL:"Жабық және ашық",noFmt:"Бұл алаңдардың форматы әзірге белгісіз — телефон арқылы нақтылаңыз.",noKind:"Жабық па, ашық па — дерек жоқ, телефон арқылы нақтылаңыз.",geoDenied:"Геолокацияға рұқсат жоқ (браузер не телефон баптауларында рұқсат беріңіз).",geoNA:"Орналасқан жеріңіз анықталмады (сигнал жоқ немесе геолокация өшірулі).",pickMap:"Өзімді картада белгілеу →",pickAgain:"өзгерту",pickHint:"Картада қай жерде екеніңізді басыңыз.",nearManual:"Белгіленген нүктеден қашықтығы бойынша сұрыпталды.",geoWait:"Орналасқан жер анықталуда…",tabGames:"Ойындар",gH1:"Қосылуға болатын ойындар",gSub:"Ойыншы жетпей ме, әлде жалғыз ойнағыңыз келе ме? Ойынға қосылыңыз немесе өзіңіз ашыңыз — қала толтырады.",gNew:"+ Ойын ашу",
 noGames:"Әзірге ашық ойын жоқ. Біріншісін ашыңыз: алаңды, уақытты және қанша ойыншы керегін таңдаңыз.",gLoadErr:"Ойындар жүктелмеді. Бетті жаңартыңыз.",
 lvl:{any:"Кез келген деңгей",easy:"Жаңадан бастағандар",mid:"Орташа",pro:"Мықтылар"},perPl:"бір ойыншыға",free:"Тегін",join:"Ойнаймын",joined:"Сіз ойындасыз ✓",yourGame:"Сіздің ойын",full:"Орын жоқ",
+queue:"Кезекке",inQueue:n=>`Кезекте #${n}`,waitN:n=>`кезекте: ${n}`,qH:"Кезекке тұру",qInfo:"Орын жоқ. Біреу шықса, кезек бойынша құрамға автоматты түрде қосыласыз.",qDone:n=>`Сіз кезектесіз: #${n}`,qDoneP:"Telegram хабарламаларын қосыңыз — орын босаса, бірден хабарлаймыз.",tgOn:"🔔 Telegram хабарламалары",tgOnP:"Ботта Start басыңыз. Кім қосылды не шықты, бос орын, болдырмау және 3 сағат бұрын еске салу жібереміз.",tgLinked:"Telegram хабарламалары қосулы ✓",tgChan:"Барлық жаңа ойындар — Telegram-арнамызда →",rep:"Қайталау",once:"Бір рет",weekly:"Әр апта",weeklyP:"Ойын басталғанда, келесі аптаға дәл сондай ойын ашылады, ал ойыншылар шақыру алады.",waitList:"Күту тізімі",wk:"🔁 әр апта",
 spots:(j,n)=>`${n} ойыншыдан ${j}`,left:n=>`${n} орын қалды`,org:"Ұйымдастырушы",writeOrg:"Ұйымдастырушыға жазу",
 jH:"Ойынға қосылу",jDone:"Сіз ойындасыз!",jDoneP:"Келетініңізді ұйымдастырушыға жазыңыз және келіскендей төлеңіз.",leave:"Ойыннан шығу",left2:"Сіз ойыннан шықтыңыз.",
 cH:"Ойын ашу",cInfo:"Алдымен алаңды брондаңыз — Footy-де онлайн немесе алаңға қоңырау шалып. Footy ойыншы табуға көмектеседі.",place:"Алаң",placeP:"Алаң атауын жаза бастаңыз",day:"Күні",time:"Басталуы",fmt:"Формат",need:"Барлық ойыншы (сізбен бірге)",price:"Бір ойыншыға баға, ₸",level:"Деңгей",note:"Ойыншыларға ескертпе",noteP:"мысалы: қара форма, алаң брондалған",create:"Ойынды жариялау",creating:"Жариялануда…",
@@ -724,23 +733,37 @@ function buildPlaces(){
   PLACES=[...VEN.map(v=>({n:v.name,venue_id:v.id,d:v.district,la:v.lat,lo:v.lon})),...(window.POLE_DIR||[]).map(x=>({n:(x.n||t("unnamed"))+", "+x.a,d:x.d,la:x.la,lo:x.lo}))];
   $("placeList").innerHTML=PLACES.map(x=>`<option value="${esc(x.n)}"></option>`).join("");
 }
+let STAT={};
+const TGB=(window.POLE_CONFIG||{}).telegramBot||"",TGC=(window.POLE_CONFIG||{}).telegramChannel||"";
+const gKey=m=>m.gs||m.ps;
+async function loadStatus(){
+  if(!myG.length)return;
+  try{const st=await api.myStatus(myG.map(gKey));const m={};for(const r of st)m[r.key]=r;STAT=m;
+    let ch=false;for(const e of myG){const r=STAT[gKey(e)];if(e.gs&&r&&r.game_id&&r.game_id!==e.id){e.id=r.game_id;ch=true}}if(ch)saveG()}catch(e){}
+}
 async function loadGames(){
-  try{GAMES=await api.games(P.iso(DAYS[0],0),P.iso(DAYS[DAYS.length-1],24));gLoaded=true;gFailed=false}catch(e){gFailed=!gLoaded}
+  try{const [gs]=await Promise.all([api.games(P.iso(DAYS[0],0),P.iso(DAYS[DAYS.length-1],24)),loadStatus()]);GAMES=gs;gLoaded=true;gFailed=false}catch(e){gFailed=!gLoaded}
+}
+const stOf=g=>{const m=mineG(g);return m?STAT[gKey(m)]:null};
+function tgBlock(g){
+  if(!TGB)return"";const st=stOf(g);if(!st||!st.tg_code)return"";
+  if(st.tg)return`<div class="tgok">${esc(t("tgLinked"))}</div>`;
+  return`<a class="btn tg-btn" href="${esc("https://t.me/"+TGB+"?start="+st.tg_code)}" target="_blank" rel="noopener">${esc(t("tgOn"))}</a><p class="tghint">${esc(t("tgOnP"))}</p>`;
 }
 const gEnd=g=>ms(g.starts_at)+g.minutes*6e4;
 const mineG=g=>myG.find(x=>x.id===g.id);
 const fmtG=g=>g.format+"×"+g.format;
 const durTxt=m=>String(m/60).replace(".",L==="en"?".":",")+" "+t("h");
 function gameCard(g){
-  const lc=P.local(g.starts_at),me=mineG(g),j=+g.joined,left=g.slots-j,full=left<=0,v=g.venue_id&&VEN.find(x=>x.id===g.venue_id);
-  const btn=g.status!=="open"?`<span class="st">${esc(t("st").cancelled)}</span>`:me&&me.gs?`<button type="button" class="btn in" data-manage="${g.id}">${esc(t("yourGame"))}</button>`:me?`<button type="button" class="btn in" data-gleave="${g.id}">${esc(t("joined"))}</button>`:`<button type="button" class="btn go" data-join="${g.id}" ${full?"disabled":""}>${esc(full?t("full"):t("join"))}</button>`;
+  const lc=P.local(g.starts_at),me=mineG(g),st=stOf(g),j=+g.joined,wn=+g.waiting||0,left=g.slots-j,full=left<=0,v=g.venue_id&&VEN.find(x=>x.id===g.venue_id);
+  const btn=g.status!=="open"?`<span class="st">${esc(t("st").cancelled)}</span>`:me&&me.gs?`<button type="button" class="btn in" data-manage="${g.id}">${esc(t("yourGame"))}</button>`:me?`<button type="button" class="btn in" data-gleave="${g.id}">${esc(st&&st.waiting?t("inQueue")(st.pos):t("joined"))}</button>`:`<button type="button" class="btn go" data-join="${g.id}" ${full&&wn>=10?"disabled":""}>${esc(full?(wn>=10?t("full"):t("queue")):t("join"))}</button>`;
   const names=(g.names||[]).slice(0,8).map(esc).join(", ")+((g.names||[]).length>8?"…":"");
   return `<article class="game${hlGame===g.id?" hl":""}" id="game-${g.id}"><div class="gtime"><b>${P.hh(lc.h)}</b><span>${esc(durTxt(g.minutes))}</span></div>
-  <div><h3>${esc(g.place)}</h3><div class="meta">${ME&&g.lat!=null?`<span class="dist">${esc(kmTxt(km(+g.lat,+g.lon)))}</span>`:""}${g.district?`<span>${esc(P.distWord[L](distName(g.district)))}</span>`:""}<span>${fmtG(g)}</span><span class="lvl">${esc(t("lvl")[g.level]||g.level)}</span>${v?`<span>Footy ✓</span>`:""}</div>
+  <div><h3>${esc(g.place)}</h3><div class="meta">${ME&&g.lat!=null?`<span class="dist">${esc(kmTxt(km(+g.lat,+g.lon)))}</span>`:""}${g.district?`<span>${esc(P.distWord[L](distName(g.district)))}</span>`:""}<span>${fmtG(g)}</span><span class="lvl">${esc(t("lvl")[g.level]||g.level)}</span>${g.weekly?`<span>${esc(t("wk"))}</span>`:""}${v?`<span>Footy ✓</span>`:""}</div>
   <div class="gbar"><i style="width:${Math.min(100,Math.round(j/g.slots*100))}%"></i></div>
-  <div class="gcount"><b>${esc(t("spots")(j,g.slots))}</b>${!full?" · "+esc(t("left")(left)):""}${names?" · "+names:""}</div>
+  <div class="gcount"><b>${esc(t("spots")(j,g.slots))}</b>${!full?" · "+esc(t("left")(left)):""}${wn?" · "+esc(t("waitN")(wn)):""}${names?" · "+names:""}</div>
   ${g.note?`<p class="gnote">${esc(g.note)}</p>`:""}
-  <div class="contact">${g.org_wa?`<a class="cbtn wa" href="${esc(waLink(g.org_wa,t("gShare")(g.place,P.dLong(new Date(lc.day),L),P.span(lc.h,g.minutes/60),fmtG(g),g.price?tg(g.price)+" "+t("perPl"):t("free"),gameUrl(g.id))))}" target="_blank" rel="noopener">${IC.wa}${esc(t("org"))}: ${esc(g.org_name)}</a>`:""}${g.lat!=null?`<a class="cbtn" href="${esc(routeUrl(+g.lat,+g.lon))}" target="_blank" rel="noopener">${IC.map}${esc(t("route"))}</a>`:""}</div></div>
+  <div class="contact">${g.org_wa?`<a class="cbtn wa" href="${esc(waLink(g.org_wa,t("gShare")(g.place,P.dLong(new Date(lc.day),L),P.span(lc.h,g.minutes/60),fmtG(g),g.price?tg(g.price)+" "+t("perPl"):t("free"),gameUrl(g.series||g.id))))}" target="_blank" rel="noopener">${IC.wa}${esc(t("org"))}: ${esc(g.org_name)}</a>`:""}${g.lat!=null?`<a class="cbtn" href="${esc(routeUrl(+g.lat,+g.lon))}" target="_blank" rel="noopener">${IC.map}${esc(t("route"))}</a>`:""}</div></div>
   <div class="gside"><b class="gprice">${g.price?tg(g.price):esc(t("free"))}</b><small>${g.price?esc(t("perPl")):""}</small>${btn}</div></article>`;
 }
 function renderGames(){
@@ -749,7 +772,7 @@ function renderGames(){
   for(const el of document.querySelectorAll(".gameCount")){el.textContent=cnt;el.hidden=!cnt}
   if(!gLoaded){box.innerHTML=`<div class="loading">${esc(gFailed?t("gLoadErr"):t("loading"))}</div>`;return}
   const okF=g=>S.gfmt==="all"||(S.gfmt==="5"?g.format<=6:S.gfmt==="7"?g.format>=7&&g.format<=9:g.format>=10);
-  const list=GAMES.filter(g=>g.status==="open"&&gEnd(g)>Date.now()&&okF(g));
+  const list=GAMES.filter(g=>g.status==="open"&&gEnd(g)>Date.now()&&(ms(g.starts_at)>Date.now()||mineG(g))&&okF(g));
   if(!list.length){box.innerHTML=`<div class="empty">${esc(t("noGames"))}</div>`;return}
   let html="",last="";
   for(const g of list){const lc=P.local(g.starts_at),dk=String(lc.day);if(dk!==last){last=dk;const d=new Date(lc.day),i=DAYS.findIndex(x=>+x===+d);html+=`<h2 class="gday">${esc(i===0?t("today"):i===1?t("tomorrow"):"")}${i<2?", ":""}${P.dLong(d,L)}</h2>`}html+=gameCard(g)}
@@ -761,15 +784,17 @@ function renderMyGames(){
 }
 const gameUrl=id=>location.href.split("#")[0]+"#game="+id;
 async function openGameLink(id){
-  tab("games");hlGame=id;await loadGames();renderGames();
-  const el=$("game-"+id);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
-  const g=GAMES.find(x=>x.id===id);if(g&&g.status==="open"&&!mineG(g)&&+g.joined<g.slots)openJoin(g);
+  tab("games");await loadGames();
+  const g=GAMES.find(x=>x.id===id&&gEnd(x)>Date.now())||GAMES.find(x=>x.series===id&&x.status==="open"&&gEnd(x)>Date.now())||GAMES.find(x=>x.id===id);
+  hlGame=g?g.id:id;renderGames();
+  const el=$("game-"+hlGame);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
+  if(g&&g.status==="open"&&!mineG(g)&&(+g.joined<g.slots||(+g.waiting||0)<10))openJoin(g);
 }
 function gErr(code){return t("err2")[code]||t("err")[code]||t("err").error}
 function openJoin(g){G={kind:"join",g,name:lastName,phone:lastPhone,err:"",busy:false,done:false};drawG();sheet.classList.add("open")}
 function openCreate(o={}){
   const di=o.di??S.day,nh=di===0?Math.ceil(P.nowHour()*2)/2+.5:19;
-  G={kind:"create",place:o.place||"",venue_id:o.venue_id||null,lat:o.lat??null,lon:o.lon??null,district:o.district||null,di,h:o.h??Math.min(23,Math.max(nh,di===0?nh:19)),dur:o.dur||1.5,format:o.format||5,slots:(o.format||5)*2,price:o.price??2000,level:"any",note:"",name:lastName,phone:lastPhone,err:"",busy:false};
+  G={kind:"create",place:o.place||"",venue_id:o.venue_id||null,lat:o.lat??null,lon:o.lon??null,district:o.district||null,di,h:o.h??Math.min(23,Math.max(nh,di===0?nh:19)),dur:o.dur||1.5,format:o.format||5,slots:(o.format||5)*2,price:o.price??2000,level:"any",weekly:false,note:"",name:lastName,phone:lastPhone,err:"",busy:false};
   drawG();sheet.classList.add("open");
 }
 async function openManage(g){const me=mineG(g);G={kind:"manage",g,roster:null,sure:false,err:""};drawG();sheet.classList.add("open");try{G.roster=await api.roster(me.gs)}catch(e){G.roster=[]}if(G&&G.kind==="manage")drawG()}
@@ -778,24 +803,26 @@ function keepGF(){if(!G)return;for(const k of["name","phone","place","note"]){co
 function drawG(){
   if(!G)return;const g=G.g;
   if(G.kind==="join"){const lc=P.local(g.starts_at);
-    if(G.done){panel.innerHTML=`<h3 id="sheetTitle">${esc(t("jDone"))}</h3><div class="note" style="margin-top:4px">${esc(t("jDoneP"))}</div>
+    if(G.done){const st=stOf(g),w=st&&st.waiting;panel.innerHTML=`<h3 id="sheetTitle">${esc(w?t("qDone")(st.pos):t("jDone"))}</h3><div class="note" style="margin-top:4px">${esc(w?(TGB?t("qDoneP"):t("qInfo")):t("jDoneP"))}</div>
       <div class="ticket"><h3>${esc(g.place)}</h3><div>${P.dLong(new Date(lc.day),L)}, ${P.span(lc.h,g.minutes/60)}</div><small>${fmtG(g)} · ${g.price?tg(g.price)+" "+esc(t("perPl")):esc(t("free"))}</small></div>
       ${g.org_wa?`<a class="btn wa-btn" href="${esc(waLink(g.org_wa,(L==="en"?"Hi! I joined your game on Footy: ":L==="kz"?"Сәлем! Footy-дегі ойыныңызға қосылдым: ":"Привет! Я присоединился к вашей игре на Footy: ")+g.place+", "+P.dLong(new Date(lc.day),L)+" "+P.hh(lc.h)+". "+G.name))}" target="_blank" rel="noopener">${IC.wa}${esc(t("writeOrg"))}</a>`:""}
+      ${tgBlock(g)}
       <div class="actions"><button type="button" class="btn go" data-gclose>${esc(t("ok"))}</button></div>`;return}
-    panel.innerHTML=`<h3 id="sheetTitle">${esc(t("jH"))}</h3><div style="color:var(--mute);font-size:14px">${esc(g.place)}</div>
+    const qf=+g.joined>=g.slots;
+    panel.innerHTML=`<h3 id="sheetTitle">${esc(qf?t("qH"):t("jH"))}</h3><div style="color:var(--mute);font-size:14px">${esc(g.place)}</div>${qf?`<div class="note" style="margin-top:10px">${esc(t("qInfo"))}</div>`:""}
     <div class="row" style="margin-top:12px"><span>${esc(t("date"))}</span><span>${P.dLong(new Date(lc.day),L)}, ${P.span(lc.h,g.minutes/60)}</span></div>
     <div class="row"><span>${esc(t("fmt"))}</span><span>${fmtG(g)} · ${esc(t("lvl")[g.level])}</span></div>
-    <div class="row"><span>${esc(t("roster"))}</span><span>${esc(t("spots")(+g.joined,g.slots))}</span></div>
+    <div class="row"><span>${esc(t("roster"))}</span><span>${esc(t("spots")(+g.joined,g.slots))}${+g.waiting?" · "+esc(t("waitN")(+g.waiting)):""}</span></div>
     <div class="field"><label for="g_name">${esc(t("name"))}</label><input id="g_name" type="text" value="${esc(G.name)}" autocomplete="name"></div>
     <div class="field"><label for="g_phone">${esc(t("phone"))}</label><input id="g_phone" type="tel" value="${esc(G.phone)}" placeholder="+7 700 000 00 00" autocomplete="tel"></div>
     <div class="total"><span>${esc(t("perPl"))}</span><b>${g.price?tg(g.price):esc(t("free"))}</b></div>
     <div class="err">${G.err?esc(gErr(G.err)):""}</div>
-    <div class="actions"><button type="button" class="btn ghost" data-gclose>${esc(t("back"))}</button><button type="button" class="btn go" data-gjoin ${G.busy?"disabled":""}>${esc(t("join"))}</button></div>`;return}
+    <div class="actions"><button type="button" class="btn ghost" data-gclose>${esc(t("back"))}</button><button type="button" class="btn go" data-gjoin ${G.busy?"disabled":""}>${esc(qf?t("queue"):t("join"))}</button></div>`;return}
   if(G.kind==="create"){
     if(G.done){const u=gameUrl(G.done.id),lc=P.local(G.done.starts_at),txt=t("gShare")(G.done.place,P.dLong(new Date(lc.day),L),P.span(lc.h,G.done.minutes/60),G.done.format+"×"+G.done.format,G.done.price?tg(G.done.price)+" "+t("perPl"):t("free"),u);
       panel.innerHTML=`<h3 id="sheetTitle">${esc(t("cDone"))}</h3><div class="note" style="margin-top:4px">${esc(t("cDoneP"))}</div>
-      <div class="ticket"><h3>${esc(G.done.place)}</h3><div>${P.dLong(new Date(lc.day),L)}, ${P.span(lc.h,G.done.minutes/60)}</div><small>${G.done.format}×${G.done.format} · ${esc(t("spots")(1,G.done.slots))}</small></div>
-      <a class="btn wa-btn" href="${esc("https://wa.me/?text="+encodeURIComponent(txt))}" target="_blank" rel="noopener">${IC.wa}${esc(t("shareWa"))}</a>
+      <div class="ticket"><h3>${esc(G.done.place)}</h3><div>${P.dLong(new Date(lc.day),L)}, ${P.span(lc.h,G.done.minutes/60)}</div><small>${G.done.format}×${G.done.format} · ${esc(t("spots")(1,G.done.slots))}${G.done.weekly?" · "+esc(t("wk")):""}</small></div>
+      <a class="btn wa-btn" href="${esc("https://wa.me/?text="+encodeURIComponent(txt))}" target="_blank" rel="noopener">${IC.wa}${esc(t("shareWa"))}</a>${tgBlock({id:G.done.id})}
       <div class="actions"><button type="button" class="btn ghost" data-gcopy="${esc(txt)}">${esc(t("copyLink"))}</button><button type="button" class="btn go" data-gclose>${esc(t("ok"))}</button></div><div class="err"></div>`;return}
     const times=[];for(let h=6;h<24;h+=.5)times.push(h);
     panel.innerHTML=`<h3 id="sheetTitle">${esc(t("cH"))}</h3><div class="note" style="margin-top:4px">${esc(t("cInfo"))}</div>
@@ -807,6 +834,7 @@ function drawG(){
     <div class="field"><label>${esc(t("need"))}</label><div class="step"><button type="button" data-gsl="-1" aria-label="−">−</button><output>${G.slots}</output><button type="button" data-gsl="1" aria-label="+">+</button></div></div>
     <div class="field"><label for="g_price">${esc(t("price"))}</label><input id="g_price" type="number" min="0" step="100" inputmode="numeric" value="${G.price}"></div>
     <div class="field"><label>${esc(t("level"))}</label><div class="chips">${["any","easy","mid","pro"].map(x=>`<button type="button" data-glv="${x}" class="${G.level===x?"on":""}">${esc(t("lvl")[x])}</button>`).join("")}</div></div>
+    <div class="field"><label>${esc(t("rep"))}</label><div class="chips"><button type="button" data-gwk="0" class="${!G.weekly?"on":""}">${esc(t("once"))}</button><button type="button" data-gwk="1" class="${G.weekly?"on":""}">${esc(t("weekly"))}</button></div>${G.weekly?`<p class="tghint" style="margin-top:6px">${esc(t("weeklyP"))}</p>`:""}</div>
     <div class="field"><label for="g_note">${esc(t("note"))}</label><textarea id="g_note" maxlength="300" placeholder="${esc(t("noteP"))}">${esc(G.note)}</textarea></div>
     <div class="field"><label for="g_name">${esc(t("name"))}</label><input id="g_name" type="text" value="${esc(G.name)}" autocomplete="name"></div>
     <div class="field"><label for="g_phone">${esc(t("phone"))}</label><input id="g_phone" type="tel" value="${esc(G.phone)}" placeholder="+7 700 000 00 00" autocomplete="tel"></div>
@@ -815,8 +843,10 @@ function drawG(){
   if(G.kind==="manage"){const lc=P.local(g.starts_at);
     panel.innerHTML=`<h3 id="sheetTitle">${esc(t("manage"))}</h3><div style="color:var(--mute);font-size:14px">${esc(g.place)} · ${P.dLong(new Date(lc.day),L)}, ${P.span(lc.h,g.minutes/60)}</div>
     <h4 style="margin:16px 0 0">${esc(t("roster"))} · ${esc(t("spots")(+g.joined,g.slots))}</h4>
-    <ul class="roster">${G.roster?G.roster.map(x=>`<li><span>${esc(x.name)}</span><a href="tel:${esc(P.tel(x.phone))}">${esc(P.fmtPhone(x.phone))}</a></li>`).join(""):`<li>${esc(t("loading"))}</li>`}</ul>
-    <div class="actions"><button type="button" class="btn ghost" data-gcopy="${esc(gameUrl(g.id))}">${esc(t("copyLink"))}</button></div>
+    <ul class="roster">${G.roster?G.roster.filter(x=>!x.waiting).map(x=>`<li><span>${esc(x.name)}</span><a href="tel:${esc(P.tel(x.phone))}">${esc(P.fmtPhone(x.phone))}</a></li>`).join(""):`<li>${esc(t("loading"))}</li>`}</ul>
+    ${G.roster&&G.roster.some(x=>x.waiting)?`<h4 style="margin:12px 0 0">${esc(t("waitList"))}</h4><ul class="roster">${G.roster.filter(x=>x.waiting).map((x,i)=>`<li class="w"><span>${i+1}. ${esc(x.name)}</span><a href="tel:${esc(P.tel(x.phone))}">${esc(P.fmtPhone(x.phone))}</a></li>`).join("")}</ul>`:""}
+    ${tgBlock(g)}
+    <div class="actions"><button type="button" class="btn ghost" data-gcopy="${esc(gameUrl(g.series||g.id))}">${esc(t("copyLink"))}</button></div>
     <div class="actions">${g.status==="open"&&ms(g.starts_at)>Date.now()?`<button type="button" class="btn ghost" style="color:#c2410c" data-gcancel>${esc(G.sure?t("sure"):t("cancelG"))}</button>`:""}<button type="button" class="btn go" data-gclose>${esc(t("ok"))}</button></div><div class="err">${G.err?esc(G.err):""}</div>`}
 }
 async function gClick(b){
@@ -828,12 +858,13 @@ async function gClick(b){
     if(d.gfm){G.format=+d.gfm;G.slots=G.format*2;return drawG()}
     if(d.gsl){G.slots=Math.max(2,Math.min(30,G.slots+ +d.gsl));return drawG()}
     if(d.glv){G.level=d.glv;return drawG()}
+    if(d.gwk){G.weekly=d.gwk==="1";return drawG()}
     if("gcreate" in d){
       if(!G.name.trim()||P.digits(G.phone).length<10){G.err="bad_contact";return drawG()}
       if(G.place.trim().length<2){G.err="bad_place";return drawG()}
       const pl=PLACES.find(x=>x.n===G.place.trim());if(pl&&!G.venue_id){G.lat=pl.la;G.lon=pl.lo;G.district=pl.d;G.venue_id=pl.venue_id||null}
       G.busy=true;G.err="";drawG();const cur=G;
-      const o={place:cur.place.trim(),district:cur.district,lat:cur.lat,lon:cur.lon,venue_id:cur.venue_id,starts_at:P.iso(DAYS[cur.di],cur.h),minutes:cur.dur*60,format:cur.format,slots:cur.slots,price:cur.price,level:cur.level,note:cur.note.trim(),name:cur.name.trim(),phone:cur.phone.trim()};
+      const o={place:cur.place.trim(),district:cur.district,lat:cur.lat,lon:cur.lon,venue_id:cur.venue_id,starts_at:P.iso(DAYS[cur.di],cur.h),minutes:cur.dur*60,format:cur.format,slots:cur.slots,price:cur.price,level:cur.level,weekly:cur.weekly,note:cur.note.trim(),name:cur.name.trim(),phone:cur.phone.trim()};
       try{const r=await api.createGame(o);lastName=o.name;lastPhone=o.phone;try{localStorage.setItem("pole-contact",JSON.stringify({name:lastName,phone:lastPhone}))}catch(e){}
         myG.push({id:r.game_id,ps:r.player_secret,gs:r.game_secret});saveG();cur.done={id:r.game_id,...o};await loadGames();renderGames();renderMyGames()}
       catch(e){cur.err=e.code||"error"}
@@ -843,7 +874,7 @@ async function gClick(b){
     if(!G.name.trim()||P.digits(G.phone).length<10){G.err="bad_contact";return drawG()}
     G.busy=true;G.err="";drawG();const cur=G;
     try{const sec=await api.joinGame(cur.g.id,cur.name.trim(),cur.phone.trim());lastName=cur.name.trim();lastPhone=cur.phone.trim();try{localStorage.setItem("pole-contact",JSON.stringify({name:lastName,phone:lastPhone}))}catch(e){}
-      myG.push({id:cur.g.id,ps:sec});saveG();cur.done=true;await loadGames();renderGames();renderMyGames()}
+      myG.push({id:cur.g.id,ps:sec});saveG();await loadGames();cur.g=GAMES.find(x=>x.id===cur.g.id)||cur.g;cur.done=true;renderGames();renderMyGames()}
     catch(e){cur.err=e.code||"error";if(["full","game_not_found"].includes(cur.err)){await loadGames();renderGames()}}
     cur.busy=false;if(G===cur)drawG();return}
   if(G.kind==="manage"&&"gcancel" in d){
@@ -862,6 +893,7 @@ document.addEventListener("click",async e=>{
   const mk=e.target.closest("[data-mk]");if(mk){const pl=PLACES.find(x=>x.n===mk.dataset.mk);openCreate({place:mk.dataset.mk,lat:pl&&pl.la,lon:pl&&pl.lo,district:pl&&pl.d});return}
 });
 $("newGame").addEventListener("click",()=>openCreate());
+if(TGC){const a=$("tgChan");a.href="https://t.me/"+TGC.replace(/^@/,"");a.hidden=false}
 $("gfmt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.gfmt=b.dataset.v;for(const c of e.currentTarget.children)c.classList.toggle("on",c===b);renderGames()});
 
 // ---------- events ----------
