@@ -21,11 +21,14 @@
     }
   }, true);
 
-  // Android back button: close an open sheet first, then go back, then leave the app
-  if (Pl.App) Pl.App.addListener("backButton", ({ canGoBack }) => {
-    const open = document.querySelector(".sheet.open");
-    if (open) { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); return; }
-    if (canGoBack) history.back(); else Pl.App.exitApp();
+  // Android back button: close an open sheet, then owner page -> players page, then other tab -> first tab, then leave.
+  // (WebView's own history is not reliable here: after opening admin.html it still reports canGoBack = false.)
+  if (Pl.App) Pl.App.addListener("backButton", () => {
+    if (document.querySelector(".sheet.open")) { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); return; }
+    if (/admin\.html$/.test(location.pathname)) { location.href = "index.html"; return; }
+    const h = location.hash.slice(1);
+    if (h && h !== "find") { location.hash = "find"; return; }
+    Pl.App.exitApp();
   });
 
   if (Pl.StatusBar) {

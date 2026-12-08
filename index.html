@@ -49,6 +49,7 @@ nav .links>button.on{background:#fff;color:var(--grass)}
 .seg{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px}
 .seg button{background:none;border:0;color:#fff;border-radius:999px;padding:8px 14px;min-height:36px}
 .seg button.on{background:#fff;color:var(--grass);font-weight:600}
+.filters select{transform:translateZ(0)}/* own layer: Android WebView 133 otherwise paints this row with other page content */
 .filters select,.filters input{font-size:16px;min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.22);color:#fff;padding:0 16px}
 .filters select option{color:#000}
 .filters input::placeholder{color:#cfe8d8}
@@ -272,7 +273,7 @@ footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:s
     <div class="list" id="mineList"></div>
     <form class="find" id="findForm">
       <h3 data-t="findH"></h3>
-      <div><label for="fCode" data-t="code"></label><input id="fCode" type="text" placeholder="PL-123456" autocomplete="off"></div>
+      <div><label for="fCode" data-t="code"></label><input id="fCode" type="text" placeholder="FT-123456" autocomplete="off"></div>
       <div><label for="fPhone" data-t="phone"></label><input id="fPhone" type="tel" placeholder="+7 700 000 00 00" autocomplete="tel"></div>
       <button class="btn go" type="submit" data-t="findBtn"></button>
       <div class="err" id="findErr"></div>
@@ -429,7 +430,7 @@ function renderDir(){
   const show=dirAll?list:list.slice(0,12);
   const cut=dirFiltered()?show.findIndex(x=>!dirKnown(x)):-1;
   $("dgrid").innerHTML=show.map((x,k)=>(k===cut?`<p class="dunk">${esc(t(S.fmt!=="all"?"noFmt":"noKind"))}</p>`:"")+`<div class="dcard"><h3>${esc(x.n||t("unnamed"))}${inTag(x)?` <span class="lvl">${esc(inTag(x))}</span>`:""}</h3>
-    <div class="meta">${ME&&x.la!=null?`<span class="dist">${esc(kmTxt(km(x.la,x.lo)))}</span>`:""}<span>${esc(x.a)}</span>${x.d?`<span>${esc(P.distWord[L](distName(x.d)))}</span>`:""}${x.r?`<span>★ ${esc(x.r)} · ${esc(t("ratings")(x.c))}</span>`:""}</div>
+    <div class="meta">${ME&&x.la!=null?`<span class="dist">${esc(kmTxt(km(x.la,x.lo)))}</span>`:""}<span>${esc(x.a)}</span>${x.d?`<span>${esc(P.distWord[L](distName(x.d)))}</span>`:""}${x.r?`<span>★ ${esc(x.r)}${x.c?" · "+esc(t("ratings")(x.c)):""}</span>`:""}</div>
     ${contactBtns(x.ph,x.wa,dirUrl(x))}</div>`).join("");
   $("dirMore").hidden=show.length>=list.length;
   $("dirMore").textContent=t("dirMore")(list.length-show.length);
@@ -483,7 +484,7 @@ function ownPop(v){
   <div class="contact">${first&&f?`<button type="button" class="cbtn go" data-go="${first.id}">${esc(t("pick"))}</button>`:""}<a class="cbtn" href="${esc(routeUrl(v.lat,v.lon))}" target="_blank" rel="noopener">${IC.map}${esc(t("route"))}</a>${v.whatsapp?`<a class="cbtn wa" href="${esc(waLink(v.whatsapp))}" target="_blank" rel="noopener">${IC.wa}WhatsApp</a>`:""}</div></div>`;
 }
 function dirPop(x){
-  return `<div class="pop"><b>${esc(x.n||t("unnamed"))}</b><div class="m">${esc(x.a)}${x.r?`<br>★ ${esc(x.r)} · ${esc(t("ratings")(x.c))}`:""}${ME?" · "+esc(kmTxt(km(x.la,x.lo))):""}</div>
+  return `<div class="pop"><b>${esc(x.n||t("unnamed"))}</b><div class="m">${esc(x.a)}${x.r?`<br>★ ${esc(x.r)}${x.c?" · "+esc(t("ratings")(x.c)):""}`:""}${ME?" · "+esc(kmTxt(km(x.la,x.lo))):""}</div>
   <div class="contact">${x.ph?`<a class="cbtn" href="tel:+${esc(x.ph)}">${IC.call}${esc(t("call"))}</a>`:""}${x.wa?`<a class="cbtn wa" href="${esc(waLink(x.wa))}" target="_blank" rel="noopener">${IC.wa}WhatsApp</a>`:""}<a class="cbtn" href="${esc(routeUrl(x.la,x.lo))}" target="_blank" rel="noopener">${IC.map}${esc(t("route"))}</a></div></div>`;
 }
 async function renderMap(){

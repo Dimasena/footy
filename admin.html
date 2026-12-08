@@ -34,10 +34,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .brand .dom{color:var(--lime)}
 .brand small{font-family:Inter,sans-serif;font-size:14px;font-weight:500;color:#cfe8d8;letter-spacing:0}
 .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.top select{font-size:16px;min-height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.22);color:#fff;padding:0 14px;max-width:220px}
+.top select{transform:translateZ(0);font-size:16px;min-height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.22);color:#fff;padding:0 14px;max-width:220px}
 .top select option{color:#000}
 .lang{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px}
 .lang button{background:none;border:0;color:#fff;border-radius:999px;padding:0 11px;min-height:34px;font-weight:600;font-size:14px}
+#lang1 button{color:var(--ink)}
 .lang button.on{background:var(--lime);color:var(--limeInk)}
 .out{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;min-height:40px;padding:0 14px}
 .tabs{display:flex;gap:4px;overflow-x:auto}
@@ -208,7 +209,7 @@ label.l{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
 <body>
 <section class="login" id="loginView" hidden>
   <form class="lcard" id="loginForm">
-    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="28" height="20" rx="3" fill="#c6f24e"/><path d="M16 6v20M2 12h4v8H2M30 12h-4v8h4" stroke="#14532d" stroke-width="2" fill="none"/><circle cx="16" cy="16" r="4" stroke="#14532d" stroke-width="2" fill="none"/></svg><span>pole<span class="dom" style="color:var(--accent)">.kz</span></span></div>
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="28" height="20" rx="3" fill="#c6f24e"/><path d="M16 6v20M2 12h4v8H2M30 12h-4v8h4" stroke="#14532d" stroke-width="2" fill="none"/><circle cx="16" cy="16" r="4" stroke="#14532d" stroke-width="2" fill="none"/></svg><span>footy<span class="dom" style="color:var(--accent)">.kz</span></span></div>
     <h1 id="lTitle"></h1>
     <p data-t="lSub"></p>
     <div class="hint" id="demoHint" hidden></div>
