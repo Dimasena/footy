@@ -141,7 +141,7 @@
     async cancel(code, phone) { const { data, error } = await sb.rpc("cancel_booking", { p_code: code, p_phone: phone }); if (error) rpcErr(error); return !!data; },
     async session() { const { data } = await sb.auth.getSession(); return data.session ? { email: data.session.user.email } : null; },
     async signIn(email, pw) { const { data, error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) fail("bad_login"); return { email: data.user.email }; },
-    async signUp(email, pw) { const { error } = await sb.auth.signUp({ email, password: pw }); if (error) fail(error.message); return true; },
+    async signUp(email, pw) { const { error } = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: location.href.split("#")[0].split("?")[0] } }); if (error) fail(error.message); return true; },
     async signOut() { await sb.auth.signOut(); },
     async myVenues() {
       const { data, error } = await sb.from("venue_members").select("venues(id,name,district,address,amenities,rating,phone,whatsapp,map_url,lat,lon,pitches(*))");
