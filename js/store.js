@@ -5,9 +5,24 @@
 // so a booking made on the customer site shows up in the admin.
 (() => {
   const P = window.POLE, C = window.POLE_CONFIG || {};
-  const live = !!(C.supabaseUrl && C.supabaseAnonKey && window.supabase);
+  // Demo can also be opened on top of the real database ("?demo" or the demo buttons): fictional venues,
+  // bookings kept only in this browser, so players and owners can try online booking and the owner dashboard.
+  let forced = false;
+  try { if (/[?&]demo\b/.test(location.search)) sessionStorage.setItem("footy-demo", "1"); forced = sessionStorage.getItem("footy-demo") === "1"; } catch (e) {}
+  const hasDb = !!(C.supabaseUrl && C.supabaseAnonKey && window.supabase);
+  const live = hasDb && !forced;
   const sb = live ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
   P.live = live;
+  P.canDemo = hasDb && !forced;   // a real database is connected, so demo is opt-in
+  P.demoOn = forced;              // demo was opted into (can be left)
+  P.setDemo = on => {
+    try {
+      if (on) { sessionStorage.setItem("footy-demo", "1"); sessionStorage.setItem("pole-demo-user", "demo@footy.kz"); }
+      else { sessionStorage.removeItem("footy-demo"); sessionStorage.removeItem("pole-demo-user"); }
+    } catch (e) {}
+    if (location.search) location.replace(location.pathname + location.hash);   // drop ?demo
+    else location.reload();
+  };
   P.payments = live ? (C.payments || ["venue"]) : ["kaspi", "card", "venue"];
 
   const fail = (code) => { const e = new Error(code); e.code = code; throw e; };

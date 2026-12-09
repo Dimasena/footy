@@ -225,6 +225,7 @@ html.native .lang button.on::before{content:"";width:16px;height:16px;background
     <div class="err" id="lErr"></div>
     <button class="btn dark" type="submit" id="lBtn"></button>
     <button class="link" type="button" id="lSwitch"></button>
+    <button class="link" type="button" id="tryDemo" data-t="tryDemo" hidden></button>
     <div class="lang" id="lang1" style="background:var(--card);width:max-content;margin-top:6px"></div>
     <p style="margin-top:14px"><a href="index.html" class="link" data-t="toSite" style="text-decoration:none"></a></p>
   </form>
@@ -250,7 +251,7 @@ html.native .lang button.on::before{content:"";width:16px;height:16px;background
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div id="appView" hidden>
-  <div class="demo" id="demo" hidden><div class="wrap"><span class="dl" data-t="demo"></span><span class="ds" data-t="demoS"></span><button type="button" id="resetDemo" data-t="reset"></button></div></div>
+  <div class="demo" id="demo" hidden><div class="wrap"><span class="dl" data-t="demo"></span><span class="ds" data-t="demoS"></span><span><button type="button" id="resetDemo" data-t="reset"></button> <button type="button" id="exitDemo" data-t="exitDemo" hidden></button></span></div></div>
   <header class="top">
     <div class="wrap">
       <div class="bar1">
@@ -328,7 +329,7 @@ appsH:"Venues",approve:"Approve",hide:"Hide",vst:{live:"Live",pending:"Under rev
 contacts:"Venue contacts",addPitch:"+ Add a pitch",addPitchP:"Copies prices and hours from your first pitch; change them above.",
 repeat:"Repeat every week",rep0:"No",repN:n=>`${n} weeks`,repDone:(a,b)=>`Created ${a}. Skipped because taken: ${b}.`,newBk:(n,tm)=>`New booking from the site: ${n}, ${tm}`,entering:"Signing in…",
 oerr:{bad_contact:"Add a venue name and a phone with at least 10 digits.",too_many:"Too many venues on one account. Contact the Footy team.",bad_input:"Check the hours and number of pitches."},owner:"for owners",signIn:"Sign in",signUp:"Create account",lTitleIn:"Owner sign in",lTitleUp:"New owner account",lSub:"Manage your pitches, bookings and prices.",email:"Email",password:"Password",toUp:"New owner? Create an account",toIn:"Have an account? Sign in",demoHint:"Demo login: demo@footy.kz / footy2026",bad_login:"Wrong email or password.",demo_signup:"Sign-up works once the real database is connected. Use the demo login.",signedUp:"Account created. Open the link in the email we sent, then sign in and add your venue.",noVenue:"",signOut:"Sign out",toSite:"← Customer site",
-demoS:"Demo mode",demo:"Demo mode: sample data, saved only in this browser. Bookings made on the customer site appear here.",reset:"Reset demo data",
+tryDemo:"Try the demo dashboard: calendar, bookings and stats →",exitDemo:"Exit demo",demoS:"Demo mode",demo:"Demo mode: sample data, saved only in this browser. Bookings made on the customer site appear here.",reset:"Reset demo data",
 tabs:{sched:"Schedule",list:"Bookings",prices:"Venue",stats:"Stats",apps:"Venues"},
 today:"Today",kBooked:"Booked",kOcc:"Occupancy",kRev:"Revenue",kApp:"From app",kLeft:"Free hours left",hrs:n=>`${n} h`,of:n=>`of ${n} h open`,
 src:{app:"App",phone:"Phone",walkin:"Walk-in",blocked:"Blocked"},st:{confirmed:"Confirmed",completed:"Played",no_show:"No-show",cancelled:"Cancelled"},
@@ -345,7 +346,7 @@ appsH:"Площадки",approve:"Одобрить",hide:"Скрыть",vst:{liv
 contacts:"Контакты площадки",addPitch:"+ Добавить поле",addPitchP:"Цены и часы скопируются с первого поля — поменяйте их выше.",
 repeat:"Повторять каждую неделю",rep0:"Нет",repN:n=>`${n} нед.`,repDone:(a,b)=>`Создано: ${a}. Пропущено, потому что занято: ${b}.`,newBk:(n,tm)=>`Новая бронь с сайта: ${n}, ${tm}`,entering:"Входим…",
 oerr:{bad_contact:"Укажите название и телефон, минимум 10 цифр.",too_many:"Слишком много площадок на одном аккаунте. Напишите команде Footy.",bad_input:"Проверьте часы работы и количество полей."},owner:"для владельцев",signIn:"Войти",signUp:"Создать аккаунт",lTitleIn:"Вход для владельцев",lTitleUp:"Новый аккаунт владельца",lSub:"Управляйте полями, бронями и ценами.",email:"Email",password:"Пароль",toUp:"Новый владелец? Создайте аккаунт",toIn:"Уже есть аккаунт? Войти",demoHint:"Демо-вход: demo@footy.kz / footy2026",bad_login:"Неверный email или пароль.",demo_signup:"Регистрация заработает после подключения базы данных. Используйте демо-вход.",signedUp:"Аккаунт создан. Откройте ссылку из письма, затем войдите и добавьте площадку.",noVenue:"",signOut:"Выйти",toSite:"← Сайт для игроков",
-demoS:"Демо-режим",demo:"Демо-режим: примерные данные хранятся только в этом браузере. Брони с сайта для игроков появляются здесь.",reset:"Сбросить демо-данные",
+tryDemo:"Открыть демо-кабинет: календарь, брони и статистика →",exitDemo:"Выйти из демо",demoS:"Демо-режим",demo:"Демо-режим: примерные данные хранятся только в этом браузере. Брони с сайта для игроков появляются здесь.",reset:"Сбросить демо-данные",
 tabs:{sched:"Расписание",list:"Брони",prices:"Площадка",stats:"Статистика",apps:"Заявки"},
 today:"Сегодня",kBooked:"Занято",kOcc:"Загрузка",kRev:"Выручка",kApp:"Из приложения",kLeft:"Свободно",hrs:n=>`${n} ч`,of:n=>`из ${n} ч работы`,
 src:{app:"Приложение",phone:"Телефон",walkin:"Без записи",blocked:"Закрыто"},st:{confirmed:"Подтверждена",completed:"Сыграно",no_show:"Неявка",cancelled:"Отменена"},
@@ -362,7 +363,7 @@ appsH:"Алаңдар",approve:"Мақұлдау",hide:"Жасыру",vst:{live:
 contacts:"Алаң байланыстары",addPitch:"+ Алаң қосу",addPitchP:"Бағалар мен уақыт бірінші алаңнан көшіріледі — жоғарыда өзгертіңіз.",
 repeat:"Әр апта сайын қайталау",rep0:"Жоқ",repN:n=>`${n} апта`,repDone:(a,b)=>`Құрылды: ${a}. Бос емес болғандықтан өткізілді: ${b}.`,newBk:(n,tm)=>`Сайттан жаңа бронь: ${n}, ${tm}`,entering:"Кірудеміз…",
 oerr:{bad_contact:"Атауын және кемінде 10 саннан тұратын телефонды жазыңыз.",too_many:"Бір аккаунтта алаң тым көп. Footy командасына жазыңыз.",bad_input:"Жұмыс уақытын және алаң санын тексеріңіз."},owner:"иелерге",signIn:"Кіру",signUp:"Аккаунт ашу",lTitleIn:"Иелерге кіру",lTitleUp:"Иесінің жаңа аккаунты",lSub:"Алаңдарды, броньдарды және бағаларды басқарыңыз.",email:"Email",password:"Құпиясөз",toUp:"Жаңа иесіз бе? Аккаунт ашыңыз",toIn:"Аккаунтыңыз бар ма? Кіру",demoHint:"Демо кіру: demo@footy.kz / footy2026",bad_login:"Email немесе құпиясөз қате.",demo_signup:"Тіркелу дерекқор қосылғаннан кейін жұмыс істейді. Демо кіруді пайдаланыңыз.",signedUp:"Аккаунт ашылды. Хаттағы сілтемені ашып, кіріңіз де алаңыңызды қосыңыз.",noVenue:"",signOut:"Шығу",toSite:"← Ойыншыларға арналған сайт",
-demoS:"Демо режим",demo:"Демо режим: үлгі деректер тек осы браузерде сақталады. Ойыншылар сайтындағы броньдар осында көрінеді.",reset:"Демо деректерді қалпына келтіру",
+tryDemo:"Демо кабинетті ашу: күнтізбе, броньдар және статистика →",exitDemo:"Демодан шығу",demoS:"Демо режим",demo:"Демо режим: үлгі деректер тек осы браузерде сақталады. Ойыншылар сайтындағы броньдар осында көрінеді.",reset:"Демо деректерді қалпына келтіру",
 tabs:{sched:"Кесте",list:"Броньдар",prices:"Алаң",stats:"Статистика",apps:"Өтінімдер"},
 today:"Бүгін",kBooked:"Бос емес",kOcc:"Жүктеме",kRev:"Түсім",kApp:"Қосымшадан",kLeft:"Бос",hrs:n=>`${n} сағ`,of:n=>`${n} жұмыс сағатынан`,
 src:{app:"Қосымша",phone:"Телефон",walkin:"Жазылусыз",blocked:"Жабық"},st:{confirmed:"Расталды",completed:"Ойналды",no_show:"Келмеді",cancelled:"Бас тартылды"},
@@ -669,7 +670,8 @@ async function enter(pick){
 }
 narrow.addEventListener("change",()=>{if(V&&S.tab==="sched")renderGrid()});
 const h0=location.hash.slice(1);if(ICONS[h0])S.tab=h0;
-$("demo").hidden=P.live;$("demoHint").hidden=P.live;
+$("demo").hidden=P.live;$("demoHint").hidden=P.live;$("tryDemo").hidden=!P.canDemo;$("exitDemo").hidden=!P.demoOn;
+$("tryDemo").addEventListener("click",()=>P.setDemo(true));$("exitDemo").addEventListener("click",()=>P.setDemo(false));
 applyLang();
 api.session().then(s=>s?enter():show(false)).catch(()=>show(false));
 // New online bookings: a banner, a short sound and (if allowed) a system notification
