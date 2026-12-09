@@ -17,8 +17,8 @@
   P.demoOn = forced;              // demo was opted into (can be left)
   P.setDemo = on => {
     try {
-      if (on) { sessionStorage.setItem("footy-demo", "1"); sessionStorage.setItem("pole-demo-user", "demo@footy.kz"); }
-      else { sessionStorage.removeItem("footy-demo"); sessionStorage.removeItem("pole-demo-user"); }
+      if (on) { sessionStorage.setItem("footy-demo", "1"); sessionStorage.setItem("pole-demo-user", "demo@footy.kz"); sessionStorage.removeItem("pole-demo-out"); }
+      else { sessionStorage.removeItem("footy-demo"); sessionStorage.removeItem("pole-demo-user"); sessionStorage.removeItem("pole-demo-out"); }
     } catch (e) {}
     if (location.search) location.replace(location.pathname + location.hash);   // drop ?demo
     else location.reload();
@@ -35,7 +35,7 @@
   };
 
   // ---------- demo backend ----------
-  const KEY = "footy-demo-v5";
+  const KEY = "footy-demo-v6";
   let mem = null;
   // Fictional sample venues for demo mode only (no database configured).
   const PHONE = "+7 700 000 00 00", WA = "77000000000";
@@ -46,7 +46,7 @@
   const mk = (id, venue_id, name, format, indoor, open_hour, close_hour) => ({ id, venue_id, name, format, indoor, open_hour, close_hour, active: true,
     price_morning: 5000, price_day: 7000, price_prime: 10000 });
   const PITCHES = [
-    mk(1, 1, "Поле 1", 5, false, 0, 24), mk(2, 1, "Поле 2", 7, true, 0, 24), mk(3, 2, "Поле 1", 5, false, 9, 23)
+    mk(1, 1, "№1", 5, false, 0, 24), mk(2, 1, "№2", 7, true, 0, 24), mk(3, 2, "№1", 5, false, 9, 23)
   ];
   const NAMES = ["Даулет", "Арман", "Айдос", "Нурлан", "Ерлан", "Тимур", "Санжар", "Руслан", "Алихан", "Диас", "Мейрам", "Асхат"];
   function rnd(seed) { let s = seed % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
@@ -73,11 +73,11 @@
         } else t += 1;
       }
     }
-    return { v: 5, venues: VENUES, pitches: PITCHES, bookings };
+    return { v: 6, venues: VENUES, pitches: PITCHES, bookings };
   }
   function db() {
     if (mem) return mem;
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.v === 5) return (mem = d); } catch (e) {}
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.v === 6) return (mem = d); } catch (e) {}
     mem = seed(); save(); return mem;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} }
@@ -111,14 +111,19 @@
       if (!b || b.status !== "confirmed" || new Date(b.starts_at) - new Date() < 6 * 3600e3) return false;
       b.status = "cancelled"; save(); return true;
     },
-    async session() { const u = demoUser(); return u ? { email: u } : null; },
+    async session() {
+      let u = demoUser();
+      // demo opened on purpose: go straight into the sample owner dashboard (unless they just signed out of it)
+      if (!u && forced) { let out = null; try { out = sessionStorage.getItem("pole-demo-out"); } catch (e) {} if (!out) { try { sessionStorage.setItem("pole-demo-user", "demo@footy.kz"); } catch (e) {} u = "demo@footy.kz"; } }
+      return u ? { email: u } : null;
+    },
     async signIn(email, pw) {
       if (email.trim().toLowerCase() !== "demo@footy.kz" || pw !== "footy2026") fail("bad_login");
       try { sessionStorage.setItem("pole-demo-user", "demo@footy.kz"); } catch (e) { db().user = "demo@footy.kz"; }
       return { email: "demo@footy.kz" };
     },
     async signUp() { fail("demo_signup"); },
-    async signOut() { try { sessionStorage.removeItem("pole-demo-user"); } catch (e) {} if (mem) delete mem.user; },
+    async signOut() { try { sessionStorage.removeItem("pole-demo-user"); sessionStorage.setItem("pole-demo-out", "1"); } catch (e) {} if (mem) delete mem.user; },
     async myVenues() { return db().venues.map(withPitches); },
     async bookings(pitchIds, from, to) { return db().bookings.filter(b => pitchIds.includes(b.pitch_id) && b.starts_at < to && b.ends_at > from).map(b => ({ ...b })).sort((a, b) => a.starts_at < b.starts_at ? -1 : 1); },
     async add(o) {
