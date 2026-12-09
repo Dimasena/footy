@@ -20,6 +20,7 @@
       if (on) { sessionStorage.setItem("footy-demo", "1"); sessionStorage.setItem("pole-demo-user", "demo@footy.kz"); sessionStorage.removeItem("pole-demo-out"); }
       else { sessionStorage.removeItem("footy-demo"); sessionStorage.removeItem("pole-demo-user"); sessionStorage.removeItem("pole-demo-out"); }
     } catch (e) {}
+    try { history.scrollRestoration = "manual"; } catch (e) {} scrollTo(0, 0);   // open the new mode from the top
     if (location.search) location.replace(location.pathname + location.hash);   // drop ?demo
     else location.reload();
   };
