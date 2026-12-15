@@ -1,0 +1,27 @@
+/* Shared look of the legal pages (privacy.html, terms.html) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1511);--ink:light-dark(#0e1a14,#eef5f0);--mute:light-dark(#5b6b62,#9fb2a7);--line:light-dark(#e3ebe6,#21322a);--card:light-dark(#f5f9f6,#132019);--grass:#14532d;--lime:#c6f24e;--limeInk:#14321a;--link:light-dark(#14532d,#c6f24e)}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{background:var(--grass);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(5vw,18px);padding-right:max(5vw,18px)}
+nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0}
+.brand{font-weight:700;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.brand svg{width:28px;height:28px}
+.lang{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px;margin-left:auto}
+.lang button{background:none;border:0;color:#fff;border-radius:999px;padding:0 12px;min-height:36px;font:600 14px/1 inherit;cursor:pointer}
+.lang button.on{background:var(--lime);color:var(--limeInk)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+header.hero{padding:10px 0 26px}
+h1{font-size:clamp(28px,4.5vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.upd{color:#cfe8d8;font-size:14px;margin:0}
+main{padding:24px 0 48px}
+h2{font-size:20px;letter-spacing:-.01em;margin:32px 0 8px}
+p,li{margin:0 0 10px}
+ul{padding-left:22px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:14px 0}
+a{color:var(--link)}
+.mute{color:var(--mute);font-size:14px}
+.back{display:inline-block;margin-top:28px;font-weight:600}
+html.native .back{display:none}

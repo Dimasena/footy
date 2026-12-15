@@ -7,35 +7,9 @@
 <meta name="description" content="Какие данные собирает Footy, зачем, где они хранятся и как их удалить.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1511);--ink:light-dark(#0e1a14,#eef5f0);--mute:light-dark(#5b6b62,#9fb2a7);--line:light-dark(#e3ebe6,#21322a);--card:light-dark(#f5f9f6,#132019);--grass:#14532d;--lime:#c6f24e;--limeInk:#14321a;--link:light-dark(#14532d,#c6f24e)}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.top{background:var(--grass);color:#fff;padding-top:env(safe-area-inset-top,0px)}
-.wrap{max-width:760px;margin:0 auto;padding-left:max(5vw,18px);padding-right:max(5vw,18px)}
-nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0}
-.brand{font-weight:700;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
-.brand svg{width:28px;height:28px}
-.lang{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px;margin-left:auto}
-.lang button{background:none;border:0;color:#fff;border-radius:999px;padding:0 12px;min-height:36px;font:600 14px/1 inherit;cursor:pointer}
-.lang button.on{background:var(--lime);color:var(--limeInk)}
-button:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
-header.hero{padding:10px 0 26px}
-h1{font-size:clamp(28px,4.5vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
-.upd{color:#cfe8d8;font-size:14px;margin:0}
-main{padding:24px 0 48px}
-h2{font-size:20px;letter-spacing:-.01em;margin:32px 0 8px}
-p,li{margin:0 0 10px}
-ul{padding-left:22px;margin:0 0 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:14px 0}
-a{color:var(--link)}
-.mute{color:var(--mute);font-size:14px}
-.back{display:inline-block;margin-top:28px;font-weight:600}
-html.native .back{display:none}
-</style>
+<link rel="stylesheet" href="legal.css">
 <script src="js/common.js"></script>
+<script src="js/legal.js"></script>
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -48,14 +22,8 @@ html.native .back{display:none}
 <main class="wrap" id="doc"></main>
 <script src="js/native.js"></script>
 <script>
-const P = window.POLE;
-// ===== Fill in before publishing to the stores =====
-const OPERATOR = { ru: "[ФИО владельца]", kz: "[Иесінің аты-жөні]", en: "[Owner's full name]" };
-const EMAIL = "hello@footy.kz";
 const UPDATED = { ru: "15 декабря 2026", kz: "2026 жылғы 15 желтоқсан", en: "15 December 2026" };
-// ===================================================
-
-const mail = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
+const mail = FOOTY.mailLink;
 const DOC = {
 ru: {title: "Политика конфиденциальности", upd: d => "Обновлено " + d, back: "← На главную", html: op => `
 <p>Эта политика объясняет, какие данные собирает сервис Footy (сайт dimasena.github.io/footy и приложения Footy для iPhone и Android), зачем, где они хранятся и как их удалить.</p>
@@ -76,7 +44,7 @@ ru: {title: "Политика конфиденциальности", upd: d => "
 <li>данные площадки: название, адрес, координаты, телефон, WhatsApp, цены и расписание. Они публикуются на сайте после проверки;</li>
 <li>брони, которые вы вносите сами (звонки, «с улицы»), включая имя, телефон и заметку о клиенте.</li>
 </ul>
-<p><b>Каталог полей.</b> Сведения о полях, которые не подключены к Footy (название, адрес, телефон, рейтинг), взяты из открытых карточек организаций в 2GIS. Если вы владелец и хотите исправить или убрать карточку, напишите нам.</p>
+<p><b>Каталог полей.</b> Сведения о полях, которые не подключены к Footy (название, адрес, телефон, рейтинг 2GIS), взяты из открытых карточек организаций в 2GIS. Правила пользования сервисом — в <a href="terms.html">условиях использования</a>. Если вы владелец и хотите исправить или убрать карточку, напишите нам.</p>
 
 <h2>Что хранится только на вашем телефоне</h2>
 <ul>
@@ -144,7 +112,7 @@ kz: {title: "Құпиялылық саясаты", upd: d => "Жаңартылд
 <li>алаң деректері: атауы, мекенжайы, координаттары, телефоны, WhatsApp, бағалары мен кестесі. Тексерістен кейін олар сайтта жарияланады;</li>
 <li>өзіңіз енгізетін брондар (қоңырау арқылы, «көшеден»), соның ішінде клиенттің аты, телефоны және жазба.</li>
 </ul>
-<p><b>Алаңдар каталогы.</b> Footy-ге қосылмаған алаңдар туралы мәліметтер (атауы, мекенжайы, телефоны, рейтингі) 2GIS-тегі ұйымдардың ашық карточкаларынан алынған. Иесі болсаңыз және карточканы түзеткіңіз немесе алып тастағыңыз келсе, бізге жазыңыз.</p>
+<p><b>Алаңдар каталогы.</b> Footy-ге қосылмаған алаңдар туралы мәліметтер (атауы, мекенжайы, телефоны, 2GIS рейтингі) 2GIS-тегі ұйымдардың ашық карточкаларынан алынған. Қызметті пайдалану ережелері — <a href="terms.html">пайдалану шарттарында</a>. Иесі болсаңыз және карточканы түзеткіңіз немесе алып тастағыңыз келсе, бізге жазыңыз.</p>
 
 <h2>Тек телефоныңызда сақталатын деректер</h2>
 <ul>
@@ -212,7 +180,7 @@ en: {title: "Privacy policy", upd: d => "Updated " + d, back: "← Back to Footy
 <li>venue details: name, address, location, phone, WhatsApp, prices and hours. These are published on the site after review;</li>
 <li>bookings you enter yourself (phone calls, walk-ins), including the customer's name, phone and a note.</li>
 </ul>
-<p><b>Pitch directory.</b> Details of pitches not connected to Footy (name, address, phone, rating) come from public business listings on 2GIS. If you own one and want it corrected or removed, write to us.</p>
+<p><b>Pitch directory.</b> Details of pitches not connected to Footy (name, address, phone, 2GIS rating) come from public business listings on 2GIS. The rules for using the service are in the <a href="terms.html">terms of use</a>. If you own one and want it corrected or removed, write to us.</p>
 
 <h2>What stays on your phone only</h2>
 <ul>
@@ -262,21 +230,7 @@ en: {title: "Privacy policy", upd: d => "Updated " + d, back: "← Back to Footy
 <p class="mute">If the language versions differ, the Russian version applies.</p>`}
 };
 
-let L = P.lang();
-function render() {
-  const d = DOC[L];
-  document.documentElement.lang = L === "kz" ? "kk" : L;
-  document.title = "Footy — " + d.title;
-  document.getElementById("h1").textContent = d.title;
-  document.getElementById("upd").textContent = d.upd(UPDATED[L]);
-  document.getElementById("doc").innerHTML = d.html(P.esc(OPERATOR[L])) + `<a class="back" href="index.html">${d.back}</a>`;
-  document.getElementById("lang").innerHTML = P.LANGS.map(l => `<button type="button" data-l="${l}" class="${l === L ? "on" : ""}">${{kz: "Қаз", ru: "Рус", en: "Eng"}[l]}</button>`).join("");
-}
-document.getElementById("lang").addEventListener("click", e => {
-  const b = e.target.closest("button[data-l]"); if (!b) return;
-  L = b.dataset.l; P.setLang(L); render();
-});
-render();
+FOOTY.renderLegal(DOC, UPDATED);
 </script>
 </body>
 </html>
