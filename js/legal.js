@@ -1,6 +1,6 @@
-// Who runs Footy, shown on the legal pages and in the site footer. Fill in before publishing to the stores.
+// Who runs Footy, shown on the legal pages and in the site footer.
 window.FOOTY = {
-  operator: { ru: "[ФИО владельца]", kz: "[Иесінің аты-жөні]", en: "[Owner's full name]" },
+  operator: { ru: "Dilman Nurdila", kz: "Dilman Nurdila", en: "Dilman Nurdila" },
   email: "hello@footy.kz"
 };
 FOOTY.mailLink = `<a href="mailto:${FOOTY.email}">${FOOTY.email}</a>`;
