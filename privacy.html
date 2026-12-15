@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Footy — политика конфиденциальности</title>
+<meta name="description" content="Какие данные собирает Footy, зачем, где они хранятся и как их удалить.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1511);--ink:light-dark(#0e1a14,#eef5f0);--mute:light-dark(#5b6b62,#9fb2a7);--line:light-dark(#e3ebe6,#21322a);--card:light-dark(#f5f9f6,#132019);--grass:#14532d;--lime:#c6f24e;--limeInk:#14321a;--link:light-dark(#14532d,#c6f24e)}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{background:var(--grass);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(5vw,18px);padding-right:max(5vw,18px)}
+nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0}
+.brand{font-weight:700;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.brand svg{width:28px;height:28px}
+.lang{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px;margin-left:auto}
+.lang button{background:none;border:0;color:#fff;border-radius:999px;padding:0 12px;min-height:36px;font:600 14px/1 inherit;cursor:pointer}
+.lang button.on{background:var(--lime);color:var(--limeInk)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+header.hero{padding:10px 0 26px}
+h1{font-size:clamp(28px,4.5vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.upd{color:#cfe8d8;font-size:14px;margin:0}
+main{padding:24px 0 48px}
+h2{font-size:20px;letter-spacing:-.01em;margin:32px 0 8px}
+p,li{margin:0 0 10px}
+ul{padding-left:22px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:14px 0}
+a{color:var(--link)}
+.mute{color:var(--mute);font-size:14px}
+.back{display:inline-block;margin-top:28px;font-weight:600}
+html.native .back{display:none}
+</style>
+<script src="js/common.js"></script>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <nav>
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="28" height="20" rx="3" fill="#c6f24e"/><path d="M16 6v20M2 12h4v8H2M30 12h-4v8h4" stroke="#14532d" stroke-width="2" fill="none"/><circle cx="16" cy="16" r="4" stroke="#14532d" stroke-width="2" fill="none"/></svg>Footy</a>
+    <div class="lang" id="lang"></div>
+  </nav>
+  <header class="hero"><h1 id="h1"></h1><p class="upd" id="upd"></p></header>
+</div></div>
+<main class="wrap" id="doc"></main>
+<script src="js/native.js"></script>
+<script>
+const P = window.POLE;
+// ===== Fill in before publishing to the stores =====
+const OPERATOR = { ru: "[ФИО владельца]", kz: "[Иесінің аты-жөні]", en: "[Owner's full name]" };
+const EMAIL = "hello@footy.kz";
+const UPDATED = { ru: "15 декабря 2026", kz: "2026 жылғы 15 желтоқсан", en: "15 December 2026" };
+// ===================================================
+
+const mail = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
+const DOC = {
+ru: {title: "Политика конфиденциальности", upd: d => "Обновлено " + d, back: "← На главную", html: op => `
+<p>Эта политика объясняет, какие данные собирает сервис Footy (сайт dimasena.github.io/footy и приложения Footy для iPhone и Android), зачем, где они хранятся и как их удалить.</p>
+<div class="card"><b>Коротко:</b> для брони мы берём только имя и телефон. Мы не продаём данные, не показываем рекламу и не используем аналитику или трекеры. Ваше местоположение не покидает телефон.</div>
+
+<h2>Кто отвечает за данные</h2>
+<p>Оператор персональных данных — ${op}, физическое лицо, Республика Казахстан. По любым вопросам о данных пишите на ${mail}.</p>
+
+<h2>Какие данные мы собираем</h2>
+<p><b>Игроки, которые бронируют поле:</b></p>
+<ul>
+<li>имя и номер телефона, которые вы вводите в форме брони;</li>
+<li>сама бронь: поле, дата и время, число игроков, сумма, способ оплаты, код брони и статус (подтверждена, сыграна, неявка, отменена).</li>
+</ul>
+<p><b>Владельцы и сотрудники площадок:</b></p>
+<ul>
+<li>email и пароль аккаунта (пароль хранится только в зашифрованном виде, мы его не видим);</li>
+<li>данные площадки: название, адрес, координаты, телефон, WhatsApp, цены и расписание. Они публикуются на сайте после проверки;</li>
+<li>брони, которые вы вносите сами (звонки, «с улицы»), включая имя, телефон и заметку о клиенте.</li>
+</ul>
+<p><b>Каталог полей.</b> Сведения о полях, которые не подключены к Footy (название, адрес, телефон, рейтинг), взяты из открытых карточек организаций в 2GIS. Если вы владелец и хотите исправить или убрать карточку, напишите нам.</p>
+
+<h2>Что хранится только на вашем телефоне</h2>
+<ul>
+<li><b>Местоположение.</b> Кнопка «Рядом со мной» спрашивает разрешение и использует координаты только в браузере или приложении, чтобы отсортировать поля по расстоянию. На наш сервер они не отправляются. Если вы отметили себя на карте вручную, эта точка сохраняется на устройстве.</li>
+<li><b>Ваши брони, имя и телефон</b> из последней брони, чтобы не вводить их заново, а также выбранный язык. Всё это лежит в памяти браузера (localStorage) и удаляется вместе с данными сайта или приложения.</li>
+<li><b>Уведомления.</b> В кабинете владельца браузер может попросить разрешение на уведомления о новых бронях. Они создаются на самом устройстве, мы не используем push-сервисы.</li>
+</ul>
+
+<h2>Зачем мы используем данные</h2>
+<ul>
+<li>чтобы создать бронь и передать её площадке, а площадка могла связаться с вами;</li>
+<li>чтобы вы могли найти и отменить свою бронь по коду и телефону;</li>
+<li>чтобы защитить сервис от спама: не больше 3 будущих онлайн-броней на один номер;</li>
+<li>чтобы владельцы вели расписание и видели статистику своей площадки;</li>
+<li>чтобы команда Footy проверяла новые площадки перед публикацией.</li>
+</ul>
+<p>Основание — ваше согласие, которое вы даёте, отправляя бронь или регистрируясь, и выполнение брони, которую вы запросили.</p>
+
+<h2>Кто видит ваши данные</h2>
+<ul>
+<li><b>Площадка, где вы бронируете,</b> видит ваше имя, телефон и бронь. Другие площадки их не видят.</li>
+<li><b>Другие игроки</b> видят только, что время занято, без имён и телефонов.</li>
+<li><b>Команда Footy</b> видит email владельцев площадок, которые ждут проверки.</li>
+<li><b>Поставщики, без которых сервис не работает:</b> Supabase (база данных и вход в аккаунт; серверы могут находиться за пределами Казахстана), GitHub Pages (хостинг сайта). Сайт также загружает шрифты Google Fonts, библиотеки с jsDelivr и unpkg и карту OpenStreetMap; эти сервисы получают ваш IP-адрес, как при открытии любой страницы. Приложение не загружает шрифты и библиотеки, но карта загружается и там.</li>
+</ul>
+<p>Мы не продаём и не передаём данные для рекламы. Мы можем раскрыть их, только если этого требует закон Республики Казахстан.</p>
+
+<h2>Сколько мы храним данные</h2>
+<p>Брони хранятся, пока они нужны площадке для учёта, или пока вы не попросите их удалить. Аккаунт владельца и данные площадки хранятся, пока аккаунт существует.</p>
+
+<h2>Ваши права и удаление данных</h2>
+<p>Вы можете узнать, какие данные о вас есть, исправить их, отозвать согласие или удалить их. Для этого напишите на ${mail}:</p>
+<ul>
+<li><b>игрок</b> — укажите номер телефона и, если есть, коды броней;</li>
+<li><b>владелец</b> — пишите с email аккаунта и укажите, удалить ли аккаунт целиком вместе с площадкой и бронями.</li>
+</ul>
+<p>Мы ответим и выполним запрос в течение 10 рабочих дней. Отменить свою бронь можно и самостоятельно во вкладке «Мои брони», бесплатно — не позже чем за 6 часов до игры.</p>
+
+<h2>Безопасность</h2>
+<p>Данные передаются только по зашифрованному соединению (HTTPS). Доступ к броням ограничен правилами базы данных: игроки не могут читать чужие данные, а владельцы видят только свои площадки.</p>
+
+<h2>Дети</h2>
+<p>Footy не предназначен для детей младше 16 лет. Если вы родитель и считаете, что ребёнок передал нам данные, напишите нам, и мы их удалим.</p>
+
+<h2>Изменения</h2>
+<p>Если политика изменится, мы обновим эту страницу и дату вверху. О существенных изменениях владельцы площадок узнают по email.</p>
+<p class="mute">Если тексты на разных языках расходятся, действует русская версия.</p>`},
+
+kz: {title: "Құпиялылық саясаты", upd: d => "Жаңартылды: " + d, back: "← Басты бетке", html: op => `
+<p>Бұл саясат Footy қызметі (dimasena.github.io/footy сайты және iPhone мен Android-қа арналған Footy қосымшалары) қандай деректерді не үшін жинайтынын, оларды қайда сақтайтынын және қалай жоюға болатынын түсіндіреді.</p>
+<div class="card"><b>Қысқаша:</b> бронь үшін тек атыңыз бен телефоныңызды аламыз. Деректерді сатпаймыз, жарнама көрсетпейміз, аналитика мен трекерлерді қолданбаймыз. Орналасқан жеріңіз телефоннан шықпайды.</div>
+
+<h2>Деректерге кім жауапты</h2>
+<p>Дербес деректер операторы — ${op}, жеке тұлға, Қазақстан Республикасы. Деректерге қатысты кез келген сұрақ бойынша ${mail} мекенжайына жазыңыз.</p>
+
+<h2>Қандай деректерді жинаймыз</h2>
+<p><b>Алаң брондайтын ойыншылар:</b></p>
+<ul>
+<li>бронь формасына енгізетін атыңыз бен телефон нөміріңіз;</li>
+<li>броньның өзі: алаң, күні мен уақыты, ойыншылар саны, сомасы, төлем тәсілі, бронь коды және мәртебесі (расталды, ойналды, келмеді, тоқтатылды).</li>
+</ul>
+<p><b>Алаң иелері мен қызметкерлері:</b></p>
+<ul>
+<li>аккаунттың email-і мен құпиясөзі (құпиясөз тек шифрланған түрде сақталады, біз оны көрмейміз);</li>
+<li>алаң деректері: атауы, мекенжайы, координаттары, телефоны, WhatsApp, бағалары мен кестесі. Тексерістен кейін олар сайтта жарияланады;</li>
+<li>өзіңіз енгізетін брондар (қоңырау арқылы, «көшеден»), соның ішінде клиенттің аты, телефоны және жазба.</li>
+</ul>
+<p><b>Алаңдар каталогы.</b> Footy-ге қосылмаған алаңдар туралы мәліметтер (атауы, мекенжайы, телефоны, рейтингі) 2GIS-тегі ұйымдардың ашық карточкаларынан алынған. Иесі болсаңыз және карточканы түзеткіңіз немесе алып тастағыңыз келсе, бізге жазыңыз.</p>
+
+<h2>Тек телефоныңызда сақталатын деректер</h2>
+<ul>
+<li><b>Орналасқан жер.</b> «Маған жақын» батырмасы рұқсат сұрайды және координаттарды тек браузерде немесе қосымшада алаңдарды қашықтық бойынша сұрыптау үшін пайдаланады. Олар біздің серверге жіберілмейді. Картада өзіңізді қолмен белгілесеңіз, ол нүкте құрылғыда сақталады.</li>
+<li><b>Брондарыңыз, соңғы броньдағы атыңыз бен телефоныңыз</b> (қайта енгізбеу үшін) және таңдалған тіл. Мұның бәрі браузер жадында (localStorage) сақталады және сайттың немесе қосымшаның деректерімен бірге жойылады.</li>
+<li><b>Хабарламалар.</b> Иесінің кабинетінде браузер жаңа брондар туралы хабарламаларға рұқсат сұрауы мүмкін. Олар құрылғының өзінде жасалады, біз push-қызметтерді қолданбаймыз.</li>
+</ul>
+
+<h2>Деректерді не үшін пайдаланамыз</h2>
+<ul>
+<li>бронь жасап, оны алаңға беру үшін, алаң сізбен байланыса алуы үшін;</li>
+<li>броньыңызды код пен телефон арқылы тауып, тоқтата алуыңыз үшін;</li>
+<li>қызметті спамнан қорғау үшін: бір нөмірге алдағы 3 онлайн-броньнан артық емес;</li>
+<li>иелер кестені жүргізіп, алаңының статистикасын көруі үшін;</li>
+<li>Footy командасы жаңа алаңдарды жарияламас бұрын тексеруі үшін.</li>
+</ul>
+<p>Негіз — бронь жіберген немесе тіркелген кезде беретін келісіміңіз және өзіңіз сұраған броньды орындау.</p>
+
+<h2>Деректеріңізді кім көреді</h2>
+<ul>
+<li><b>Сіз брондаған алаң</b> атыңызды, телефоныңызды және броньды көреді. Басқа алаңдар оларды көрмейді.</li>
+<li><b>Басқа ойыншылар</b> тек уақыттың бос емес екенін көреді, аты мен телефонсыз.</li>
+<li><b>Footy командасы</b> тексерісті күтіп тұрған алаң иелерінің email-ін көреді.</li>
+<li><b>Қызмет оларсыз жұмыс істемейтін жеткізушілер:</b> Supabase (дерекқор және аккаунтқа кіру; серверлері Қазақстаннан тыс болуы мүмкін), GitHub Pages (сайт хостингі). Сайт сондай-ақ Google Fonts қаріптерін, jsDelivr мен unpkg кітапханаларын және OpenStreetMap картасын жүктейді; бұл қызметтер кез келген бетті ашқандағыдай IP-мекенжайыңызды алады. Қосымша қаріптер мен кітапханаларды жүктемейді, бірақ карта онда да жүктеледі.</li>
+</ul>
+<p>Біз деректерді сатпаймыз және жарнама үшін бермейміз. Оларды тек Қазақстан Республикасының заңы талап еткенде ашуымыз мүмкін.</p>
+
+<h2>Деректерді қанша сақтаймыз</h2>
+<p>Брондар алаңға есеп үшін қажет болғанша немесе оларды жоюды сұрағаныңызша сақталады. Иесінің аккаунты мен алаң деректері аккаунт бар болғанша сақталады.</p>
+
+<h2>Құқықтарыңыз және деректерді жою</h2>
+<p>Сіз туралы қандай деректер бар екенін біліп, оларды түзете, келісімді кері қайтарып ала немесе жоя аласыз. Ол үшін ${mail} мекенжайына жазыңыз:</p>
+<ul>
+<li><b>ойыншы</b> — телефон нөміріңізді және бар болса бронь кодтарын көрсетіңіз;</li>
+<li><b>алаң иесі</b> — аккаунттың email-інен жазып, аккаунтты алаңмен және брондармен бірге толық жою керек пе, соны көрсетіңіз.</li>
+</ul>
+<p>Сұрауға 10 жұмыс күні ішінде жауап беріп, орындаймыз. Броньды «Менің брондарым» бөлімінде өзіңіз де тегін тоқтата аласыз — ойынға 6 сағаттан кешіктірмей.</p>
+
+<h2>Қауіпсіздік</h2>
+<p>Деректер тек шифрланған байланыс (HTTPS) арқылы беріледі. Брондарға қолжетімділік дерекқор ережелерімен шектелген: ойыншылар басқалардың деректерін оқи алмайды, ал иелер тек өз алаңдарын көреді.</p>
+
+<h2>Балалар</h2>
+<p>Footy 16 жасқа толмаған балаларға арналмаған. Ата-ана болсаңыз және балаңыз бізге деректер берді деп ойласаңыз, бізге жазыңыз, біз оларды жоямыз.</p>
+
+<h2>Өзгерістер</h2>
+<p>Саясат өзгерсе, осы бетті және жоғарыдағы күнді жаңартамыз. Маңызды өзгерістер туралы алаң иелеріне email арқылы хабарлаймыз.</p>
+<p class="mute">Әр тілдегі мәтіндер арасында айырмашылық болса, орыс тіліндегі нұсқа қолданылады.</p>`},
+
+en: {title: "Privacy policy", upd: d => "Updated " + d, back: "← Back to Footy", html: op => `
+<p>This policy explains what data Footy (the website dimasena.github.io/footy and the Footy apps for iPhone and Android) collects, why, where it is stored and how to delete it.</p>
+<div class="card"><b>In short:</b> to book, we only take your name and phone number. We do not sell data, show ads, or use analytics or trackers. Your location never leaves your phone.</div>
+
+<h2>Who is responsible for your data</h2>
+<p>The personal data operator is ${op}, an individual in the Republic of Kazakhstan. For any question about your data, write to ${mail}.</p>
+
+<h2>What we collect</h2>
+<p><b>Players who book a pitch:</b></p>
+<ul>
+<li>the name and phone number you type into the booking form;</li>
+<li>the booking itself: pitch, date and time, number of players, price, payment method, booking code and status (confirmed, played, no-show, cancelled).</li>
+</ul>
+<p><b>Venue owners and staff:</b></p>
+<ul>
+<li>the account email and password (the password is stored only in hashed form; we cannot see it);</li>
+<li>venue details: name, address, location, phone, WhatsApp, prices and hours. These are published on the site after review;</li>
+<li>bookings you enter yourself (phone calls, walk-ins), including the customer's name, phone and a note.</li>
+</ul>
+<p><b>Pitch directory.</b> Details of pitches not connected to Footy (name, address, phone, rating) come from public business listings on 2GIS. If you own one and want it corrected or removed, write to us.</p>
+
+<h2>What stays on your phone only</h2>
+<ul>
+<li><b>Location.</b> The "Near me" button asks for permission and uses your position only inside the browser or app to sort pitches by distance. It is never sent to our server. If you mark yourself on the map by hand, that point is saved on the device.</li>
+<li><b>Your bookings, your name and phone</b> from the last booking (so you don't retype them), and your chosen language. These live in browser storage (localStorage) and are erased when you clear the site's or the app's data.</li>
+<li><b>Notifications.</b> In the owner dashboard the browser may ask to show notifications about new bookings. They are created on the device itself; we use no push services.</li>
+</ul>
+
+<h2>Why we use it</h2>
+<ul>
+<li>to make your booking and pass it to the venue, so the venue can contact you;</li>
+<li>so you can find and cancel your booking with its code and phone number;</li>
+<li>to protect the service from spam: at most 3 upcoming online bookings per phone number;</li>
+<li>so owners can run their schedule and see their venue's statistics;</li>
+<li>so the Footy team can review new venues before they go live.</li>
+</ul>
+<p>The legal basis is the consent you give when you send a booking or sign up, and carrying out the booking you asked for.</p>
+
+<h2>Who sees your data</h2>
+<ul>
+<li><b>The venue you book</b> sees your name, phone and booking. Other venues do not.</li>
+<li><b>Other players</b> only see that a time is taken, with no names or phones.</li>
+<li><b>The Footy team</b> sees the email of venue owners waiting for review.</li>
+<li><b>Providers the service cannot run without:</b> Supabase (database and sign-in; its servers may be outside Kazakhstan) and GitHub Pages (website hosting). The website also loads fonts from Google Fonts, libraries from jsDelivr and unpkg, and map tiles from OpenStreetMap; like any web page, these services receive your IP address. The app does not load fonts or libraries from them, but it does load the map.</li>
+</ul>
+<p>We do not sell your data or share it for advertising. We may disclose it only when the law of the Republic of Kazakhstan requires it.</p>
+
+<h2>How long we keep it</h2>
+<p>Bookings are kept while the venue needs them for its records, or until you ask us to delete them. Owner accounts and venue details are kept for as long as the account exists.</p>
+
+<h2>Your rights and deleting your data</h2>
+<p>You can ask what data we hold about you, correct it, withdraw your consent, or have it deleted. Write to ${mail}:</p>
+<ul>
+<li><b>players</b> — give your phone number and, if you have them, your booking codes;</li>
+<li><b>owners</b> — write from your account email and say whether to delete the whole account together with the venue and its bookings.</li>
+</ul>
+<p>We reply and act within 10 working days. You can also cancel a booking yourself in "My bookings", free of charge, up to 6 hours before kickoff.</p>
+
+<h2>Security</h2>
+<p>Data is only sent over encrypted connections (HTTPS). Database rules limit access to bookings: players cannot read anyone else's data, and owners only see their own venues.</p>
+
+<h2>Children</h2>
+<p>Footy is not meant for children under 16. If you are a parent and think your child gave us data, write to us and we will delete it.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, we will update this page and the date at the top. Venue owners will be told about important changes by email.</p>
+<p class="mute">If the language versions differ, the Russian version applies.</p>`}
+};
+
+let L = P.lang();
+function render() {
+  const d = DOC[L];
+  document.documentElement.lang = L === "kz" ? "kk" : L;
+  document.title = "Footy — " + d.title;
+  document.getElementById("h1").textContent = d.title;
+  document.getElementById("upd").textContent = d.upd(UPDATED[L]);
+  document.getElementById("doc").innerHTML = d.html(P.esc(OPERATOR[L])) + `<a class="back" href="index.html">${d.back}</a>`;
+  document.getElementById("lang").innerHTML = P.LANGS.map(l => `<button type="button" data-l="${l}" class="${l === L ? "on" : ""}">${{kz: "Қаз", ru: "Рус", en: "Eng"}[l]}</button>`).join("");
+}
+document.getElementById("lang").addEventListener("click", e => {
+  const b = e.target.closest("button[data-l]"); if (!b) return;
+  L = b.dataset.l; P.setLang(L); render();
+});
+render();
+</script>
+</body>
+</html>
