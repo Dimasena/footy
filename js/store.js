@@ -174,9 +174,30 @@
       if (error) rpcErr(error);
       return data.map(r => r.venues).filter(Boolean).map(v => ({ ...v, pitches: (v.pitches || []).sort((a, b) => a.id - b.id) })).sort((a, b) => a.id - b.id);
     },
+    async canCombineBookings() {
+      // Presentation only. RLS still checks membership for every read and edit.
+      // Keep the operator's email out of the public bundle.
+      const { data, error } = await sb.auth.getUser();
+      if (error || !data.user?.email_confirmed_at || !window.crypto?.subtle) return false;
+      const bytes = new TextEncoder().encode(data.user.email.toLowerCase());
+      const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+      if (Array.from(hash, x => x.toString(16).padStart(2, "0")).join("") !==
+          "a4d599849f2b83c360e485a405b9ac28dce16592db73589918e803f1c6c93653") return false;
+      const result = await sb.rpc("is_platform_admin");
+      return !result.error && result.data === true;
+    },
     async bookings(pitchIds, from, to) {
-      const { data, error } = await sb.from("bookings").select("*").in("pitch_id", pitchIds).lt("starts_at", to).gt("ends_at", from).order("starts_at");
-      if (error) rpcErr(error); return data;
+      if (!pitchIds.length) return [];
+      const rows = [];
+      for (;;) {
+        let query = sb.from("bookings").select("*").in("pitch_id", pitchIds);
+        if (from) query = query.gt("ends_at", from);
+        if (to) query = query.lt("starts_at", to);
+        const { data, error } = await query.order("starts_at").order("id").range(rows.length, rows.length + 499);
+        if (error) rpcErr(error);
+        rows.push(...data);
+        if (data.length < 500) return rows;
+      }
     },
     async add(o) { const { data, error } = await sb.from("bookings").insert(o).select().single(); if (error) rpcErr(error); return data; },
     async update(id, patch) { const { data, error } = await sb.from("bookings").update(patch).eq("id", id).select().single(); if (error) rpcErr(error); return data; },

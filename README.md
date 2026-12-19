@@ -1,18 +1,16 @@
 # Footy
 
-Football in Almaty: every pitch on one map, and online booking at venues that join.
+Football in Almaty: every pitch on one map, and booking requests for every listed venue.
 Static site on GitHub Pages + Supabase (Postgres).
 
 - **Players:** `index.html` (https://dimasena.github.io/footy/)
-  - *Поля*: venues on online booking (free hours, book, split the cost) and every other Almaty pitch from 2GIS
-    with call / WhatsApp / route buttons, on a list or a map, sorted by distance.
-  - *Мои брони*: bookings on this phone; find a booking from another phone by code + phone.
-- **Venues:** `admin.html` (https://dimasena.github.io/footy/admin.html)
-  - An owner creates an account, adds the venue (or picks it from the 2GIS catalogue), and it goes to review.
-  - Schedule, phone bookings, walk-ins, closed hours, weekly repeat bookings, statuses (played / no-show / cancelled),
-    bookings list with search, prices and hours per pitch, contacts, extra pitches, 7-day stats.
-  - New online bookings pop up as a banner with a sound and a system notification (checked every 30 s while the admin is open).
-  - Footy team accounts (table `platform_admins`) also get the *Заявки* tab to approve or hide venues.
+  - Browse venues on a map or list, see availability and request a booking. The owner confirms the request and can enter the agreed price.
+  - Find a booking by code and phone number or use *Мои брони* on the same device.
+- **Venue dashboard** ([admin.html](https://dimasena.github.io/footy/admin.html))
+  - Footy provisions accounts. Owners sign in with their short login and manage their venue's schedule, bookings, prices, hours and statistics.
+  - Team admins can switch venues. The designated verified operator also gets [All venues](https://dimasena.github.io/footy/admin.html#list) in Bookings, with all dates, venue search and pending requests first. The schedule, prices and statistics follow the individual venue selection.
+  - The operator's dashboard checks all venues for new requests every 30 seconds while open with no dialog active. Other accounts check the selected venue.
+  - The operator fingerprint in `js/store.js` selects the interface. Supabase row-level security controls access to the data. Keep private account details outside the repository.
 
 Without a database (empty `js/config.js`) both pages run in demo mode with sample data in the browser.
 Demo admin login: `demo@footy.kz` / `footy2026`.
@@ -30,7 +28,7 @@ Demo admin login: `demo@footy.kz` / `footy2026`.
 | `js/directory.js` | Almaty pitches from 2GIS (not on online booking). Rebuilt by `scrapers/build_directory.py` in the data folder |
 | `supabase/schema.sql` | Whole database: tables, row level security, booking functions. Safe to run again |
 | `supabase/seed.sql` | Fictional sample venues for local tests only. Do not run on the live project |
-| `supabase/test/run.mjs` | 59 checks of the database rules on PGlite (Postgres in WebAssembly) |
+| `supabase/test/run.mjs` | 47 checks of the database rules on PGlite (Postgres in WebAssembly) |
 
 ## Rules the database enforces
 
@@ -38,7 +36,7 @@ Demo admin login: `demo@footy.kz` / `footy2026`.
 - Players read no names or phones of others; they use functions (`public_busy`, `book`, `lookup_booking`, `cancel_booking`').
 - At most 3 upcoming online bookings per phone.
 - Free cancellation up to 6 hours before kickoff.
-- New venues are hidden until a Footy team member approves them; owners cannot publish their own venue.
+- Venue owners cannot self-register or publish venues.
 
 ## Running the tests
 
@@ -46,11 +44,19 @@ Demo admin login: `demo@footy.kz` / `footy2026`.
 cd supabase/test && npm i && node run.mjs
 ```
 
+Run the combined bookings browser test from the site root with Chrome installed. It uses mocked Supabase responses and a synthetic operator identity.
+
+```
+cd tests
+npm install --ignore-scripts
+npm test
+```
+
 ## Setup on a new Supabase project
 
 1. SQL Editor → run `supabase/schema.sql`.
 2. Authentication → URL configuration: Site URL `https://dimasena.github.io/footy/admin.html`, redirect `https://dimasena.github.io/footy/**`.
-3. Make yourself an approver: `insert into public.platform_admins (user_id) select id from auth.users where email = 'you@example.com';`
+3. Assign a trusted platform administrator: `insert into public.platform_admins (user_id) select id from auth.users where email = 'you@example.com';`
 4. Put the project URL and anon key in `js/config.js`.
 
 ## Using the footy.kz domain

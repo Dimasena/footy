@@ -90,6 +90,7 @@ main{padding:20px 0 48px}
 .now{grid-column:1/-1;height:2px;background:var(--warn);z-index:4;pointer-events:none;align-self:start;position:relative}
 .panelbox{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.venueLabel{display:block;color:var(--accent);white-space:normal;overflow-wrap:anywhere;max-width:32ch;font-weight:600}
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{background:none;border:0;border-radius:999px;padding:6px 12px;min-height:38px}
 .seg button.on{background:var(--grass);color:#fff;font-weight:600}
@@ -179,6 +180,9 @@ label.l{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
  .stack td:nth-child(5){grid-column:2;grid-row:1}
  .stack td:nth-child(4){grid-column:2;grid-row:2;text-align:right}
  .stack td:nth-child(3){grid-column:1/-1}
+ #range{max-width:100%;border-radius:18px;flex-wrap:wrap}
+ #range button{flex:1 1 45%;line-height:1.15}
+ .stack td:first-child{white-space:normal;overflow-wrap:anywhere}
  .seg button{padding:6px 10px;font-size:15px}
  body.app{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
  .tabbar{display:grid;grid-template-columns:repeat(var(--tabs,4),1fr);position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -215,7 +219,7 @@ html.native .lang button.on::before{content:"";width:16px;height:16px;background
 </style>
 <link rel="preconnect" href="https://wypaqyquxmbntsnpcmjw.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script src="js/config.js?v=20261219b"></script>
+<script src="js/config.js?v=20261219c"></script>
 <script>if(window.POLE_CONFIG&&POLE_CONFIG.supabaseUrl)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 </head>
 <body>
@@ -296,14 +300,14 @@ html.native .lang button.on::before{content:"";width:16px;height:16px;background
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="panel" id="panel"></div></div>
 
-<script src="js/common.js?v=20261219b"></script>
-<script src="js/native.js?v=20261219b"></script>
-<script src="js/store.js?v=20261219b"></script>
+<script src="js/common.js?v=20261219c"></script>
+<script src="js/native.js?v=20261219c"></script>
+<script src="js/store.js?v=20261219c"></script>
 <script>
 {
 const P=POLE,api=P.api,esc=P.esc,tg=P.tg,$=id=>document.getElementById(id);
 const T={
-en:{confirmB:"Confirm",p0:"A price of 0 shows players “price on request”. Set real prices so they see what a game costs.",noVenue:"This account has no pitch linked to it. Contact the Footy team.",fmtNone:"Size not set",kindL:"Type",kindNone:"Not set",inK:"Indoor",outK:"Outdoor",onbH:"Add your venue to Footy",onbP:"Fill in the details. The Footy team checks and publishes it. It's free.",fromList:"Already in our catalogue? Pick it to fill the form",fromNone:"— New venue —",vName:"Venue name",district:"District",address:"Address",vPhone:"Phone for players",vWa:"WhatsApp (if different)",count:"Pitches",fmtL:"Format",hoursL:"Hours",indoorL:"Indoor",sendApp:"Send for review",sending:"Sending…",back:"Back",addVenue:"+ Add a venue",
+en:{allVenues:"All venues",allDates:"All dates",wideSearch:"Venue, name, phone or code",confirmB:"Confirm",p0:"A price of 0 shows players “price on request”. Set real prices so they see what a game costs.",noVenue:"This account has no pitch linked to it. Contact the Footy team.",fmtNone:"Size not set",kindL:"Type",kindNone:"Not set",inK:"Indoor",outK:"Outdoor",onbH:"Add your venue to Footy",onbP:"Fill in the details. The Footy team checks and publishes it. It's free.",fromList:"Already in our catalogue? Pick it to fill the form",fromNone:"— New venue —",vName:"Venue name",district:"District",address:"Address",vPhone:"Phone for players",vWa:"WhatsApp (if different)",count:"Pitches",fmtL:"Format",hoursL:"Hours",indoorL:"Indoor",sendApp:"Send for review",sending:"Sending…",back:"Back",addVenue:"+ Add a venue",
 pendingB:"Under review: players will see this venue after the Footy team approves it. Meanwhile set up prices, hours and your schedule.",rejectedB:"This venue is hidden from players. Contact the Footy team if that's a mistake.",
 appsH:"Venues",approve:"Approve",hide:"Hide",vst:{live:"Live",pending:"Under review",rejected:"Hidden"},noApps:"No venues yet.",
 contacts:"Venue contacts",addPitch:"+ Add a pitch",addPitchP:"Copies prices and hours from your first pitch; change them above.",
@@ -320,7 +324,7 @@ err:{slot_taken:"That time overlaps another booking.",need:"Add a name for the b
 range:{today:"Today",next:"Next 7 days",past:"Past 7 days"},allSt:"All statuses",search:"Name, phone or code",noRows:"No bookings here.",
 rule:"Prices are per hour. Morning: weekdays before 10:00. Day: weekdays 10:00–18:00. Prime: after 18:00 and all weekend.",morning:"Morning",day:"Day",prime:"Prime",open:"Opens",closeH:"Closes",active:"Shown to players",saved:"Saved",
 last7:"Last 7 days",sRev:"Revenue",sBk:"Bookings",sOcc:"Occupancy",sNo:"No-shows",byDay:"Revenue by day",bySrc:"Where bookings come from",byHour:"Busiest hours (share of days booked)"},
-ru:{confirmB:"Подтвердить",p0:"Если цена 0, игроки видят «цена по запросу». Укажите реальные цены, чтобы они видели стоимость игры.",noVenue:"К этому аккаунту не привязано поле. Напишите команде Footy.",fmtNone:"Размер не указан",kindL:"Тип",kindNone:"Не указан",inK:"Крытое",outK:"Открытое",onbH:"Подключите площадку к Footy",onbP:"Заполните данные — команда Footy проверит и опубликует площадку. Это бесплатно.",fromList:"Ваша площадка уже есть в каталоге? Выберите — данные заполнятся",fromNone:"— Новая площадка —",vName:"Название площадки",district:"Район",address:"Адрес",vPhone:"Телефон для игроков",vWa:"WhatsApp (если другой)",count:"Сколько полей",fmtL:"Формат",hoursL:"Часы работы",indoorL:"Крытое",sendApp:"Отправить на проверку",sending:"Отправляем…",back:"Назад",addVenue:"+ Добавить площадку",
+ru:{allVenues:"Все площадки",allDates:"Все даты",wideSearch:"Площадка, имя, телефон или код",confirmB:"Подтвердить",p0:"Если цена 0, игроки видят «цена по запросу». Укажите реальные цены, чтобы они видели стоимость игры.",noVenue:"К этому аккаунту не привязано поле. Напишите команде Footy.",fmtNone:"Размер не указан",kindL:"Тип",kindNone:"Не указан",inK:"Крытое",outK:"Открытое",onbH:"Подключите площадку к Footy",onbP:"Заполните данные — команда Footy проверит и опубликует площадку. Это бесплатно.",fromList:"Ваша площадка уже есть в каталоге? Выберите — данные заполнятся",fromNone:"— Новая площадка —",vName:"Название площадки",district:"Район",address:"Адрес",vPhone:"Телефон для игроков",vWa:"WhatsApp (если другой)",count:"Сколько полей",fmtL:"Формат",hoursL:"Часы работы",indoorL:"Крытое",sendApp:"Отправить на проверку",sending:"Отправляем…",back:"Назад",addVenue:"+ Добавить площадку",
 pendingB:"На проверке: игроки увидят площадку после одобрения командой Footy. Пока настройте цены, часы и расписание.",rejectedB:"Площадка скрыта от игроков. Напишите команде Footy, если это ошибка.",
 appsH:"Площадки",approve:"Одобрить",hide:"Скрыть",vst:{live:"Опубликована",pending:"На проверке",rejected:"Скрыта"},noApps:"Площадок пока нет.",
 contacts:"Контакты площадки",addPitch:"+ Добавить поле",addPitchP:"Цены и часы скопируются с первого поля — поменяйте их выше.",
@@ -337,7 +341,7 @@ err:{slot_taken:"Это время пересекается с другой бр
 range:{today:"Сегодня",next:"Следующие 7 дней",past:"Прошлые 7 дней"},allSt:"Все статусы",search:"Имя, телефон или код",noRows:"Здесь броней нет.",
 rule:"Цены за час. Утро: будни до 10:00. День: будни 10:00–18:00. Прайм: после 18:00 и все выходные.",morning:"Утро",day:"День",prime:"Прайм",open:"Открытие",closeH:"Закрытие",active:"Показывать игрокам",saved:"Сохранено",
 last7:"Последние 7 дней",sRev:"Выручка",sBk:"Броней",sOcc:"Загрузка",sNo:"Неявки",byDay:"Выручка по дням",bySrc:"Откуда приходят брони",byHour:"Самые занятые часы (доля дней с бронью)"},
-kz:{confirmB:"Растау",p0:"Баға 0 болса, ойыншылар «баға сұрау бойынша» деп көреді. Ойын құнын көру үшін нақты бағаны жазыңыз.",noVenue:"Бұл аккаунтқа алаң байланбаған. Footy командасына жазыңыз.",fmtNone:"Өлшемі көрсетілмеген",kindL:"Түрі",kindNone:"Көрсетілмеген",inK:"Жабық",outK:"Ашық",onbH:"Алаңыңызды Footy-ге қосыңыз",onbP:"Деректерді толтырыңыз — Footy командасы тексеріп, жариялайды. Бұл тегін.",fromList:"Алаңыңыз каталогта бар ма? Таңдаңыз — деректер толады",fromNone:"— Жаңа алаң —",vName:"Алаң атауы",district:"Аудан",address:"Мекенжай",vPhone:"Ойыншыларға телефон",vWa:"WhatsApp (басқа болса)",count:"Алаң саны",fmtL:"Формат",hoursL:"Жұмыс уақыты",indoorL:"Жабық",sendApp:"Тексеруге жіберу",sending:"Жіберілуде…",back:"Артқа",addVenue:"+ Алаң қосу",
+kz:{allVenues:"Барлық алаңдар",allDates:"Барлық күндер",wideSearch:"Алаң, аты, телефоны немесе коды",confirmB:"Растау",p0:"Баға 0 болса, ойыншылар «баға сұрау бойынша» деп көреді. Ойын құнын көру үшін нақты бағаны жазыңыз.",noVenue:"Бұл аккаунтқа алаң байланбаған. Footy командасына жазыңыз.",fmtNone:"Өлшемі көрсетілмеген",kindL:"Түрі",kindNone:"Көрсетілмеген",inK:"Жабық",outK:"Ашық",onbH:"Алаңыңызды Footy-ге қосыңыз",onbP:"Деректерді толтырыңыз — Footy командасы тексеріп, жариялайды. Бұл тегін.",fromList:"Алаңыңыз каталогта бар ма? Таңдаңыз — деректер толады",fromNone:"— Жаңа алаң —",vName:"Алаң атауы",district:"Аудан",address:"Мекенжай",vPhone:"Ойыншыларға телефон",vWa:"WhatsApp (басқа болса)",count:"Алаң саны",fmtL:"Формат",hoursL:"Жұмыс уақыты",indoorL:"Жабық",sendApp:"Тексеруге жіберу",sending:"Жіберілуде…",back:"Артқа",addVenue:"+ Алаң қосу",
 pendingB:"Тексерілуде: Footy командасы мақұлдаған соң ойыншылар алаңды көреді. Әзірге бағаны, уақытты және кестені баптаңыз.",rejectedB:"Алаң ойыншылардан жасырылған. Қате болса, Footy командасына жазыңыз.",
 appsH:"Алаңдар",approve:"Мақұлдау",hide:"Жасыру",vst:{live:"Жарияланған",pending:"Тексерілуде",rejected:"Жасырылған"},noApps:"Әзірге алаң жоқ.",
 contacts:"Алаң байланыстары",addPitch:"+ Алаң қосу",addPitchP:"Бағалар мен уақыт бірінші алаңнан көшіріледі — жоғарыда өзгертіңіз.",
@@ -362,6 +366,10 @@ const ICONS={sched:'<path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/>',list:'<path 
 const narrow=matchMedia("(max-width:700px)");
 const TODAY=P.today(),DAYS=P.days(P.addDays(TODAY,-3),17);
 let S={tab:"sched",day:3,pitch:null,range:"today",st:"all",q:""};
+let canCombine=false,allVenues=false,combined=[],loadId=0;
+const combinedView=()=>canCombine && allVenues && S.tab==="list";
+const pitchLabels=new Map();
+const labelFor=id=>pitchLabels.get(id)||"";
 let VENS=[],V=null,BK=[],SEEN=new Set();
 const tabKeys=()=>V?["sched","list","prices","stats"]:[];
 const fmtTxt=p=>p.format?p.format+"×"+p.format:t("fmtNone");
@@ -383,15 +391,19 @@ function applyLang(){
   $("tabbar").style.setProperty("--tabs",Math.max(1,tabKeys().length));
   $("tabs").innerHTML=tabKeys().map(k=>`<button type="button" data-tab="${k}" class="${S.tab===k?"on":""}">${esc(t("tabs")[k])}</button>`).join("");
   $("tabbar").innerHTML=tabKeys().map(k=>`<button type="button" data-tab="${k}" class="${S.tab===k?"on":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICONS[k]}</svg>${esc(t("tabs")[k])}</button>`).join("");
-  $("q").placeholder=t("search");$("q").setAttribute("aria-label",t("search"));
-  $("range").innerHTML=Object.keys(t("range")).map(k=>`<button type="button" data-r="${k}" class="${S.range===k?"on":""}">${esc(t("range")[k])}</button>`).join("");
+  const hint=t(canCombine?"wideSearch":"search");
+  $("q").placeholder=hint;$("q").setAttribute("aria-label",hint);
+  const ranges=canCombine?{all:t("allDates"),...t("range")}:t("range");
+  $("range").innerHTML=Object.keys(ranges).map(k=>`<button type="button" data-r="${k}" class="${S.range===k?"on":""}">${esc(ranges[k])}</button>`).join("");
   $("stFilter").innerHTML=`<option value="all">${esc(t("allSt"))}</option>`+Object.keys(t("st")).map(k=>`<option value="${k}">${esc(t("st")[k])}</option>`).join("");
   $("stFilter").value=S.st;
-  fillVenueSel();
 }
 function fillVenueSel(){
-  $("venueSel").innerHTML=VENS.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");
-  $("venueSel").hidden=VENS.length<2;if(V)$("venueSel").value=String(V.id);
+  const allowAll=canCombine && S.tab==="list";
+  const first=allowAll?`<option value="all">${esc(t("allVenues"))} (${VENS.length})</option>`:"";
+  const options=first+VENS.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");
+  if($("venueSel").innerHTML!==options)$("venueSel").innerHTML=options;
+  $("venueSel").hidden=VENS.length<2;if(V)$("venueSel").value=combinedView()?"all":String(V.id);
 }
 
 // ---------- schedule ----------
@@ -448,16 +460,23 @@ function renderGrid(){
 // ---------- bookings list ----------
 function renderList(){
   let from,to;
-  if(S.range==="today"){from=ms(P.iso(TODAY,0));to=ms(P.iso(TODAY,24))}
+  if(S.range==="all"){from=-Infinity;to=Infinity}
+  else if(S.range==="today"){from=ms(P.iso(TODAY,0));to=ms(P.iso(TODAY,24))}
   else if(S.range==="next"){from=ms(P.iso(TODAY,0));to=ms(P.iso(P.addDays(TODAY,7),24))}
   else{from=ms(P.iso(P.addDays(TODAY,-7),0));to=ms(P.iso(TODAY,0))}
   const q=S.q.trim().toLowerCase(),qd=P.digits(q).length>=10?P.phone10(q):P.digits(q);
-  let list=BK.filter(b=>b.source!=="blocked"&&ms(b.starts_at)>=from&&ms(b.starts_at)<to&&(S.st==="all"||b.status===S.st)&&(!q||[b.customer_name,b.customer_phone,P.fmtPhone(b.customer_phone),b.code].join(" ").toLowerCase().includes(q)||(qd.length>=4&&P.phone10(b.customer_phone).includes(qd))));
+  const source=combinedView()?combined:BK;
+  let list=source.filter(b=>b.source!=="blocked"&&ms(b.starts_at)>=from&&ms(b.starts_at)<to&&(S.st==="all"||b.status===S.st)&&(!q||[canCombine?labelFor(b.pitch_id):"",b.customer_name,b.customer_phone,P.fmtPhone(b.customer_phone),b.code].join(" ").toLowerCase().includes(q)||(qd.length>=4&&P.phone10(b.customer_phone).includes(qd))));
+  if(S.range==="all"){
+    const now=Date.now();
+    const rank=b=>ms(b.ends_at)<now?2:b.status==="pending"?0:1;
+    list.sort((a,b)=>rank(a)-rank(b)||(rank(a)===2?-1:1)*(ms(a.starts_at)-ms(b.starts_at)));
+  }
   if(S.range==="past")list=list.reverse();
   if(!list.length){$("listBox").innerHTML=`<div class="empty">${esc(t("noRows"))}</div>`;return}
   const sum=list.filter(earns).reduce((a,b)=>a+b.total,0);
   $("listBox").innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>${esc(t("when"))}</th><th>${esc(t("name"))}</th><th>${esc(t("source"))}</th><th>${esc(t("status"))}</th><th style="text-align:right">${esc(t("total"))}</th></tr></thead><tbody>`+
-    list.map(b=>{const lc=P.local(b.starts_at);return `<tr data-b="${esc(b.id)}"><td class="nw"><b>${P.dLong(new Date(lc.day),L)}, ${P.span(lc.h,durH(b))}</b><br><span style="color:var(--mute);font-size:14px">${esc(pName(b.pitch_id))} · ${esc(b.code)}</span></td>
+    list.map(b=>{const lc=P.local(b.starts_at);return `<tr data-b="${esc(b.id)}"><td class="nw">${combinedView()?`<span class="venueLabel">${esc(labelFor(b.pitch_id))}</span>`:""}<b>${P.dLong(new Date(lc.day),L)}, ${P.span(lc.h,durH(b))}</b><br><span style="color:var(--mute);font-size:14px">${combinedView()?"":esc(pName(b.pitch_id))+" · "}${esc(b.code)}</span></td>
       <td>${esc(b.customer_name)}<br><span class="nw" style="color:var(--mute);font-size:14px">${esc(P.fmtPhone(b.customer_phone))}</span></td>
       <td>${esc(t("src")[b.source])}<br><span style="color:var(--mute);font-size:14px">${esc(t("pay")[b.payment]||"")}</span></td>
       <td><span class="pill ${esc(b.status)}">${esc(t("st")[b.status])}</span></td><td class="num">${tg(b.total)}</td></tr>`}).join("")+
@@ -504,14 +523,29 @@ function renderAll(){
   if(!tabKeys().includes(S.tab))S.tab=tabKeys()[0]||"sched";
   for(const k of Object.keys(ICONS))$("v-"+k).hidden=S.tab!==k;
   for(const b of document.querySelectorAll("[data-tab]"))b.classList.toggle("on",b.dataset.tab===S.tab);
+  fillVenueSel();
   if(S.tab==="sched"){renderDays();renderFigs();renderGrid()}
   else if(S.tab==="list")renderList();
   else if(S.tab==="prices")renderPrices();
   else renderStats();
 }
-async function loadBookings(){
+async function loadBookings(poll=false){
   if(!V){BK=[];return}
-  BK=await api.bookings(V.pitches.map(p=>p.id),P.iso(P.addDays(TODAY,-8),0),P.iso(P.addDays(TODAY,15),0));
+  const request=++loadId;
+  const venues=canCombine?VENS:[V];
+  const labels=new Map();
+  for(const v of venues)for(const p of v.pitches)labels.set(p.id,v.name+" · "+p.name);
+  // Keep history for the all-dates view without downloading it every 30 seconds.
+  const cutoff=P.iso(P.addDays(TODAY,-8),0);
+  const recentOnly=canCombine && poll;
+  let rows=await api.bookings([...labels.keys()],canCombine&&!poll?null:cutoff,canCombine?null:P.iso(P.addDays(TODAY,15),0));
+  if(recentOnly)rows=combined.filter(b=>ms(b.ends_at)<=ms(cutoff)).concat(rows);
+  if(request!==loadId)return;
+  pitchLabels.clear();
+  for(const [id,label] of labels)pitchLabels.set(id,label);
+  combined=canCombine?rows:[];
+  const localIds=new Set(V.pitches.map(p=>p.id));
+  BK=canCombine?rows.filter(b=>localIds.has(b.pitch_id)):rows;
 }
 
 // ---------- sheets ----------
@@ -546,10 +580,10 @@ async function saveAdd(){
     await loadBookings();close();renderAll();
   }catch(e){cur.err=e.code==="slot_taken"?"slot_taken":"error";if(M===cur)drawAdd()}
 }
-function openDetail(id){const b=BK.find(x=>x.id===id);if(!b)return;M={kind:"detail",b,sure:"",err:""};drawDetail();sheet.classList.add("open")}
+function openDetail(id){const b=(combinedView()?combined:BK).find(x=>x.id===id);if(!b)return;M={kind:"detail",b,sure:"",err:""};drawDetail();sheet.classList.add("open")}
 function drawDetail(){
   const b=M.b,lc=P.local(b.starts_at),blk=b.source==="blocked";
-  const rows=[[t("pitch"),pName(b.pitch_id)],[t("when"),P.dLong(new Date(lc.day),L)+", "+P.span(lc.h,durH(b))],...(blk?[]:[[t("phone"),b.customer_phone?P.fmtPhone(b.customer_phone):"–"],[t("players"),String(b.players)],[t("total"),tg(b.total)],[t("payment"),t("pay")[b.payment]||b.payment],[t("code"),b.code]]),[t("source"),t("src")[b.source]],[t("status"),t("st")[b.status]],...(b.note?[[t("note"),b.note]]:[])];
+  const rows=[[t("pitch"),combinedView()?labelFor(b.pitch_id):pName(b.pitch_id)],[t("when"),P.dLong(new Date(lc.day),L)+", "+P.span(lc.h,durH(b))],...(blk?[]:[[t("phone"),b.customer_phone?P.fmtPhone(b.customer_phone):"–"],[t("players"),String(b.players)],[t("total"),tg(b.total)],[t("payment"),t("pay")[b.payment]||b.payment],[t("code"),b.code]]),[t("source"),t("src")[b.source]],[t("status"),t("st")[b.status]],...(b.note?[[t("note"),b.note]]:[])];
   const acts=[];
   if(b.status==="pending")acts.push(["confirmed","confirmB","go"]);
   if(b.status==="confirmed"&&!blk){acts.push(["completed","markDone","dark"]);acts.push(["no_show","markNo","ghost"])}
@@ -600,9 +634,23 @@ document.addEventListener("click",e=>{
   const tb=e.target.closest("[data-tab]");if(tb){S.tab=tb.dataset.tab;history.replaceState(null,"","#"+S.tab);renderAll();window.scrollTo(0,0);return}
   const lb=e.target.closest(".lang button");if(lb){L=lb.dataset.l;P.setLang(L);applyLang();renderAll();if(M)(M.kind==="add"?(keepAdd(),drawAdd()):drawDetail())}
 });
-$("venueSel").addEventListener("change",async e=>{V=VENS.find(v=>v.id===+e.target.value);S.pitch=null;SEEN=new Set();await loadBookings();for(const b of BK)SEEN.add(b.id);renderAll()});
+$("venueSel").addEventListener("change",async e=>{
+  if(canCombine && S.tab==="list")allVenues=e.target.value==="all";
+  if(e.target.value==="all"){renderAll();return}
+  V=VENS.find(v=>v.id===+e.target.value);S.pitch=null;
+  if(canCombine){
+    const ids=new Set(V.pitches.map(p=>p.id));
+    BK=combined.filter(b=>ids.has(b.pitch_id));
+  }else{
+    SEEN=new Set();await loadBookings();for(const b of BK)SEEN.add(b.id);
+  }
+  renderAll();
+});
 $("resetDemo").addEventListener("click",async()=>{api.reset();VENS=await api.myVenues();V=VENS.find(v=>v.id===(V&&V.id))||VENS[0];await loadBookings();renderAll()});
-$("signOut").addEventListener("click",async()=>{await api.signOut();VENS=[];V=null;show(false)});
+$("signOut").addEventListener("click",async()=>{await api.signOut();++loadId;VENS=[];V=null;BK=[];combined=[];pitchLabels.clear();SEEN.clear();
+  canCombine=allVenues=false;S.range="today";S.q=$("q").value="";S.st="all";
+  for(const id of ["listBox","grid","panel","toast","venueSel"])$(id).replaceChildren();
+  $("toast").hidden=true;show(false)});
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const em=P.ownerEmail($("lEmail").value),pw=$("lPw").value;$("lErr").textContent="";$("lBtn").disabled=true;
   $("lBtn").textContent=t("entering");if("Notification" in window&&Notification.permission==="default")try{Notification.requestPermission()}catch(x){}
   try{await api.signIn(em,pw);await enter()}
@@ -614,9 +662,11 @@ async function enter(pick){
   VENS=await api.myVenues();
   for(const v of VENS)if(!v.name)v.name=(v.address&&(v.address.ru||v.address.en))||"—";
   if(!VENS.length){await api.signOut();show(false);$("lErr").textContent=t("noVenue");return}
+  canCombine=allVenues=P.live && VENS.length>1 && await api.canCombineBookings();
+  S.range=canCombine?"all":"today";
   V=VENS.find(v=>v.id===pick)||VENS[0]||null;
   await loadBookings();
-  for(const b of BK)SEEN.add(b.id);
+  for(const b of canCombine?combined:BK)SEEN.add(b.id);
   applyLang();show(true);renderAll();
   // 24-hour venues: start the day sheet at the current hour instead of 00:00
   const nowEl=document.querySelector(".now");if(nowEl)nowEl.scrollIntoView({block:"center"});
@@ -630,10 +680,11 @@ api.session().then(s=>s?enter():show(false)).catch(()=>show(false));
 // New online bookings: a banner, a short sound and (if allowed) a system notification
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.25)}catch(e){}}
 function toast(msg){const el=$("toast");el.textContent=msg;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},15000)}
-$("toast").addEventListener("click",()=>{$("toast").hidden=true;S.tab="list";S.range="next";renderAll()});
-setInterval(async()=>{if(!V||M)return;try{await loadBookings();
-  const fresh=BK.filter(b=>!SEEN.has(b.id));for(const b of BK)SEEN.add(b.id);
-  for(const b of fresh.filter(b=>b.source==="app"&&(b.status==="pending"||b.status==="confirmed"))){const lc=P.local(b.starts_at),msg=t("newBk")(b.customer_name,P.dLong(new Date(lc.day),L)+" "+P.span(lc.h,durH(b)));
+$("toast").addEventListener("click",()=>{$("toast").hidden=true;S.tab="list";allVenues=canCombine;S.range=canCombine?"all":"next";S.q=$("q").value="";S.st="all";applyLang();renderAll()});
+setInterval(async()=>{if(!V||M)return;try{await loadBookings(true);
+  const watched=canCombine?combined:BK;
+  const fresh=watched.filter(b=>!SEEN.has(b.id));for(const b of watched)SEEN.add(b.id);
+  for(const b of fresh.filter(b=>b.source==="app"&&(b.status==="pending"||b.status==="confirmed"))){const lc=P.local(b.starts_at),msg=(canCombine?labelFor(b.pitch_id)+" · ":"")+t("newBk")(b.customer_name,P.dLong(new Date(lc.day),L)+" "+P.span(lc.h,durH(b)));
     toast(msg);beep();if("Notification" in window&&Notification.permission==="granted")try{new Notification("Footy",{body:msg,icon:"icon-180.png"})}catch(e){}}
   if(!document.hidden)renderAll()}catch(e){}},30000);
 }
