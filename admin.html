@@ -34,7 +34,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .brand .dom{color:var(--lime)}
 .brand small{font-family:Inter,sans-serif;font-size:14px;font-weight:500;color:#cfe8d8;letter-spacing:0}
 .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.top select{transform:translateZ(0);font-size:16px;min-height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.22);color:#fff;padding:0 14px;max-width:220px}
+/* Native select retains the OS picker and keyboard handling. Its visible label can wrap. */
+.venuePicker{position:relative;display:flex;align-items:center;min-height:44px;max-width:min(32rem,100%);border-radius:18px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.22);padding:8px 38px 8px 14px}
+.venueValue{overflow-wrap:anywhere;line-height:1.35}
+.venuePicker::after{content:"";position:absolute;right:16px;top:calc(50% - 6px);width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.venuePicker:focus-within{outline:3px solid var(--lime);outline-offset:2px}
+#venueSel{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;font-size:16px;cursor:pointer}
 .top select option{color:#000}
 .lang{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px}
 .lang button{background:none;border:0;color:#fff;border-radius:999px;padding:0 11px;min-height:34px;font-weight:600;font-size:14px}
@@ -77,9 +82,9 @@ main{padding:20px 0 48px}
 .cell:disabled{cursor:default;background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--line) 60%,transparent) 6px 7px)}
 .cell:disabled:hover{color:transparent}
 .cell span{padding-left:8px}
-.blk{margin:2px 4px;border-radius:8px;padding:4px 8px;font-size:13px;line-height:1.3;text-align:left;border:1px solid transparent;overflow:hidden;z-index:2;display:flex;flex-direction:column;gap:1px}
-.blk b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.blk .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.blk{margin:2px 4px;border-radius:8px;padding:4px 8px;font-size:13px;line-height:1.3;text-align:left;border:1px solid transparent;min-height:max-content;z-index:2;display:flex;flex-direction:column;gap:1px}
+.blk b{font-size:14px;white-space:normal;overflow-wrap:anywhere;flex:none}
+.blk .s{white-space:normal;overflow-wrap:anywhere;flex:none;opacity:.85}
 .blk.app{background:var(--lime);color:var(--limeInk)}
 .blk.phone{background:light-dark(#e6f4ea,#173826);border-color:#2f8f55;color:var(--ink)}
 .blk.walkin{background:light-dark(#fff4d6,#3a3214);border-color:light-dark(#d4a017,#a07c10);color:var(--ink)}
@@ -118,7 +123,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .venueCard .manage{color:var(--accent);font-weight:700;margin-top:auto;padding-top:6px}
 #venueSearch{min-width:0}
 #backVenues{margin-bottom:14px}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
 .pcard h3{font-size:18px;margin-bottom:2px}
 .pcard .sub{color:var(--mute);font-size:14px;margin-bottom:12px}
 .f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -178,8 +183,8 @@ label.l{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
  .pchips{display:flex}
  .brand small{display:none}
  .bar1{gap:8px}
- .right{margin-left:0;width:100%;flex-wrap:nowrap;gap:6px}
- .top select{flex:1 1 auto;max-width:none;width:0}
+ .right{margin-left:0;width:100%;justify-content:space-between;gap:8px}
+ .venuePicker{flex:1 0 100%}
  .lang button{padding:0 8px}
  .out{padding:0 10px;flex:none}
  .demo{font-size:13px;padding:6px 0}
@@ -226,6 +231,47 @@ html.native .lang button.on{background:none;color:inherit;padding:0 14px;display
 html.native .lang{color:#fff;background:rgba(255,255,255,.1)}
 html.native #lang1{color:var(--ink);background:var(--card)}
 html.native .lang button.on::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Give controls their own line when adjacent values would squeeze the text. */
+.btn,.chips button,.pchips button,.tabbar button,.lang button,.out,.demo button,.link,.gh,.fig,.pcard,.panel h3,.toast{white-space:normal;overflow-wrap:anywhere}
+.btn,.chips button,.pchips button,.demo button,.out{max-width:100%;height:auto;padding-block:8px}
+.fig b,.pill,.stack td{white-space:normal;overflow-wrap:anywhere}
+
+.tools input{flex:1 1 min(100%,320px);width:100%}
+.tools select{min-width:min(100%,16em);max-width:100%}
+#range{max-width:100%;flex-wrap:wrap}
+#range button{overflow-wrap:anywhere}
+.pcard{container-type:inline-size}
+.pitchAttributes{grid-template-columns:1fr}
+@container (min-width:415px){.pitchAttributes{grid-template-columns:1.15fr 1fr}}
+@container (max-width:315px){.f3{grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}}
+#c_address{font-family:inherit;line-height:1.4;padding-block:9px;resize:vertical;overflow-wrap:anywhere}
+@media(max-width:700px){
+ .stack .nw{white-space:normal;overflow-wrap:anywhere}
+ .stack tr{grid-template-columns:minmax(0,1fr) minmax(0,40%)}
+ .stack td{min-width:0}
+ .tabbar button{padding:6px 2px;line-height:1.25}
+ .demo .wrap{flex-wrap:wrap;justify-content:center}
+ .tools select{flex:1 1 100%}
+ .f2:not(.pitchAttributes){grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+}
+@media(max-width:380px){
+ .tabbar button{padding-inline:1px}
+ .panel .f2{grid-template-columns:1fr}
+ .lcard{padding:20px}
+ .tools input{padding-inline:10px}
+}
+/* Snap to full date tiles at each width rather than exposing a clipped label. */
+#days{--tiles:4;gap:6px;container-type:inline-size}
+#days button{flex:0 0 calc((100% + 6px) / var(--visible, var(--tiles)) - 6px);min-width:0;padding-inline:2px}
+#days button span{overflow-wrap:anywhere}
+@container (min-width:410px){#days button{--visible:5}}
+@container (min-width:500px){#days button{--visible:6}}
+@container (min-width:600px){#days button{--visible:7}}
+@container (min-width:680px){#days button{--visible:8}}
+@container (min-width:820px){#days button{--visible:10}}
+@container (min-width:990px){#days button{--visible:12}}
+@container (min-width:1140px){#days button{--visible:14}}
+select.in,.tools select{height:46px;line-height:1.35}
 </style>
 <link rel="preconnect" href="https://wypaqyquxmbntsnpcmjw.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -257,7 +303,10 @@ html.native .lang button.on::before{content:"";width:16px;height:16px;background
       <div class="bar1">
         <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="28" height="20" rx="3" fill="#c6f24e"/><path d="M16 6v20M2 12h4v8H2M30 12h-4v8h4" stroke="#14532d" stroke-width="2" fill="none"/><circle cx="16" cy="16" r="4" stroke="#14532d" stroke-width="2" fill="none"/></svg><span>footy<span class="dom">.kz</span></span> <small data-t="owner"></small></a>
         <div class="right">
-          <select id="venueSel" aria-label="Venue"></select>
+          <div class="venuePicker" id="venuePicker" hidden>
+            <span id="venueValue" class="venueValue" aria-hidden="true"></span>
+            <select id="venueSel" aria-label="Venue"></select>
+          </div>
           <div class="lang" id="lang2"></div>
           <button class="out" id="signOut" type="button" data-t="signOut"></button>
         </div>
@@ -297,7 +346,7 @@ html.native .lang button.on::before{content:"";width:16px;height:16px;background
         <form class="panelbox pcard" id="contactForm"><h3 data-t="contacts"></h3><div class="sub" id="cfSub"></div>
           <div class="fld"><label class="l" for="c_phone" data-t="vPhone"></label><input class="in" id="c_phone" type="tel"></div>
           <div class="fld"><label class="l" for="c_wa" data-t="vWa"></label><input class="in" id="c_wa" type="tel"></div>
-          <div class="fld"><label class="l" for="c_address" data-t="address"></label><input class="in" id="c_address" maxlength="160"></div>
+          <div class="fld"><label class="l" for="c_address" data-t="address"></label><textarea class="in" id="c_address" rows="2" maxlength="160"></textarea></div>
           <div style="margin-top:12px;display:flex;align-items:center;flex-wrap:wrap"><button class="btn dark" type="submit" data-t="save"></button><span class="saved" aria-live="polite"></span></div><div class="err"></div></form>
         <form class="panelbox pcard" id="addPitchForm"><h3 data-t="addPitch"></h3><div class="sub" data-t="addPitchP"></div>
           <div class="fld"><label class="l" for="ap_format" data-t="fmtL"></label><select class="in" id="ap_format"><option value="5">5×5</option><option value="7">7×7</option><option value="11">11×11</option></select></div>
@@ -344,7 +393,7 @@ err:{slot_taken:"That time overlaps another booking.",need:"Add a name for the b
 range:{today:"Today",next:"Next 7 days",past:"Past 7 days"},allSt:"All statuses",search:"Name, phone or code",noRows:"No bookings here.",
 rule:"Prices are per hour. Morning: weekdays before 10:00. Day: weekdays 10:00–18:00. Prime: after 18:00 and all weekend.",morning:"Morning",day:"Day",prime:"Prime",open:"Opens",closeH:"Closes",active:"Shown to players",saved:"Saved",
 last7:"Last 7 days",sRev:"Revenue",sBk:"Bookings",sOcc:"Occupancy",sNo:"No-shows",byDay:"Revenue by day",bySrc:"Where bookings come from",byHour:"Busiest hours (share of days booked)"},
-ru:{venueSearch:"Поиск по названию или адресу",manageVenue:"Управлять площадкой",noMatches:"Площадки не найдены",requestPrice:"Цена по запросу",allVenues:"Все площадки",allDates:"Все даты",wideSearch:"Площадка, имя, телефон или код",confirmB:"Подтвердить",p0:"Если цена 0, игроки видят «цена по запросу». Укажите реальные цены, чтобы они видели стоимость игры.",noVenue:"К этому аккаунту не привязано поле. Напишите команде Footy.",fmtNone:"Размер не указан",kindL:"Тип",kindNone:"Не указан",inK:"Крытое",outK:"Открытое",onbH:"Подключите площадку к Footy",onbP:"Заполните данные — команда Footy проверит и опубликует площадку. Это бесплатно.",fromList:"Ваша площадка уже есть в каталоге? Выберите — данные заполнятся",fromNone:"— Новая площадка —",vName:"Название площадки",district:"Район",address:"Адрес",vPhone:"Телефон для игроков",vWa:"WhatsApp (если другой)",count:"Сколько полей",fmtL:"Формат",hoursL:"Часы работы",indoorL:"Крытое",sendApp:"Отправить на проверку",sending:"Отправляем…",back:"Назад",addVenue:"+ Добавить площадку",
+ru:{venueSearch:"Название или адрес",manageVenue:"Управлять площадкой",noMatches:"Площадки не найдены",requestPrice:"Цена по запросу",allVenues:"Все площадки",allDates:"Все даты",wideSearch:"Площадка, имя, тел. или код",confirmB:"Подтвердить",p0:"Если цена 0, игроки видят «цена по запросу». Укажите реальные цены, чтобы они видели стоимость игры.",noVenue:"К этому аккаунту не привязано поле. Напишите команде Footy.",fmtNone:"Размер не указан",kindL:"Тип",kindNone:"Не указан",inK:"Крытое",outK:"Открытое",onbH:"Подключите площадку к Footy",onbP:"Заполните данные — команда Footy проверит и опубликует площадку. Это бесплатно.",fromList:"Ваша площадка уже есть в каталоге? Выберите — данные заполнятся",fromNone:"— Новая площадка —",vName:"Название площадки",district:"Район",address:"Адрес",vPhone:"Телефон для игроков",vWa:"WhatsApp (если другой)",count:"Сколько полей",fmtL:"Формат",hoursL:"Часы работы",indoorL:"Крытое",sendApp:"Отправить на проверку",sending:"Отправляем…",back:"Назад",addVenue:"+ Добавить площадку",
 pendingB:"На проверке: игроки увидят площадку после одобрения командой Footy. Пока настройте цены, часы и расписание.",rejectedB:"Площадка скрыта от игроков. Напишите команде Footy, если это ошибка.",
 appsH:"Площадки",approve:"Одобрить",hide:"Скрыть",vst:{live:"Опубликована",pending:"На проверке",rejected:"Скрыта"},noApps:"Площадок пока нет.",
 contacts:"Контакты площадки",addPitch:"+ Добавить поле",addPitchP:"Цены и часы скопируются с первого поля — поменяйте их выше.",
@@ -361,7 +410,7 @@ err:{slot_taken:"Это время пересекается с другой бр
 range:{today:"Сегодня",next:"Следующие 7 дней",past:"Прошлые 7 дней"},allSt:"Все статусы",search:"Имя, телефон или код",noRows:"Здесь броней нет.",
 rule:"Цены за час. Утро: будни до 10:00. День: будни 10:00–18:00. Прайм: после 18:00 и все выходные.",morning:"Утро",day:"День",prime:"Прайм",open:"Открытие",closeH:"Закрытие",active:"Показывать игрокам",saved:"Сохранено",
 last7:"Последние 7 дней",sRev:"Выручка",sBk:"Броней",sOcc:"Загрузка",sNo:"Неявки",byDay:"Выручка по дням",bySrc:"Откуда приходят брони",byHour:"Самые занятые часы (доля дней с бронью)"},
-kz:{venueSearch:"Атауы немесе мекенжайы бойынша іздеу",manageVenue:"Алаңды басқару",noMatches:"Алаңдар табылмады",requestPrice:"Бағасы сұрау бойынша",allVenues:"Барлық алаңдар",allDates:"Барлық күндер",wideSearch:"Алаң, аты, телефоны немесе коды",confirmB:"Растау",p0:"Баға 0 болса, ойыншылар «баға сұрау бойынша» деп көреді. Ойын құнын көру үшін нақты бағаны жазыңыз.",noVenue:"Бұл аккаунтқа алаң байланбаған. Footy командасына жазыңыз.",fmtNone:"Өлшемі көрсетілмеген",kindL:"Түрі",kindNone:"Көрсетілмеген",inK:"Жабық",outK:"Ашық",onbH:"Алаңыңызды Footy-ге қосыңыз",onbP:"Деректерді толтырыңыз — Footy командасы тексеріп, жариялайды. Бұл тегін.",fromList:"Алаңыңыз каталогта бар ма? Таңдаңыз — деректер толады",fromNone:"— Жаңа алаң —",vName:"Алаң атауы",district:"Аудан",address:"Мекенжай",vPhone:"Ойыншыларға телефон",vWa:"WhatsApp (басқа болса)",count:"Алаң саны",fmtL:"Формат",hoursL:"Жұмыс уақыты",indoorL:"Жабық",sendApp:"Тексеруге жіберу",sending:"Жіберілуде…",back:"Артқа",addVenue:"+ Алаң қосу",
+kz:{venueSearch:"Атауы не мекенжайы",manageVenue:"Алаңды басқару",noMatches:"Алаңдар табылмады",requestPrice:"Бағасы сұрау бойынша",allVenues:"Барлық алаңдар",allDates:"Барлық күндер",wideSearch:"Алаң, аты, телефон, код",confirmB:"Растау",p0:"Баға 0 болса, ойыншылар «баға сұрау бойынша» деп көреді. Ойын құнын көру үшін нақты бағаны жазыңыз.",noVenue:"Бұл аккаунтқа алаң байланбаған. Footy командасына жазыңыз.",fmtNone:"Өлшемі көрсетілмеген",kindL:"Түрі",kindNone:"Көрсетілмеген",inK:"Жабық",outK:"Ашық",onbH:"Алаңыңызды Footy-ге қосыңыз",onbP:"Деректерді толтырыңыз — Footy командасы тексеріп, жариялайды. Бұл тегін.",fromList:"Алаңыңыз каталогта бар ма? Таңдаңыз — деректер толады",fromNone:"— Жаңа алаң —",vName:"Алаң атауы",district:"Аудан",address:"Мекенжай",vPhone:"Ойыншыларға телефон",vWa:"WhatsApp (басқа болса)",count:"Алаң саны",fmtL:"Формат",hoursL:"Жұмыс уақыты",indoorL:"Жабық",sendApp:"Тексеруге жіберу",sending:"Жіберілуде…",back:"Артқа",addVenue:"+ Алаң қосу",
 pendingB:"Тексерілуде: Footy командасы мақұлдаған соң ойыншылар алаңды көреді. Әзірге бағаны, уақытты және кестені баптаңыз.",rejectedB:"Алаң ойыншылардан жасырылған. Қате болса, Footy командасына жазыңыз.",
 appsH:"Алаңдар",approve:"Мақұлдау",hide:"Жасыру",vst:{live:"Жарияланған",pending:"Тексерілуде",rejected:"Жасырылған"},noApps:"Әзірге алаң жоқ.",
 contacts:"Алаң байланыстары",addPitch:"+ Алаң қосу",addPitchP:"Бағалар мен уақыт бірінші алаңнан көшіріледі — жоғарыда өзгертіңіз.",
@@ -424,7 +473,9 @@ function fillVenueSel(){
   const first=allowAll?`<option value="all">${esc(t("allVenues"))} (${VENS.length})</option>`:"";
   const options=first+VENS.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");
   if($("venueSel").innerHTML!==options)$("venueSel").innerHTML=options;
-  $("venueSel").hidden=VENS.length<2;if(V)$("venueSel").value=(combinedView()||showOverview())?"all":String(V.id);
+  $("venuePicker").hidden=VENS.length<2;
+  if(V)$("venueSel").value=(combinedView()||showOverview())?"all":String(V.id);
+  $("venueValue").textContent=$("venueSel").selectedOptions[0]?.textContent||"";
 }
 
 // ---------- schedule ----------
@@ -541,6 +592,13 @@ $("backVenues").addEventListener("click",()=>{
   overview=true;renderAll();
   $("venueCards").querySelector(`[data-venue="${V.id}"]`)?.focus();
 });
+function fitAddress(){
+  const field=$("c_address");
+  field.style.height="auto";
+  field.style.height=field.scrollHeight+2+"px";
+}
+$("c_address").addEventListener("input",fitAddress);
+window.addEventListener("resize",()=>{if($("c_address").offsetWidth)fitAddress()});
 function renderPrices(){
   $("venueOverview").hidden=!showOverview();
   $("venueEditor").hidden=showOverview();
@@ -552,14 +610,14 @@ function renderPrices(){
   $("addPitchForm").querySelector(".err").textContent="";
   const hours=n=>[...Array(25)].map((_,i)=>i).filter(n).map(i=>`<option value="${i}">${String(i).padStart(2,"0")}:00</option>`).join("");
   $("pgrid").innerHTML=pitches().map(p=>`<form class="panelbox pcard" data-p="${p.id}"><h3>${esc(p.name)}</h3><div class="sub">${esc(V.name)}</div>
-    <div class="f2"><div><label class="l" for="fm${p.id}">${esc(t("fmtL"))}</label><select class="in" id="fm${p.id}" name="format"><option value="">${esc(t("fmtNone"))}</option>${[5,7,11].map(f=>`<option value="${f}">${f}×${f}</option>`).join("")}</select></div>
+    <div class="f2 pitchAttributes"><div><label class="l" for="fm${p.id}">${esc(t("fmtL"))}</label><select class="in" id="fm${p.id}" name="format"><option value="">${esc(t("fmtNone"))}</option>${[5,7,11].map(f=>`<option value="${f}">${f}×${f}</option>`).join("")}</select></div>
     <div><label class="l" for="kd${p.id}">${esc(t("kindL"))}</label><select class="in" id="kd${p.id}" name="indoor"><option value="">${esc(t("kindNone"))}</option><option value="1">${esc(t("inK"))}</option><option value="0">${esc(t("outK"))}</option></select></div></div>
     <div class="f3">${[["price_morning","morning"],["price_day","day"],["price_prime","prime"]].map(([k,l])=>`<div><label class="l" for="${k}${p.id}">${esc(t(l))}, ₸</label><input class="in" id="${k}${p.id}" name="${k}" type="number" inputmode="numeric" min="0" step="500" value="${p[k]}"></div>`).join("")}</div>
     <div class="f2"><div><label class="l" for="oh${p.id}">${esc(t("open"))}</label><select class="in" id="oh${p.id}" name="open_hour">${hours(i=>i<24)}</select></div><div><label class="l" for="ch${p.id}">${esc(t("closeH"))}</label><select class="in" id="ch${p.id}" name="close_hour">${hours(i=>i>0)}</select></div></div>
     <label class="chk"><input type="checkbox" name="active" ${p.active!==false?"checked":""}>${esc(t("active"))}</label>
     <div style="margin-top:12px;display:flex;align-items:center;flex-wrap:wrap"><button class="btn dark" type="submit">${esc(t("save"))}</button><span class="saved" aria-live="polite"></span></div><div class="err"></div></form>`).join("");
   for(const p of pitches()){$("oh"+p.id).value=p.open_hour;$("ch"+p.id).value=p.close_hour;$("fm"+p.id).value=p.format?String(p.format):"";$("kd"+p.id).value=p.indoor==null?"":p.indoor?"1":"0"}
-  if(V){$("cfSub").textContent=V.name;$("c_phone").value=V.phone||"";$("c_wa").value=V.whatsapp?P.fmtPhone(V.whatsapp):"";$("c_address").value=(V.address&&(V.address.ru||V.address.en))||""}
+  if(V){$("cfSub").textContent=V.name;$("c_phone").value=V.phone||"";$("c_wa").value=V.whatsapp?P.fmtPhone(V.whatsapp):"";$("c_address").value=(V.address&&(V.address.ru||V.address.en))||"";fitAddress()}
 }
 $("contactForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,errEl=f.querySelector(".err"),ok=f.querySelector(".saved");errEl.textContent="";ok.textContent="";
   const ph=$("c_phone").value.trim();if(P.digits(ph).length<10){errEl.textContent=t("oerr").bad_contact;return}
@@ -722,7 +780,7 @@ $("resetDemo").addEventListener("click",async()=>{api.reset();VENS=await api.myV
 $("signOut").addEventListener("click",async()=>{await api.signOut();++loadId;VENS=[];V=null;BK=[];combined=[];pitchLabels.clear();SEEN.clear();
   overview=canCombine=allVenues=false;$("venueCards").replaceChildren();$("venueSearch").value="";S.range="today";S.q=$("q").value="";S.st="all";
   for(const id of ["listBox","grid","panel","toast","venueSel"])$(id).replaceChildren();
-  $("toast").hidden=true;show(false)});
+  $("venueValue").textContent="";$("toast").hidden=true;show(false)});
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const em=P.ownerEmail($("lEmail").value),pw=$("lPw").value;$("lErr").textContent="";$("lBtn").disabled=true;
   $("lBtn").textContent=t("entering");if("Notification" in window&&Notification.permission==="default")try{Notification.requestPermission()}catch(x){}
   try{await api.signIn(em,pw);await enter()}
