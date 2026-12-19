@@ -109,6 +109,15 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pill.no_show{color:var(--warn);border-color:var(--warn)}
 .pill.pending{background:#fde68a;color:#713f12;border-color:#fde68a}
 .pill.cancelled{text-decoration:line-through;color:var(--mute)}
+#venueCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:12px}
+.venueCard{display:flex;flex-direction:column;text-align:left;gap:6px;min-width:0;color:var(--ink);overflow-wrap:anywhere}
+.venueCard:hover,.venueCard:focus-visible{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.venueCard strong{font-size:18px}
+.venueCard small,#venueCount{font-size:14px;color:var(--mute)}
+.venueCard .venuePitch{width:100%;border-top:1px solid var(--line);padding-top:9px;margin-top:4px;line-height:1.55;font-size:15px}
+.venueCard .manage{color:var(--accent);font-weight:700;margin-top:auto;padding-top:6px}
+#venueSearch{min-width:0}
+#backVenues{margin-bottom:14px}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .pcard h3{font-size:18px;margin-bottom:2px}
 .pcard .sub{color:var(--mute);font-size:14px;margin-bottom:12px}
@@ -272,6 +281,15 @@ html.native .lang button.on::before{content:"";width:16px;height:16px;background
       <div id="listBox"></div>
     </section>
     <section id="v-prices" hidden>
+      <div id="venueOverview" hidden>
+        <div class="tools">
+          <strong data-t="allVenues"></strong><span id="venueCount" role="status"></span>
+          <input type="search" id="venueSearch" autocomplete="off">
+        </div>
+        <div id="venueCards"></div>
+      </div>
+      <div id="venueEditor">
+      <button type="button" class="btn ghost" id="backVenues" hidden>← <span data-t="allVenues"></span></button>
       <p class="rule" data-t="rule"></p><p class="rule" data-t="p0"></p>
       <div class="pgrid" id="pgrid"></div>
       <div class="pgrid" style="margin-top:14px">
@@ -284,6 +302,7 @@ html.native .lang button.on::before{content:"";width:16px;height:16px;background
           <div class="fld"><label class="l" for="ap_format" data-t="fmtL"></label><select class="in" id="ap_format"><option value="5">5×5</option><option value="7">7×7</option><option value="11">11×11</option></select></div>
           <label class="chk"><input type="checkbox" id="ap_indoor"><span data-t="indoorL"></span></label>
           <div style="margin-top:12px"><button class="btn dark" type="submit" data-t="addPitch"></button></div><div class="err"></div></form>
+      </div>
       </div>
     </section>
     <section id="v-stats" hidden>
@@ -307,7 +326,7 @@ html.native .lang button.on::before{content:"";width:16px;height:16px;background
 {
 const P=POLE,api=P.api,esc=P.esc,tg=P.tg,$=id=>document.getElementById(id);
 const T={
-en:{allVenues:"All venues",allDates:"All dates",wideSearch:"Venue, name, phone or code",confirmB:"Confirm",p0:"A price of 0 shows players “price on request”. Set real prices so they see what a game costs.",noVenue:"This account has no pitch linked to it. Contact the Footy team.",fmtNone:"Size not set",kindL:"Type",kindNone:"Not set",inK:"Indoor",outK:"Outdoor",onbH:"Add your venue to Footy",onbP:"Fill in the details. The Footy team checks and publishes it. It's free.",fromList:"Already in our catalogue? Pick it to fill the form",fromNone:"— New venue —",vName:"Venue name",district:"District",address:"Address",vPhone:"Phone for players",vWa:"WhatsApp (if different)",count:"Pitches",fmtL:"Format",hoursL:"Hours",indoorL:"Indoor",sendApp:"Send for review",sending:"Sending…",back:"Back",addVenue:"+ Add a venue",
+en:{venueSearch:"Search by name or address",manageVenue:"Manage venue",noMatches:"No matching venues",requestPrice:"Price on request",allVenues:"All venues",allDates:"All dates",wideSearch:"Venue, name, phone or code",confirmB:"Confirm",p0:"A price of 0 shows players “price on request”. Set real prices so they see what a game costs.",noVenue:"This account has no pitch linked to it. Contact the Footy team.",fmtNone:"Size not set",kindL:"Type",kindNone:"Not set",inK:"Indoor",outK:"Outdoor",onbH:"Add your venue to Footy",onbP:"Fill in the details. The Footy team checks and publishes it. It's free.",fromList:"Already in our catalogue? Pick it to fill the form",fromNone:"— New venue —",vName:"Venue name",district:"District",address:"Address",vPhone:"Phone for players",vWa:"WhatsApp (if different)",count:"Pitches",fmtL:"Format",hoursL:"Hours",indoorL:"Indoor",sendApp:"Send for review",sending:"Sending…",back:"Back",addVenue:"+ Add a venue",
 pendingB:"Under review: players will see this venue after the Footy team approves it. Meanwhile set up prices, hours and your schedule.",rejectedB:"This venue is hidden from players. Contact the Footy team if that's a mistake.",
 appsH:"Venues",approve:"Approve",hide:"Hide",vst:{live:"Live",pending:"Under review",rejected:"Hidden"},noApps:"No venues yet.",
 contacts:"Venue contacts",addPitch:"+ Add a pitch",addPitchP:"Copies prices and hours from your first pitch; change them above.",
@@ -324,7 +343,7 @@ err:{slot_taken:"That time overlaps another booking.",need:"Add a name for the b
 range:{today:"Today",next:"Next 7 days",past:"Past 7 days"},allSt:"All statuses",search:"Name, phone or code",noRows:"No bookings here.",
 rule:"Prices are per hour. Morning: weekdays before 10:00. Day: weekdays 10:00–18:00. Prime: after 18:00 and all weekend.",morning:"Morning",day:"Day",prime:"Prime",open:"Opens",closeH:"Closes",active:"Shown to players",saved:"Saved",
 last7:"Last 7 days",sRev:"Revenue",sBk:"Bookings",sOcc:"Occupancy",sNo:"No-shows",byDay:"Revenue by day",bySrc:"Where bookings come from",byHour:"Busiest hours (share of days booked)"},
-ru:{allVenues:"Все площадки",allDates:"Все даты",wideSearch:"Площадка, имя, телефон или код",confirmB:"Подтвердить",p0:"Если цена 0, игроки видят «цена по запросу». Укажите реальные цены, чтобы они видели стоимость игры.",noVenue:"К этому аккаунту не привязано поле. Напишите команде Footy.",fmtNone:"Размер не указан",kindL:"Тип",kindNone:"Не указан",inK:"Крытое",outK:"Открытое",onbH:"Подключите площадку к Footy",onbP:"Заполните данные — команда Footy проверит и опубликует площадку. Это бесплатно.",fromList:"Ваша площадка уже есть в каталоге? Выберите — данные заполнятся",fromNone:"— Новая площадка —",vName:"Название площадки",district:"Район",address:"Адрес",vPhone:"Телефон для игроков",vWa:"WhatsApp (если другой)",count:"Сколько полей",fmtL:"Формат",hoursL:"Часы работы",indoorL:"Крытое",sendApp:"Отправить на проверку",sending:"Отправляем…",back:"Назад",addVenue:"+ Добавить площадку",
+ru:{venueSearch:"Поиск по названию или адресу",manageVenue:"Управлять площадкой",noMatches:"Площадки не найдены",requestPrice:"Цена по запросу",allVenues:"Все площадки",allDates:"Все даты",wideSearch:"Площадка, имя, телефон или код",confirmB:"Подтвердить",p0:"Если цена 0, игроки видят «цена по запросу». Укажите реальные цены, чтобы они видели стоимость игры.",noVenue:"К этому аккаунту не привязано поле. Напишите команде Footy.",fmtNone:"Размер не указан",kindL:"Тип",kindNone:"Не указан",inK:"Крытое",outK:"Открытое",onbH:"Подключите площадку к Footy",onbP:"Заполните данные — команда Footy проверит и опубликует площадку. Это бесплатно.",fromList:"Ваша площадка уже есть в каталоге? Выберите — данные заполнятся",fromNone:"— Новая площадка —",vName:"Название площадки",district:"Район",address:"Адрес",vPhone:"Телефон для игроков",vWa:"WhatsApp (если другой)",count:"Сколько полей",fmtL:"Формат",hoursL:"Часы работы",indoorL:"Крытое",sendApp:"Отправить на проверку",sending:"Отправляем…",back:"Назад",addVenue:"+ Добавить площадку",
 pendingB:"На проверке: игроки увидят площадку после одобрения командой Footy. Пока настройте цены, часы и расписание.",rejectedB:"Площадка скрыта от игроков. Напишите команде Footy, если это ошибка.",
 appsH:"Площадки",approve:"Одобрить",hide:"Скрыть",vst:{live:"Опубликована",pending:"На проверке",rejected:"Скрыта"},noApps:"Площадок пока нет.",
 contacts:"Контакты площадки",addPitch:"+ Добавить поле",addPitchP:"Цены и часы скопируются с первого поля — поменяйте их выше.",
@@ -341,7 +360,7 @@ err:{slot_taken:"Это время пересекается с другой бр
 range:{today:"Сегодня",next:"Следующие 7 дней",past:"Прошлые 7 дней"},allSt:"Все статусы",search:"Имя, телефон или код",noRows:"Здесь броней нет.",
 rule:"Цены за час. Утро: будни до 10:00. День: будни 10:00–18:00. Прайм: после 18:00 и все выходные.",morning:"Утро",day:"День",prime:"Прайм",open:"Открытие",closeH:"Закрытие",active:"Показывать игрокам",saved:"Сохранено",
 last7:"Последние 7 дней",sRev:"Выручка",sBk:"Броней",sOcc:"Загрузка",sNo:"Неявки",byDay:"Выручка по дням",bySrc:"Откуда приходят брони",byHour:"Самые занятые часы (доля дней с бронью)"},
-kz:{allVenues:"Барлық алаңдар",allDates:"Барлық күндер",wideSearch:"Алаң, аты, телефоны немесе коды",confirmB:"Растау",p0:"Баға 0 болса, ойыншылар «баға сұрау бойынша» деп көреді. Ойын құнын көру үшін нақты бағаны жазыңыз.",noVenue:"Бұл аккаунтқа алаң байланбаған. Footy командасына жазыңыз.",fmtNone:"Өлшемі көрсетілмеген",kindL:"Түрі",kindNone:"Көрсетілмеген",inK:"Жабық",outK:"Ашық",onbH:"Алаңыңызды Footy-ге қосыңыз",onbP:"Деректерді толтырыңыз — Footy командасы тексеріп, жариялайды. Бұл тегін.",fromList:"Алаңыңыз каталогта бар ма? Таңдаңыз — деректер толады",fromNone:"— Жаңа алаң —",vName:"Алаң атауы",district:"Аудан",address:"Мекенжай",vPhone:"Ойыншыларға телефон",vWa:"WhatsApp (басқа болса)",count:"Алаң саны",fmtL:"Формат",hoursL:"Жұмыс уақыты",indoorL:"Жабық",sendApp:"Тексеруге жіберу",sending:"Жіберілуде…",back:"Артқа",addVenue:"+ Алаң қосу",
+kz:{venueSearch:"Атауы немесе мекенжайы бойынша іздеу",manageVenue:"Алаңды басқару",noMatches:"Алаңдар табылмады",requestPrice:"Бағасы сұрау бойынша",allVenues:"Барлық алаңдар",allDates:"Барлық күндер",wideSearch:"Алаң, аты, телефоны немесе коды",confirmB:"Растау",p0:"Баға 0 болса, ойыншылар «баға сұрау бойынша» деп көреді. Ойын құнын көру үшін нақты бағаны жазыңыз.",noVenue:"Бұл аккаунтқа алаң байланбаған. Footy командасына жазыңыз.",fmtNone:"Өлшемі көрсетілмеген",kindL:"Түрі",kindNone:"Көрсетілмеген",inK:"Жабық",outK:"Ашық",onbH:"Алаңыңызды Footy-ге қосыңыз",onbP:"Деректерді толтырыңыз — Footy командасы тексеріп, жариялайды. Бұл тегін.",fromList:"Алаңыңыз каталогта бар ма? Таңдаңыз — деректер толады",fromNone:"— Жаңа алаң —",vName:"Алаң атауы",district:"Аудан",address:"Мекенжай",vPhone:"Ойыншыларға телефон",vWa:"WhatsApp (басқа болса)",count:"Алаң саны",fmtL:"Формат",hoursL:"Жұмыс уақыты",indoorL:"Жабық",sendApp:"Тексеруге жіберу",sending:"Жіберілуде…",back:"Артқа",addVenue:"+ Алаң қосу",
 pendingB:"Тексерілуде: Footy командасы мақұлдаған соң ойыншылар алаңды көреді. Әзірге бағаны, уақытты және кестені баптаңыз.",rejectedB:"Алаң ойыншылардан жасырылған. Қате болса, Footy командасына жазыңыз.",
 appsH:"Алаңдар",approve:"Мақұлдау",hide:"Жасыру",vst:{live:"Жарияланған",pending:"Тексерілуде",rejected:"Жасырылған"},noApps:"Әзірге алаң жоқ.",
 contacts:"Алаң байланыстары",addPitch:"+ Алаң қосу",addPitchP:"Бағалар мен уақыт бірінші алаңнан көшіріледі — жоғарыда өзгертіңіз.",
@@ -366,6 +385,7 @@ const ICONS={sched:'<path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/>',list:'<path 
 const narrow=matchMedia("(max-width:700px)");
 const TODAY=P.today(),DAYS=P.days(P.addDays(TODAY,-3),17);
 let S={tab:"sched",day:3,pitch:null,range:"today",st:"all",q:""};
+let overview=false;
 let canCombine=false,allVenues=false,combined=[],loadId=0;
 const combinedView=()=>canCombine && allVenues && S.tab==="list";
 const pitchLabels=new Map();
@@ -399,11 +419,11 @@ function applyLang(){
   $("stFilter").value=S.st;
 }
 function fillVenueSel(){
-  const allowAll=canCombine && S.tab==="list";
+  const allowAll=canCombine && (S.tab==="list"||S.tab==="prices");
   const first=allowAll?`<option value="all">${esc(t("allVenues"))} (${VENS.length})</option>`:"";
   const options=first+VENS.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");
   if($("venueSel").innerHTML!==options)$("venueSel").innerHTML=options;
-  $("venueSel").hidden=VENS.length<2;if(V)$("venueSel").value=combinedView()?"all":String(V.id);
+  $("venueSel").hidden=VENS.length<2;if(V)$("venueSel").value=(combinedView()||showOverview())?"all":String(V.id);
 }
 
 // ---------- schedule ----------
@@ -483,7 +503,52 @@ function renderList(){
     `</tbody><tfoot><tr><td colspan="4" style="color:var(--mute)">${list.length}</td><td class="num"><b>${tg(sum)}</b></td></tr></tfoot></table></div>`;
 }
 // ---------- prices ----------
+const showOverview=()=>canCombine && S.tab==="prices" && overview;
+function renderVenueCards(){
+  if(!showOverview())return;
+  const input=$("venueSearch");
+  input.placeholder=t("venueSearch");input.setAttribute("aria-label",input.placeholder);
+  const query=input.value.trim().toLowerCase();
+  const venues=VENS.filter(v=>[v.name,...Object.values(v.address||{})].join(" ").toLowerCase().includes(query));
+  $("venueCount").textContent=venues.length+" / "+VENS.length;
+  $("venueCards").innerHTML=venues.map(v=>{
+    const a=v.address||{},address=a[L]||a.ru||a.en||a.kz||"";
+    const fields=v.pitches.map(p=>{
+      const rates=[p.price_morning,p.price_day,p.price_prime].filter(n=>n>0);
+      const prices=[...new Set(rates)].sort((a,b)=>a-b);
+      const price=prices.length?[...new Set([prices[0],prices.at(-1)])].map(tg).join(" – "):t("requestPrice");
+      const hours=P.hh(p.open_hour)+"–"+(p.close_hour===24?"24:00":P.hh(p.close_hour));
+      const kind=p.indoor==null?"":t(p.indoor?"inK":"outK");
+      return `<span class="venuePitch">${esc([v.pitches.length>1?p.name:"",fmtTxt(p),kind].filter(Boolean).join(" · "))}<br>${hours} · ${esc(price)}</span>`;
+    }).join("");
+    return `<button type="button" class="panelbox venueCard" data-venue="${v.id}">
+      <strong>${esc(v.name)}</strong>${address&&address!==v.name?`<small>${esc(address)}</small>`:""}
+      ${fields}<span class="manage">${esc(t("manageVenue"))} →</span></button>`;
+  }).join("")||`<div class="empty">${esc(t("noMatches"))}</div>`;
+}
+$("venueSearch").addEventListener("input",renderVenueCards);
+$("venueCards").addEventListener("click",e=>{
+  const card=e.target.closest("[data-venue]");
+  if(!card||!showOverview())return;
+  $("venueSel").value=card.dataset.venue;
+  $("venueSel").dispatchEvent(new Event("change"));
+  window.scrollTo(0,0);
+  $("backVenues").focus({preventScroll:true});
+});
+$("backVenues").addEventListener("click",()=>{
+  if(!canCombine)return;
+  overview=true;renderAll();
+  $("venueCards").querySelector(`[data-venue="${V.id}"]`)?.focus();
+});
 function renderPrices(){
+  $("venueOverview").hidden=!showOverview();
+  $("venueEditor").hidden=showOverview();
+  $("backVenues").hidden=!canCombine;
+  if(showOverview()){renderVenueCards();return}
+  $("contactForm").querySelector(".saved").textContent="";
+  $("contactForm").querySelector(".err").textContent="";
+  $("addPitchForm").reset();
+  $("addPitchForm").querySelector(".err").textContent="";
   const hours=n=>[...Array(25)].map((_,i)=>i).filter(n).map(i=>`<option value="${i}">${String(i).padStart(2,"0")}:00</option>`).join("");
   $("pgrid").innerHTML=pitches().map(p=>`<form class="panelbox pcard" data-p="${p.id}"><h3>${esc(p.name)}</h3><div class="sub">${esc(V.name)}</div>
     <div class="f2"><div><label class="l" for="fm${p.id}">${esc(t("fmtL"))}</label><select class="in" id="fm${p.id}" name="format"><option value="">${esc(t("fmtNone"))}</option>${[5,7,11].map(f=>`<option value="${f}">${f}×${f}</option>`).join("")}</select></div>
@@ -498,7 +563,7 @@ function renderPrices(){
 $("contactForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,errEl=f.querySelector(".err"),ok=f.querySelector(".saved");errEl.textContent="";ok.textContent="";
   const ph=$("c_phone").value.trim();if(P.digits(ph).length<10){errEl.textContent=t("oerr").bad_contact;return}
   const wa=P.digits($("c_wa").value);
-  try{const nv=await api.saveVenue(V.id,{phone:ph,whatsapp:wa?(wa.length===10?"7"+wa:wa.length===11&&wa[0]==="8"?"7"+wa.slice(1):wa):null,address:{...(V.address||{}),ru:$("c_address").value.trim()}});Object.assign(V,{phone:nv.phone,whatsapp:nv.whatsapp,address:nv.address});ok.textContent=t("saved")}catch(x){errEl.textContent=t("err").error}});
+  const target=V;try{const nv=await api.saveVenue(target.id,{phone:ph,whatsapp:wa?(wa.length===10?"7"+wa:wa.length===11&&wa[0]==="8"?"7"+wa.slice(1):wa):null,address:{...(V.address||{}),ru:$("c_address").value.trim()}});Object.assign(target,{phone:nv.phone,whatsapp:nv.whatsapp,address:nv.address});if(V===target)ok.textContent=t("saved");if(showOverview())renderVenueCards()}catch(x){errEl.textContent=t("err").error}});
 $("addPitchForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,errEl=f.querySelector(".err");errEl.textContent="";
   try{await api.addPitch(V.id,+$("ap_format").value,$("ap_indoor").checked);VENS=await api.myVenues();V=VENS.find(v=>v.id===V.id);await loadBookings();for(const b of BK)SEEN.add(b.id);renderAll()}catch(x){errEl.textContent=t("err").error}});
 // ---------- stats ----------
@@ -628,13 +693,19 @@ $("pgrid").addEventListener("submit",async e=>{e.preventDefault();const f=e.targ
   const patch={format:fd.get("format")?+fd.get("format"):null,indoor:fd.get("indoor")===""?null:fd.get("indoor")==="1",price_morning:+fd.get("price_morning")||0,price_day:+fd.get("price_day")||0,price_prime:+fd.get("price_prime")||0,open_hour:+fd.get("open_hour"),close_hour:+fd.get("close_hour"),active:fd.get("active")==="on"};
   const errEl=f.querySelector(".err"),ok=f.querySelector(".saved");errEl.textContent="";ok.textContent="";
   if(patch.close_hour<=patch.open_hour){errEl.textContent="⟂ "+t("closeH")+" > "+t("open");return}
-  try{const np=await api.savePitch(id,patch);Object.assign(V.pitches.find(p=>p.id===id),np);ok.textContent=t("saved")}catch(x){errEl.textContent=t("err").error}
+  const target=V.pitches.find(p=>p.id===id);try{const np=await api.savePitch(id,patch);Object.assign(target,np);if(showOverview())renderVenueCards();ok.textContent=t("saved")}catch(x){errEl.textContent=t("err").error}
 });
 document.addEventListener("click",e=>{
-  const tb=e.target.closest("[data-tab]");if(tb){S.tab=tb.dataset.tab;history.replaceState(null,"","#"+S.tab);renderAll();window.scrollTo(0,0);return}
+  const tb=e.target.closest("[data-tab]");if(tb){
+    if(tb.dataset.tab==="prices"&&S.tab!=="prices"){overview=canCombine;$("venueSearch").value=""}
+    S.tab=tb.dataset.tab;history.replaceState(null,"","#"+S.tab);renderAll();window.scrollTo(0,0);return}
   const lb=e.target.closest(".lang button");if(lb){L=lb.dataset.l;P.setLang(L);applyLang();renderAll();if(M)(M.kind==="add"?(keepAdd(),drawAdd()):drawDetail())}
 });
 $("venueSel").addEventListener("change",async e=>{
+  if(canCombine && S.tab==="prices"){
+    overview=e.target.value==="all";
+    if(overview)$("venueSearch").value="";
+  }
   if(canCombine && S.tab==="list")allVenues=e.target.value==="all";
   if(e.target.value==="all"){renderAll();return}
   V=VENS.find(v=>v.id===+e.target.value);S.pitch=null;
@@ -648,7 +719,7 @@ $("venueSel").addEventListener("change",async e=>{
 });
 $("resetDemo").addEventListener("click",async()=>{api.reset();VENS=await api.myVenues();V=VENS.find(v=>v.id===(V&&V.id))||VENS[0];await loadBookings();renderAll()});
 $("signOut").addEventListener("click",async()=>{await api.signOut();++loadId;VENS=[];V=null;BK=[];combined=[];pitchLabels.clear();SEEN.clear();
-  canCombine=allVenues=false;S.range="today";S.q=$("q").value="";S.st="all";
+  overview=canCombine=allVenues=false;$("venueCards").replaceChildren();$("venueSearch").value="";S.range="today";S.q=$("q").value="";S.st="all";
   for(const id of ["listBox","grid","panel","toast","venueSel"])$(id).replaceChildren();
   $("toast").hidden=true;show(false)});
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const em=P.ownerEmail($("lEmail").value),pw=$("lPw").value;$("lErr").textContent="";$("lBtn").disabled=true;
@@ -662,7 +733,7 @@ async function enter(pick){
   VENS=await api.myVenues();
   for(const v of VENS)if(!v.name)v.name=(v.address&&(v.address.ru||v.address.en))||"—";
   if(!VENS.length){await api.signOut();show(false);$("lErr").textContent=t("noVenue");return}
-  canCombine=allVenues=P.live && VENS.length>1 && await api.canCombineBookings();
+  overview=canCombine=allVenues=P.live && VENS.length>1 && await api.canCombineBookings();
   S.range=canCombine?"all":"today";
   V=VENS.find(v=>v.id===pick)||VENS[0]||null;
   await loadBookings();
@@ -686,7 +757,7 @@ setInterval(async()=>{if(!V||M)return;try{await loadBookings(true);
   const fresh=watched.filter(b=>!SEEN.has(b.id));for(const b of watched)SEEN.add(b.id);
   for(const b of fresh.filter(b=>b.source==="app"&&(b.status==="pending"||b.status==="confirmed"))){const lc=P.local(b.starts_at),msg=(canCombine?labelFor(b.pitch_id)+" · ":"")+t("newBk")(b.customer_name,P.dLong(new Date(lc.day),L)+" "+P.span(lc.h,durH(b)));
     toast(msg);beep();if("Notification" in window&&Notification.permission==="granted")try{new Notification("Footy",{body:msg,icon:"icon-180.png"})}catch(e){}}
-  if(!document.hidden)renderAll()}catch(e){}},30000);
+  if(!document.hidden&&S.tab!=="prices")renderAll()}catch(e){}},30000);
 }
 </script>
 </body>

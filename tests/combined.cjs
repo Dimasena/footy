@@ -215,6 +215,45 @@ const fixtureHash = require("node:crypto")
         assert.deepEqual(updates, ["id46", "incoming"]);
         assert.equal(bookings.at(-1).status, "cancelled");
       } else assert.equal(await p.locator("[data-r=all]").count(), 0);
+      const nav = mode === "operator" ? "#tabs" : "#tabbar";
+      await p.click(nav + " [data-tab=prices]");
+      const cards = p.locator("#venueCards [data-venue]");
+      if (mode === "operator") {
+        assert.equal(await cards.count(), 47);
+        assert.equal(await p.inputValue("#venueSel"), "all");
+        await p.setViewportSize({ width: 390, height: 844 });
+        for (const lang of ["ru", "kz", "en"]) {
+          await p.click("#lang2 [data-l=" + lang + "]");
+          assert(
+            await p.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth
+            )
+          );
+          assert.equal(await cards.count(), 47);
+        }
+        await p.fill("#venueSearch", "Arena 47");
+        assert.equal(await cards.count(), 1);
+        await cards.first().click();
+        assert.equal(await p.inputValue("#venueSel"), "47");
+        assert.equal(await p.innerText("#cfSub"), "Arena 47");
+        await p.fill("#c_address", "Draft");
+        await p.evaluate(() => window.pollNow());
+        assert.equal(await p.inputValue("#c_address"), "Draft");
+        await p.click("#backVenues");
+        assert.equal(await cards.count(), 1);
+        await p.fill("#venueSearch", "");
+        await p.selectOption("#venueSel", "2");
+        assert.equal(await p.innerText("#cfSub"), "Arena 2");
+        await p.selectOption("#venueSel", "all");
+        assert.equal(await cards.count(), 47);
+        await p.click("#tabbar [data-tab=list]");
+        assert.equal(await p.inputValue("#venueSel"), "all");
+      } else {
+        assert.equal(await cards.count(), 0);
+        assert.equal(await p.locator("#venueSel option[value=all]").count(), 0);
+        assert(await p.isVisible("#venueEditor"));
+        assert(!(await p.isVisible("#backVenues")));
+      }
       assert.deepEqual(errors, []);
       console.log(mode, "OK");
       await p.close();
