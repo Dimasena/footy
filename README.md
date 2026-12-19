@@ -22,6 +22,8 @@ Demo admin login: `demo@footy.kz` / `footy2026`.
 | File | What it is |
 |---|---|
 | `index.html`, `admin.html` | The two pages (HTML, CSS and JS inline) |
+| `privacy.html`, `terms.html`, `legal.css` | Privacy policy and terms of use (kz/ru/en) |
+| `js/legal.js` | Who runs Footy (owner's name, contact email), used by the legal pages and the footer |
 | `js/common.js` | Shared helpers: Almaty time (UTC+5), prices, phone formatting, translations of districts |
 | `js/store.js` | Data layer: Supabase when configured, otherwise demo data in localStorage |
 | `js/config.js` | Supabase URL + anon key, payment methods, optional 2GIS map key |

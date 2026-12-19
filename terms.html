@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Footy — условия использования</title>
+<meta name="description" content="Правила Footy для игроков и владельцев площадок: бронь, отмена, ответственность.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="legal.css">
+<script src="js/common.js"></script>
+<script src="js/legal.js"></script>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <nav>
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="28" height="20" rx="3" fill="#c6f24e"/><path d="M16 6v20M2 12h4v8H2M30 12h-4v8h4" stroke="#14532d" stroke-width="2" fill="none"/><circle cx="16" cy="16" r="4" stroke="#14532d" stroke-width="2" fill="none"/></svg>Footy</a>
+    <div class="lang" id="lang"></div>
+  </nav>
+  <header class="hero"><h1 id="h1"></h1><p class="upd" id="upd"></p></header>
+</div></div>
+<main class="wrap" id="doc"></main>
+<script src="js/native.js"></script>
+<script>
+const UPDATED = { ru: "15 декабря 2026", kz: "2026 жылғы 15 желтоқсан", en: "15 December 2026" };
+const mail = FOOTY.mailLink;
+const DOC = {
+ru: {title: "Условия использования", upd: d => "Обновлено " + d, back: "← На главную", html: op => `
+<p>Эти условия действуют для сайта dimasena.github.io/footy и приложений Footy для iPhone и Android («Footy»). Footy ведёт ${op}, физическое лицо, Республика Казахстан, ${mail}. Пользуясь Footy, бронируя поле или регистрируя площадку, вы принимаете эти условия и <a href="privacy.html">политику конфиденциальности</a>.</p>
+<div class="card"><b>Коротко:</b> Footy помогает найти поле и забронировать время. Само поле, игру и оплату обеспечивает площадка. Бронь можно бесплатно отменить не позже чем за 6 часов до игры. Footy сейчас не принимает деньги.</div>
+
+<h2>1. Что такое Footy</h2>
+<p>Footy — каталог футбольных полей Алматы и сервис онлайн-брони на площадках, которые подключились к Footy. Footy не владеет полями и не является стороной договора аренды: договор заключается между вами и площадкой. За состояние поля, безопасность, правила площадки, цены и проведение игры отвечает площадка.</p>
+<p>Пользование Footy для игроков и владельцев площадок сейчас бесплатное.</p>
+
+<h2>2. Бронь</h2>
+<ul>
+<li>Бронь создана, когда Footy показал код брони (например, FT-123456). Сохраните код.</li>
+<li>Указывайте своё имя и свой номер телефона: по нему площадка свяжется с вами, а вы найдёте или отмените бронь.</li>
+<li>На один номер можно иметь не больше 3 будущих онлайн-броней.</li>
+<li>Цену рассчитывает Footy по ценам, которые указала площадка. Сумма «на каждого» — подсказка для команды, площадка получает оплату за всю бронь.</li>
+<li>Оплата — на площадке, способом, который принимает площадка.</li>
+<li>Приходите вовремя. Площадка может отметить неявку, а время брони не продлевается из-за опоздания.</li>
+</ul>
+
+<h2>3. Отмена и возврат денег</h2>
+<ul>
+<li>Бронь можно бесплатно отменить во вкладке «Мои брони» не позже чем за 6 часов до начала игры.</li>
+<li>Позже отмену нужно согласовать с площадкой: действуют её правила.</li>
+<li>Footy не принимает и не хранит платежи, поэтому все вопросы возврата денег решает площадка, которой вы заплатили.</li>
+<li>Если площадка отменила бронь или поле оказалось недоступно, площадка должна сообщить вам и вернуть деньги, если вы уже заплатили. Если не получается договориться, напишите нам: мы свяжемся с площадкой.</li>
+<li>Когда в Footy появится онлайн-оплата, правила возврата будут добавлены сюда до её запуска.</li>
+</ul>
+
+<h2>4. Для владельцев площадок</h2>
+<ul>
+<li>Регистрируя площадку, вы подтверждаете, что вправе представлять её, и указываете верные данные: адрес, цены, часы работы, контакты.</li>
+<li>Площадка появляется в Footy после проверки командой Footy. Мы можем отказать, скрыть площадку или аккаунт, если данные неверны или условия нарушаются.</li>
+<li>Вы обязуетесь принимать брони, сделанные через Footy, держать расписание актуальным и заранее сообщать игроку, если бронь не может состояться.</li>
+<li>Имена и телефоны игроков можно использовать только для их броней и только по закону Республики Казахстан о персональных данных. Рассылать им рекламу без согласия нельзя.</li>
+<li>Если Footy станет платным для площадок, мы предупредим по email не позже чем за 30 дней. Ничего не будет списано без вашего согласия.</li>
+</ul>
+
+<h2>5. Каталог полей</h2>
+<p>Сведения о полях, не подключённых к Footy, взяты из открытых источников (2GIS) и могут быть устаревшими. Рейтинги в каталоге — это рейтинги 2GIS, а не Footy. Перед поездкой уточняйте детали по телефону. Если вы владелец и хотите исправить или убрать карточку, напишите на ${mail}.</p>
+
+<h2>6. Что нельзя делать</h2>
+<ul>
+<li>делать брони, которые вы не собираетесь использовать, или бронировать на чужой номер без согласия его владельца;</li>
+<li>публиковать о площадке ложные сведения;</li>
+<li>собирать данные из Footy автоматически, мешать работе сервиса или обходить его ограничения.</li>
+</ul>
+<p>При нарушениях мы можем отменить брони и закрыть доступ.</p>
+
+<h2>7. Ответственность</h2>
+<p>Мы стараемся, чтобы Footy работал без перебоев и показывал верные данные, но не можем этого гарантировать. Footy не отвечает за действия площадок и игроков, за состояние полей и за травмы во время игры. В остальном ответственность Footy ограничена тем, что допускает закон. Ваши права потребителя по закону Республики Казахстан эти условия не ограничивают.</p>
+
+<h2>8. Изменения и закон</h2>
+<p>Если условия изменятся, мы обновим эту страницу и дату вверху, а о существенных изменениях владельцы площадок узнают по email. Условия регулируются законом Республики Казахстан. Споры мы сначала решаем переговорами, а если не получилось — в суде по месту нахождения в г. Алматы.</p>
+<p>Вопросы и жалобы: ${mail}.</p>
+<p class="mute">Если тексты на разных языках расходятся, действует русская версия.</p>`},
+
+kz: {title: "Пайдалану шарттары", upd: d => "Жаңартылды: " + d, back: "← Басты бетке", html: op => `
+<p>Бұл шарттар dimasena.github.io/footy сайтына және iPhone мен Android-қа арналған Footy қосымшаларына («Footy») қолданылады. Footy-ді ${op}, жеке тұлға, Қазақстан Республикасы, ${mail} жүргізеді. Footy-ді пайдаланып, алаң брондап немесе алаң тіркеп, сіз осы шарттарды және <a href="privacy.html">құпиялылық саясатын</a> қабылдайсыз.</p>
+<div class="card"><b>Қысқаша:</b> Footy алаң табуға және уақытты брондауға көмектеседі. Алаңның өзін, ойынды және төлемді алаң қамтамасыз етеді. Броньды ойынға 6 сағаттан кешіктірмей тегін тоқтатуға болады. Footy қазір ақша қабылдамайды.</div>
+
+<h2>1. Footy деген не</h2>
+<p>Footy — Алматының футбол алаңдарының каталогы және Footy-ге қосылған алаңдарда онлайн бронь жасау қызметі. Footy алаңдарға иелік етпейді және жалдау шартының тарапы емес: шарт сіз бен алаң арасында жасалады. Алаңның жай-күйіне, қауіпсіздікке, алаң ережелеріне, бағаларға және ойынның өтуіне алаң жауап береді.</p>
+<p>Ойыншылар мен алаң иелері үшін Footy қазір тегін.</p>
+
+<h2>2. Бронь</h2>
+<ul>
+<li>Footy бронь кодын (мысалы, FT-123456) көрсеткенде бронь жасалды. Кодты сақтаңыз.</li>
+<li>Өз атыңызды және өз телефон нөміріңізді көрсетіңіз: алаң сізбен сол арқылы байланысады, ал сіз броньды сол арқылы табасыз немесе тоқтатасыз.</li>
+<li>Бір нөмірге алдағы 3 онлайн-броньнан артық болмайды.</li>
+<li>Бағаны Footy алаң көрсеткен бағалар бойынша есептейді. «Әр адамға» сомасы — командаға көмек, алаң бүкіл бронь үшін төлем алады.</li>
+<li>Төлем — алаңда, алаң қабылдайтын тәсілмен.</li>
+<li>Уақытында келіңіз. Алаң келмегеніңізді белгілей алады, ал кешіккен үшін бронь уақыты ұзартылмайды.</li>
+</ul>
+
+<h2>3. Тоқтату және ақшаны қайтару</h2>
+<ul>
+<li>Броньды «Менің брондарым» бөлімінде ойын басталуына 6 сағаттан кешіктірмей тегін тоқтатуға болады.</li>
+<li>Одан кейін тоқтатуды алаңмен келісу керек: алаңның ережелері қолданылады.</li>
+<li>Footy төлемдерді қабылдамайды және сақтамайды, сондықтан ақшаны қайтару мәселелерін сіз төлеген алаң шешеді.</li>
+<li>Егер алаң броньды тоқтатса немесе алаң қолжетімсіз болса, алаң сізге хабарлап, төлеген болсаңыз ақшаны қайтаруы тиіс. Келісе алмасаңыз, бізге жазыңыз: біз алаңмен байланысамыз.</li>
+<li>Footy-де онлайн төлем пайда болғанда, қайтару ережелері ол іске қосылмай тұрып осында қосылады.</li>
+</ul>
+
+<h2>4. Алаң иелеріне</h2>
+<ul>
+<li>Алаңды тіркеу арқылы сіз оның атынан әрекет етуге құқығыңыз бар екенін растайсыз және дұрыс деректерді көрсетесіз: мекенжай, баға, жұмыс уақыты, байланыстар.</li>
+<li>Алаң Footy командасы тексергеннен кейін пайда болады. Деректер дұрыс болмаса немесе шарттар бұзылса, біз бас тарта, алаңды немесе аккаунтты жасыра аламыз.</li>
+<li>Сіз Footy арқылы жасалған брондарды қабылдауға, кестені өзекті ұстауға және бронь өтпейтін болса, ойыншыға алдын ала хабарлауға міндеттенесіз.</li>
+<li>Ойыншылардың аттары мен телефондарын тек олардың брондары үшін және тек Қазақстан Республикасының дербес деректер туралы заңына сәйкес пайдалануға болады. Келісімсіз жарнама жіберуге болмайды.</li>
+<li>Егер Footy алаңдар үшін ақылы болса, біз кемінде 30 күн бұрын email арқылы ескертеміз. Сіздің келісіміңізсіз ештеңе алынбайды.</li>
+</ul>
+
+<h2>5. Алаңдар каталогы</h2>
+<p>Footy-ге қосылмаған алаңдар туралы мәліметтер ашық дереккөздерден (2GIS) алынған және ескірген болуы мүмкін. Каталогтағы рейтингтер — Footy-дің емес, 2GIS рейтингтері. Барар алдында телефон арқылы нақтылаңыз. Иесі болсаңыз және карточканы түзеткіңіз немесе алып тастағыңыз келсе, ${mail} мекенжайына жазыңыз.</p>
+
+<h2>6. Не істеуге болмайды</h2>
+<ul>
+<li>пайдаланбайтын брондар жасау немесе бөгде нөмірге оның иесінің келісімінсіз брондау;</li>
+<li>алаң туралы жалған мәліметтер жариялау;</li>
+<li>Footy-ден деректерді автоматты түрде жинау, қызметтің жұмысына кедергі жасау немесе оның шектеулерін айналып өту.</li>
+</ul>
+<p>Бұзушылық болса, біз брондарды тоқтатып, қолжетімділікті жаба аламыз.</p>
+
+<h2>7. Жауапкершілік</h2>
+<p>Біз Footy-дің үзіліссіз жұмыс істеуіне және дұрыс деректер көрсетуіне тырысамыз, бірақ оған кепілдік бере алмаймыз. Footy алаңдар мен ойыншылардың әрекеттеріне, алаңдардың жай-күйіне және ойын кезіндегі жарақаттарға жауап бермейді. Қалған жағдайда Footy-дің жауапкершілігі заң рұқсат ететінмен шектеледі. Бұл шарттар Қазақстан Республикасының заңы бойынша тұтынушы ретіндегі құқықтарыңызды шектемейді.</p>
+
+<h2>8. Өзгерістер және заң</h2>
+<p>Шарттар өзгерсе, осы бетті және жоғарыдағы күнді жаңартамыз, ал маңызды өзгерістер туралы алаң иелеріне email арқылы хабарлаймыз. Шарттар Қазақстан Республикасының заңымен реттеледі. Даулар алдымен келіссөз арқылы, ал нәтиже болмаса — Алматы қаласындағы сотта шешіледі.</p>
+<p>Сұрақтар мен шағымдар: ${mail}.</p>
+<p class="mute">Әр тілдегі мәтіндер арасында айырмашылық болса, орыс тіліндегі нұсқа қолданылады.</p>`},
+
+en: {title: "Terms of use", upd: d => "Updated " + d, back: "← Back to Footy", html: op => `
+<p>These terms apply to the website dimasena.github.io/footy and the Footy apps for iPhone and Android ("Footy"). Footy is run by ${op}, an individual in the Republic of Kazakhstan, ${mail}. By using Footy, booking a pitch or registering a venue, you accept these terms and the <a href="privacy.html">privacy policy</a>.</p>
+<div class="card"><b>In short:</b> Footy helps you find a pitch and book a time. The venue provides the pitch, the game and takes the payment. You can cancel a booking free of charge up to 6 hours before kickoff. Footy does not take any money at the moment.</div>
+
+<h2>1. What Footy is</h2>
+<p>Footy is a directory of football pitches in Almaty and an online booking service for venues that have joined Footy. Footy does not own any pitch and is not a party to the rental: the agreement is between you and the venue. The venue is responsible for the condition of the pitch, safety, its own rules, prices and running the game.</p>
+<p>Footy is currently free for players and venue owners.</p>
+
+<h2>2. Bookings</h2>
+<ul>
+<li>A booking is made once Footy shows you a booking code (for example FT-123456). Keep the code.</li>
+<li>Give your own name and your own phone number: the venue uses it to reach you, and you use it to find or cancel the booking.</li>
+<li>One phone number can hold at most 3 upcoming online bookings.</li>
+<li>Footy calculates the price from the prices the venue has set. The "per player" amount is a helper for your team; the venue is paid for the whole booking.</li>
+<li>You pay at the venue, by a method the venue accepts.</li>
+<li>Arrive on time. The venue may mark a no-show, and a booking is not extended for late arrival.</li>
+</ul>
+
+<h2>3. Cancellations and refunds</h2>
+<ul>
+<li>You can cancel a booking free of charge in "My bookings" up to 6 hours before it starts.</li>
+<li>After that, a cancellation has to be agreed with the venue, and the venue's own rules apply.</li>
+<li>Footy does not take or hold payments, so any refund is handled by the venue you paid.</li>
+<li>If the venue cancels or the pitch is unavailable, the venue must tell you and refund anything you already paid. If you cannot agree, write to us and we will contact the venue.</li>
+<li>If Footy adds online payment, refund rules will be added here before it launches.</li>
+</ul>
+
+<h2>4. For venue owners</h2>
+<ul>
+<li>By registering a venue you confirm that you may act for it, and you give accurate details: address, prices, opening hours and contacts.</li>
+<li>A venue appears on Footy after the Footy team reviews it. We may refuse, or hide a venue or an account, if details are wrong or these terms are broken.</li>
+<li>You agree to honour bookings made through Footy, keep your schedule up to date, and tell the player in advance if a booking cannot go ahead.</li>
+<li>You may use players' names and phone numbers only for their bookings and only as Kazakhstan's personal data law allows. Do not send them advertising without their consent.</li>
+<li>If Footy starts charging venues, we will tell you by email at least 30 days ahead. Nothing will be charged without your agreement.</li>
+</ul>
+
+<h2>5. Pitch directory</h2>
+<p>Details of pitches not connected to Footy come from public sources (2GIS) and may be out of date. Ratings in the directory are 2GIS ratings, not Footy's. Check details by phone before you go. If you own a listed pitch and want it corrected or removed, write to ${mail}.</p>
+
+<h2>6. What you must not do</h2>
+<ul>
+<li>make bookings you do not intend to use, or book with someone else's phone number without their consent;</li>
+<li>publish false information about a venue;</li>
+<li>collect data from Footy automatically, disrupt the service or get around its limits.</li>
+</ul>
+<p>If you do, we may cancel bookings and close your access.</p>
+
+<h2>7. Liability</h2>
+<p>We try to keep Footy running and its information correct, but we cannot guarantee it. Footy is not responsible for what venues or players do, for the condition of pitches, or for injuries during play. Otherwise Footy's liability is limited as far as the law allows. Nothing in these terms limits your consumer rights under the law of the Republic of Kazakhstan.</p>
+
+<h2>8. Changes and governing law</h2>
+<p>If these terms change, we will update this page and the date at the top, and venue owners will be told about important changes by email. These terms are governed by the law of the Republic of Kazakhstan. We will first try to settle any dispute by talking; if that fails, it goes to the competent court in Almaty.</p>
+<p>Questions and complaints: ${mail}.</p>
+<p class="mute">If the language versions differ, the Russian version applies.</p>`}
+};
+FOOTY.renderLegal(DOC, UPDATED);
+</script>
+</body>
+</html>

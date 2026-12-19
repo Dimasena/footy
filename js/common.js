@@ -48,6 +48,10 @@ window.POLE = window.POLE || {};
   P.digits = s => String(s || "").replace(/\D/g, "");
   P.phone10 = s => P.digits(s).slice(-10);
   P.fmtPhone = s => { const d = P.phone10(s); return d.length === 10 ? `+7 ${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6,8)} ${d.slice(8)}` : String(s || ""); };
+  // Owner logins: Footy gives each pitch a short login; it is an email on a reserved domain that can never receive mail
+  P.OWNER_DOMAIN = "footy.invalid";
+  P.ownerEmail = v => { v = String(v || "").trim().toLowerCase(); return !v || v.includes("@") ? v : v + "@" + P.OWNER_DOMAIN; };
+  P.ownerLogin = e => String(e || "").replace("@" + P.OWNER_DOMAIN, "");
   P.tel = s => { const d = P.phone10(s); return d.length === 10 ? "+7" + d : P.digits(s); };
 
   P.lang = () => { try { const s = localStorage.getItem("pole-lang"); if (P.LANGS.includes(s)) return s; } catch (e) {} return "ru"; };
@@ -76,5 +80,6 @@ window.POLE = window.POLE || {};
     return pitch.price_day;
   };
   P.isPrime = (day, h) => h >= 18 || day.getUTCDay() === 0 || day.getUTCDay() === 6;
+  P.priced = pitch => (pitch.price_morning || 0) + (pitch.price_day || 0) + (pitch.price_prime || 0) > 0;   // 0 everywhere = price on request
   P.total = (pitch, day, h, dur) => { let s = 0; for (let x = 0; x < dur; x += 0.5) s += P.rate(pitch, day, h + x) / 2; return s; };
 })();

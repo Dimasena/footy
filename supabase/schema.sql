@@ -22,8 +22,8 @@ create table if not exists public.pitches (
   id             bigint generated always as identity primary key,
   venue_id       bigint not null references public.venues on delete cascade,
   name           text not null default 'Поле 1',
-  format         smallint not null check (format in (5, 7, 11)),
-  indoor         boolean not null default false,
+  format         smallint check (format in (5, 7, 11)),          -- null = size not known yet
+  indoor         boolean,                                         -- null = not known yet
   open_hour      smallint not null default 7  check (open_hour between 0 and 23),
   close_hour     smallint not null default 24 check (close_hour between 1 and 24),
   price_morning  integer not null check (price_morning >= 0),  -- before 10:00 on weekdays, per hour
@@ -52,7 +52,7 @@ create table if not exists public.bookings (
   players         smallint not null default 10 check (players between 1 and 40),
   total           integer not null default 0 check (total >= 0),
   payment         text not null default 'venue' check (payment in ('venue', 'kaspi', 'card')),
-  status          text not null default 'confirmed' check (status in ('confirmed', 'completed', 'no_show', 'cancelled')),
+  status          text not null default 'confirmed' check (status in ('pending', 'confirmed', 'completed', 'no_show', 'cancelled')),
   source          text not null default 'app' check (source in ('app', 'phone', 'walkin', 'blocked')),
   note            text not null default '',
   created_at      timestamptz not null default now(),
@@ -166,7 +166,7 @@ begin
   if p_payment not in ('venue', 'kaspi', 'card') then raise exception 'bad_payment'; end if;
   -- Anti-spam: at most 3 upcoming online bookings per phone number
   if (select count(*) from bookings b
-      where b.source = 'app' and b.status = 'confirmed' and b.ends_at > now()
+      where b.source = 'app' and b.status in ('pending', 'confirmed') and b.ends_at > now()
         and right(regexp_replace(b.customer_phone, '\D', '', 'g'), 10) = right(regexp_replace(p_phone, '\D', '', 'g'), 10)) >= 3 then
     raise exception 'too_many';
   end if;
@@ -178,9 +178,10 @@ begin
   end loop;
 
   begin
-    insert into bookings (pitch_id, starts_at, ends_at, customer_name, customer_phone, players, total, payment, source)
+    -- Online bookings wait for the pitch (or the Footy team) to confirm them in the admin
+    insert into bookings (pitch_id, starts_at, ends_at, customer_name, customer_phone, players, total, payment, source, status)
     values (p_pitch, p_start, p_start + make_interval(mins => p_minutes), left(trim(p_name), 80), left(trim(p_phone), 30),
-            greatest(1, least(coalesce(p_players, 10), 40)), v_total, p_payment, 'app')
+            greatest(1, least(coalesce(p_players, 10), 40)), v_total, p_payment, 'app', 'pending')
     returning bookings.code into v_code;
   exception when exclusion_violation then
     raise exception 'slot_taken';
@@ -209,7 +210,7 @@ begin
   update bookings b set status = 'cancelled'
   where b.code = upper(trim(p_code))
     and right(regexp_replace(b.customer_phone, '\D', '', 'g'), 10) = right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 10)
-    and b.status = 'confirmed'
+    and b.status in ('pending', 'confirmed')
     and b.starts_at > now() + interval '6 hours';
   return found;
 end;
@@ -254,54 +255,6 @@ $$;
 drop trigger if exists venues_guard on public.venues;
 create trigger venues_guard before update on public.venues for each row execute function public.venues_guard();
 
--- An owner registers a venue. It stays hidden from players until the Footy team approves it.
-create or replace function public.create_venue(p_name text, p_district text, p_address text, p_phone text, p_whatsapp text,
-  p_lat numeric, p_lon numeric, p_gis text, p_count integer, p_format integer, p_indoor boolean,
-  p_open integer, p_close integer, p_morning integer, p_day integer, p_prime integer)
-returns bigint
-language plpgsql security definer set search_path = public as $$
-declare v_id bigint; i integer;
-begin
-  if auth.uid() is null then raise exception 'not_signed_in'; end if;
-  if (select count(*) from venues where created_by = auth.uid()) >= 5 then raise exception 'too_many'; end if;
-  if length(trim(coalesce(p_name, ''))) < 2 or length(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g')) < 10 then raise exception 'bad_contact'; end if;
-  if p_count not between 1 and 10 or p_format not in (5, 7, 11) or p_open not between 0 and 23 or p_close not between 1 and 24 or p_close <= p_open then raise exception 'bad_input'; end if;
-  insert into venues (name, district, address, phone, whatsapp, lat, lon, gis_id, amenities, active, status, created_by)
-  values (left(trim(p_name), 80), coalesce(nullif(p_district, ''), 'Almaly'), jsonb_build_object('ru', left(trim(coalesce(p_address, '')), 160)),
-          left(trim(p_phone), 30), nullif(regexp_replace(coalesce(p_whatsapp, ''), '\D', '', 'g'), ''), p_lat, p_lon, nullif(p_gis, ''), '{}', false, 'pending', auth.uid())
-  returning id into v_id;
-  insert into venue_members (venue_id, user_id, role) values (v_id, auth.uid(), 'owner');
-  for i in 1..p_count loop
-    insert into pitches (venue_id, name, format, indoor, open_hour, close_hour, price_morning, price_day, price_prime)
-    values (v_id, 'Поле ' || i, p_format, p_indoor, p_open, p_close, greatest(p_morning, 0), greatest(p_day, 0), greatest(p_prime, 0));
-  end loop;
-  return v_id;
-end;
-$$;
-grant execute on function public.create_venue(text, text, text, text, text, numeric, numeric, text, integer, integer, boolean, integer, integer, integer, integer, integer) to authenticated;
-
--- Venues waiting for approval, with the owner's email (Footy team only)
-create or replace function public.admin_venues()
-returns table (id bigint, name text, district text, address jsonb, phone text, whatsapp text, status text, active boolean,
-               created_at timestamptz, owner_email text, pitch_count bigint)
-language sql stable security definer set search_path = public as $$
-  select v.id, v.name, v.district, v.address, v.phone, v.whatsapp, v.status, v.active, v.created_at,
-         (select u.email::text from auth.users u where u.id = v.created_by),
-         (select count(*) from pitches p where p.venue_id = v.id)
-  from venues v where is_platform_admin() order by (v.status = 'pending') desc, v.created_at desc;
-$$;
-grant execute on function public.admin_venues() to authenticated;
-
-create or replace function public.set_venue_status(p_venue bigint, p_status text) returns boolean
-language plpgsql security definer set search_path = public as $$
-begin
-  if not is_platform_admin() then raise exception 'forbidden'; end if;
-  if p_status not in ('pending', 'live', 'rejected') then raise exception 'bad_input'; end if;
-  update venues set status = p_status, active = (p_status = 'live') where id = p_venue;
-  return found;
-end;
-$$;
-grant execute on function public.set_venue_status(bigint, text) to authenticated;
 
 -- An owner adds one more pitch, copying the prices and hours of their first one
 create or replace function public.add_pitch(p_venue bigint, p_format integer, p_indoor boolean) returns bigint
@@ -309,7 +262,7 @@ language plpgsql security definer set search_path = public as $$
 declare f pitches; v_id bigint; n integer;
 begin
   if not is_member(p_venue) then raise exception 'forbidden'; end if;
-  if p_format not in (5, 7, 11) then raise exception 'bad_input'; end if;
+  if p_format is not null and p_format not in (5, 7, 11) then raise exception 'bad_input'; end if;
   select count(*) into n from pitches where venue_id = p_venue;
   if n >= 12 then raise exception 'too_many'; end if;
   select * into f from pitches where venue_id = p_venue order by id limit 1;
@@ -322,6 +275,34 @@ end;
 $$;
 grant execute on function public.add_pitch(bigint, integer, boolean) to authenticated;
 grant update (name) on public.pitches to authenticated;
+
+
+-- ======================================================================
+-- v3 (Dec 2026): every pitch in Almaty is on Footy and bookable online.
+-- Footy gives each venue an owner login (see supabase/owners.sql, not on GitHub).
+-- The Footy team (platform_admins) manages every venue until its owner takes over.
+-- Owners no longer sign up or wait for approval.
+-- ======================================================================
+alter table public.pitches alter column format drop not null;
+alter table public.pitches alter column indoor drop not null;
+alter table public.pitches alter column indoor drop default;
+alter table public.bookings drop constraint if exists bookings_status_check;
+alter table public.bookings add constraint bookings_status_check check (status in ('pending', 'confirmed', 'completed', 'no_show', 'cancelled'));
+
+create or replace function public.is_member(p_venue bigint) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from venue_members where venue_id = p_venue and user_id = auth.uid())
+      or exists (select 1 from platform_admins where user_id = auth.uid());
+$$;
+create or replace function public.pitch_member(p_pitch bigint) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from pitches p join venue_members m on m.venue_id = p.venue_id where p.id = p_pitch and m.user_id = auth.uid())
+      or exists (select 1 from platform_admins where user_id = auth.uid());
+$$;
+
+drop function if exists public.create_venue(text, text, text, text, text, numeric, numeric, text, integer, integer, boolean, integer, integer, integer, integer, integer);
+drop function if exists public.admin_venues();
+drop function if exists public.set_venue_status(bigint, text);
 
 -- ---------- removed: pickup games and their Telegram alerts (Dec 2026) ----------
 -- Drops what earlier versions of this file created. Safe to run when none of it exists.
@@ -340,6 +321,6 @@ drop function if exists public.footy_tick(), public.footy_tg_poll(), public.foot
 drop table if exists public.game_players, public.games, public.tg_users, public.tg_log, public.tg_config;
 
 -- ---------- linking ----------
--- Owners sign up in admin.html and register their venue themselves; it appears to players once approved.
--- To make someone a Footy team member who approves venues:
+-- Owner logins are made by the Footy team (supabase/owners.sql, generated by scrapers/make_owners.py; never on GitHub).
+-- To make someone a Footy team member who manages every venue:
 --    insert into public.platform_admins (user_id) select id from auth.users where email = 'you@example.com';
