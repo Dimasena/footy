@@ -272,10 +272,11 @@ html.native .lang button.on::before{content:"";width:16px;height:16px;background
 @container (min-width:990px){#days button{--visible:12}}
 @container (min-width:1140px){#days button{--visible:14}}
 select.in,.tools select{height:46px;line-height:1.35}
+.lLegal{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}.lLegal a{color:var(--mute);text-decoration:none;white-space:nowrap}.lLegal a:hover{color:var(--ink);text-decoration:underline}
 </style>
 <link rel="preconnect" href="https://wypaqyquxmbntsnpcmjw.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script src="js/config.js?v=20261220a"></script>
+<script src="js/config.js?v=20261220b"></script>
 <script>if(window.POLE_CONFIG&&POLE_CONFIG.supabaseUrl)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 </head>
 <body>
@@ -291,7 +292,8 @@ select.in,.tools select{height:46px;line-height:1.35}
     <button class="btn dark" type="submit" id="lBtn"></button>
     <button class="link" type="button" id="tryDemo" data-t="tryDemo" hidden></button>
     <div class="lang" id="lang1" style="background:var(--card);width:max-content;margin-top:6px"></div>
-    <p style="margin-top:14px"><a href="index.html" class="link" data-t="toSite" style="text-decoration:none"></a> &nbsp;·&nbsp; <a href="terms.html" class="link" data-t="terms" style="text-decoration:none"></a> &nbsp;·&nbsp; <a href="privacy.html" class="link" data-t="privacy" style="text-decoration:none"></a></p>
+    <p style="margin-top:14px"><a href="index.html" class="link" data-t="toSite" style="text-decoration:none"></a></p>
+    <p class="lLegal"><a href="terms.html" data-t="terms"></a><a href="privacy.html" data-t="privacy"></a></p>
   </form>
 </section>
 
@@ -369,9 +371,9 @@ select.in,.tools select{height:46px;line-height:1.35}
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="panel" id="panel"></div></div>
 
-<script src="js/common.js?v=20261220a"></script>
-<script src="js/native.js?v=20261220a"></script>
-<script src="js/store.js?v=20261220a"></script>
+<script src="js/common.js?v=20261220b"></script>
+<script src="js/native.js?v=20261220b"></script>
+<script src="js/store.js?v=20261220b"></script>
 <script>
 {
 const P=POLE,api=P.api,esc=P.esc,tg=P.tg,$=id=>document.getElementById(id);
