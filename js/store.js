@@ -175,14 +175,7 @@
       return data.map(r => r.venues).filter(Boolean).map(v => ({ ...v, pitches: (v.pitches || []).sort((a, b) => a.id - b.id) })).sort((a, b) => a.id - b.id);
     },
     async canCombineBookings() {
-      // Presentation only. RLS still checks membership for every read and edit.
-      // Keep the operator's email out of the public bundle.
-      const { data, error } = await sb.auth.getUser();
-      if (error || !data.user?.email_confirmed_at || !window.crypto?.subtle) return false;
-      const bytes = new TextEncoder().encode(data.user.email.toLowerCase());
-      const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-      if (Array.from(hash, x => x.toString(16).padStart(2, "0")).join("") !==
-          "a4d599849f2b83c360e485a405b9ac28dce16592db73589918e803f1c6c93653") return false;
+      // Presentation only: the Footy team (platform_admins) sees all venues together. RLS still checks every read and edit.
       const result = await sb.rpc("is_platform_admin");
       return !result.error && result.data === true;
     },

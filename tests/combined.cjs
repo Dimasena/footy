@@ -4,14 +4,10 @@ const { chromium } = require("playwright-core"),
 // All browser requests are intercepted. Only synthetic bookings and test identities are used.
 const site = require("node:path").resolve(__dirname, "..");
 const operator = "operator@example.test";
-const fixtureHash = require("node:crypto")
-  .createHash("sha256")
-  .update(operator)
-  .digest("hex");
 (async () => {
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   try {
-    for (const mode of ["operator", "otherAdmin", "owner", "demo"]) {
+    for (const mode of ["operator", "owner", "demo"]) {
       const p = await browser.newPage({
         viewport: { width: 390, height: 844 },
       });
@@ -21,7 +17,7 @@ const fixtureHash = require("node:crypto")
         console.log(e.message);
       });
       p.setDefaultTimeout(4500);
-      const email = mode === "otherAdmin" ? "other@example.test" : operator,
+      const email = operator,
         admin = mode !== "owner";
       const venues = Array.from({ length: 47 }, (_, i) => ({
         id: i + 1,
@@ -90,16 +86,6 @@ const fixtureHash = require("node:crypto")
               contentType: "text/javascript",
               body: 'window.POLE_CONFIG={supabaseUrl:"https://test.supabase.co",supabaseAnonKey:"dummy"}',
             });
-          // Substitute a synthetic operator fingerprint only in the browser fixture.
-          if (x === "/js/store.js") {
-            const js = fs.readFileSync(site + x, "utf8");
-            const body = js.replace(
-              /"[a-f0-9]{64}"/,
-              JSON.stringify(fixtureHash)
-            );
-            assert.notEqual(body, js);
-            return r.fulfill({ contentType: "text/javascript", body });
-          }
           if (fs.existsSync(site + x)) return r.fulfill({ path: site + x });
         }
         if (u.hostname === "cdn.jsdelivr.net")

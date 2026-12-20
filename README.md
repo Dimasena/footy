@@ -8,9 +8,9 @@ Static site on GitHub Pages + Supabase (Postgres).
   - Find a booking by code and phone number or use *Мои брони* on the same device.
 - **Venue dashboard** ([admin.html](https://dimasena.github.io/footy/admin.html))
   - Footy provisions accounts. Owners sign in with their short login and manage their venue's schedule, bookings, prices, hours and statistics.
-  - Team admins can switch venues. The designated verified operator also gets [All venues](https://dimasena.github.io/footy/admin.html#list) in Bookings, with all dates, venue search and pending requests first. The same operator gets a searchable [Venue overview](https://dimasena.github.io/footy/admin.html#prices). Select a card to edit a single venue and use the back button to return to the results. Schedule and statistics follow the individual venue selection.
-  - The operator's dashboard checks all venues for new requests every 30 seconds while open with no dialog active. Other accounts check the selected venue.
-  - The operator fingerprint in `js/store.js` selects the interface. Supabase row-level security controls access to the data. Keep private account details outside the repository.
+  - Team admins (`platform_admins`) can switch venues and also get [All venues](https://dimasena.github.io/footy/admin.html#list) in Bookings, with all dates, venue search and pending requests first. They also get a searchable [Venue overview](https://dimasena.github.io/footy/admin.html#prices). Select a card to edit a single venue and use the back button to return to the results. Schedule and statistics follow the individual venue selection.
+  - The team dashboard checks all venues for new requests every 30 seconds while open with no dialog active. Other accounts check the selected venue.
+  - Accounts in `platform_admins` (the Footy team) get the all-venues interface. Supabase row-level security controls access to the data. Keep private account details outside the repository.
 
 Without a database (empty `js/config.js`) both pages run in demo mode with sample data in the browser.
 Demo admin login: `demo@footy.kz` / `footy2026`.
